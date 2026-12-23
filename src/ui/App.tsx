@@ -124,7 +124,7 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
           }}
         />
       )}
-      {rushResult && model.playing === null && model.state.rush.last && <RushResult summary={model.state.rush.last} onClose={() => setRushResult(false)} />}
+      {rushResult && model.playing === null && model.state.rush.last && <RushResult summary={model.state.rush.last} hasStaff={model.state.crew.assistant !== null} onClose={() => setRushResult(false)} />}
       {!over && !rushing && !practiceRef.current && current && (
         <DecisionSheet
           key={current.id}

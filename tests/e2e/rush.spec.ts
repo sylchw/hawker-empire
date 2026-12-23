@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('a rush offer pauses the game and staff can handle it', async ({ page }) => {
+test('a rush offer puts playing first, and without staff the other choice is a skip', async ({ page }) => {
   await page.clock.install();
   await page.goto('/?new');
   await page.getByRole('group', { name: 'Game speed' }).getByRole('button', { name: '4×', exact: true }).click();
@@ -15,8 +15,12 @@ test('a rush offer pauses the game and staff can handle it', async ({ page }) =>
     await page.clock.runFor(500);
   }
   await expect(offer).toBeVisible();
-  await offer.getByRole('button', { name: 'Let the staff handle it' }).click();
-  await expect(page.getByRole('dialog', { name: 'Rush over' })).toContainText('Your staff handled the rush');
+  const buttons = offer.getByRole('button');
+  await expect(buttons.first()).toHaveText('Serve them myself');
+  await expect(buttons.first()).toBeFocused();
+  await expect(buttons.last()).toHaveText('Skip this one');
+  await buttons.last().click();
+  await expect(page.getByRole('dialog', { name: 'Rush over' })).toContainText('You skipped this rush');
 });
 
 test('eight taps a second on a phone-sized screen loses none', async ({ page }, info) => {
@@ -117,4 +121,16 @@ test('Last Orders rings once and shows its banner', async ({ page }) => {
   const rush = page.getByRole('dialog', { name: 'Lunch Rush' });
   await expect(rush.getByRole('status')).toHaveText(/Last orders/);
   await expect(rush).toHaveAttribute('data-sound', 'bell');
+});
+
+test('a rush that serves nobody ends in one plain line, with no celebration and no $0', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/?new&rush=normal');
+  await page.clock.runFor(24_000);
+  const result = page.getByRole('dialog', { name: 'Rush over' });
+  await expect(result).toBeVisible();
+  await expect(result.locator('p')).toHaveCount(1);
+  await expect(result).toContainText('Nobody was served');
+  await expect(result).not.toContainText('$0');
+  await expect(page.getByTestId('fx-layer')).not.toHaveAttribute('data-active', /medium|big/);
 });

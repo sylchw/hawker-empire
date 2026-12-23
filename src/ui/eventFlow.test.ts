@@ -11,6 +11,9 @@ function skipRushes(m: GameModel): GameModel {
   return model;
 }
 
+/** First choice, except rush offers, which go to the staff so no rush is left open. */
+const safeChoice = (m: GameModel): string => (m.pending[0]!.rush ? 'delegate' : m.pending[0]!.choices[0]!.id);
+
 function untilDecision(m: GameModel, limit = 40): GameModel {
   let model = m;
   for (let i = 0; i < limit && model.pending.length === 0; i++) model = skipRushes(endMonth(model));
@@ -36,10 +39,10 @@ describe('simulation events in the UI', () => {
   it('adds the history note for the Sourced haze event only', () => {
     let m = newModel('ui-haze');
     while (m.state.month < monthIndex(2015, 9)) {
-      while (m.pending.length > 0) m = answer(m, m.pending[0]!.choices[0]!.id);
+      while (m.pending.length > 0) m = answer(m, safeChoice(m));
       m = endMonth(m);
     }
-    while (m.pending[0] && m.pending[0].eventId !== 'haze2015') m = answer(m, m.pending[0].choices[0]!.id);
+    while (m.pending[0] && m.pending[0].eventId !== 'haze2015') m = answer(m, safeChoice(m));
     expect(m.pending[0]?.eventId).toBe('haze2015');
     m = answer(m, 'carryOn');
     expect(m.pending[0]?.note?.text).toContain('471');
@@ -58,7 +61,7 @@ describe('autosave and resume', () => {
     for (let i = 0; i < 5; i++) {
       const prev = m;
       m = endMonth(m);
-      while (m.pending.length > 0) m = answer(m, m.pending[0]!.choices[0]!.id);
+      while (m.pending.length > 0) m = answer(m, safeChoice(m));
       autosave(prev, m, store);
     }
     const start = startGame('', store);

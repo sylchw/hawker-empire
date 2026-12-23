@@ -172,7 +172,10 @@ export const UI_TEXT = {
   rush: {
     offerTitle: 'Lunch Rush!',
     offerBody: 'The office crowd is coming. Serve them yourself for up to {top} of your usual pay, or let the staff handle it for half.',
+    offerBodySolo: 'The office crowd is coming. Serve them yourself for up to {top} of your usual pay, or skip this one and take half.',
     play: 'Serve them myself',
+    skipSolo: 'Skip this one',
+    nobody: 'Nobody was served this time. The next rush is a fresh start.',
     relaxed: 'Relaxed mode',
     staff: 'Let the staff handle it',
     title: 'Lunch Rush',
@@ -192,6 +195,7 @@ export const UI_TEXT = {
     perfect: 'Perfect Rush!',
     pay: 'You earned {pay}.',
     done: 'Back to the stall',
+    skippedResult: 'You skipped this rush and still took {pay} from the quieter crowd.',
     staffResult: 'Your staff handled the rush and earned {pay}.',
     keyHint: 'Key {key}',
   },

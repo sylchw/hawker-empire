@@ -41,7 +41,7 @@ export function syncEvents(model: GameModel): GameModel {
   const shown = new Set(model.pending.map((d) => d.id));
   const fresh = model.state.events.pending.filter((p) => !shown.has(eventDecisionId(p))).map(eventDecision);
   const offer = model.state.rush.offer;
-  const rush = offer && model.playing === null && !shown.has(rushDecisionId(offer.month)) ? [rushDecision(offer.month)] : [];
+  const rush = offer && model.playing === null && !shown.has(rushDecisionId(offer.month)) ? [rushDecision(offer.month, model.state.crew.assistant !== null)] : [];
   const trick = model.state.tricks.offer && !shown.has(trickDecisionId(model.state.tricks.offers)) ? [trickDecision(model.state)] : [];
   return enqueue(model, [...fresh, ...rush, ...trick]);
 }

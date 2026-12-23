@@ -355,7 +355,7 @@ export function applyRush(state: GameState, action: RushAction): ActionResult {
   }
   let payCents = mulPct(usualPayCents(state, prep), result.payPct);
   if (action.mode === 'relaxed') payCents = Math.min(payCents, usualPayCents(state, prep));
-  const rewards: RewardMoment[] = [{ size: 'medium', reason: 'reward.lunchRush', amountCents: payCents }];
+  const rewards: RewardMoment[] = payCents > 0 ? [{ size: 'medium', reason: 'reward.lunchRush', amountCents: payCents }] : [];
   const summary: RushSummary = {
     month: state.month,
     mode: action.mode,
