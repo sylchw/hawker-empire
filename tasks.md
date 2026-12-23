@@ -18,7 +18,7 @@
   Done when: tests show that the same seed and actions give an identical final state, and a lint rule blocks the banned functions listed in `docs/technical.md`.
 - [ ] **T0.3 Content format.** Define and validate the data for eras, dishes, suppliers, staff, centres, rivals and events. Needs T0.2.
   Done when: an invalid content file fails the build with a message naming the file and field.
-- [ ] **T0.4 Balance runner.** A headless script that plays many seeded games with a chosen bot and prints survival, cash and growth. Start with the Passive and Random bots. Needs T0.2.
+- [x] **T0.4 Balance runner.** A headless script that plays many seeded games with a chosen bot and prints survival, cash and growth. Start with the Passive and Random bots. Needs T0.2.
   Done when: 1,000 games of 24 months finish in under 30 seconds.
 - [ ] **T0.5 Same result everywhere.** Run ten fixed games in Node, Chromium, WebKit and Firefox and compare final states. Needs T0.2.
   Done when: all ten match in all four, as part of the test run.
@@ -164,8 +164,11 @@ None.
 - 2026-12-23: Random numbers use sfc32 with one stream per system, seeded from a hash of seed and stream name. Stream state lives in the game state so saves resume exactly.
 - 2026-12-23: `src/sim` may import `src/content` data as well as types, since content is plain data with no browser access.
 - 2026-12-23: Month 0 is January 1965 for every situation. Month-end costs are a placeholder until T1.2.
+- 2026-12-23: Tools run through `tsx`, because Node's own type stripping cannot resolve extensionless imports. `npm run balance -- --bot random --games 200`. The 30-second test stays in the unit suite, so it fails if the simulation gets slow.
+- 2026-12-23: Bots draw from their own seeded stream, so a balance run repeats exactly.
 
 ## Done
 
 - T0.1 Project setup.
 - T0.2 Simulation core.
+- T0.4 Balance runner.
