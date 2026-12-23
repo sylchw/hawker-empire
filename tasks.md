@@ -186,6 +186,9 @@ None.
 - 2026-12-23: The clock (`src/ui/clock.ts`) counts real time and ends at most one month per frame, with each frame clamped to 1 s, so a backgrounded tab cannot skip decisions. `MONTH_MS` = 20,000 is in `src/content/timing.ts`. The game starts paused. Hiding the tab pauses it, and the player resumes by hand.
 - 2026-12-23: The decision sheet shows one decision at a time from a queue. The first one pauses the clock, and the clock returns to its earlier speed once the queue is empty. Speed changes are ignored while a decision is open.
 - 2026-12-23: The scene model reads only `lastReport` and reputation. The queue is empty below 25% load, at 60% of its maximum at 100% load, and full from 130%. Customers are layered sprites whose looks come from a local hash, never the game's random streams. The scene redraws 6 times a second. Day and night is a 60-second cosmetic loop, slowed with reduced motion. `?scene=quiet|busy|over` shows demo states.
+- 2026-12-23: Saves sit in `src/platform` behind a key-value store interface, and storage failures come back as results instead of exceptions. A save holds the run and a state snapshot. Loading replays the run, and the replay wins if the two disagree. A run saved under other rules is kept and flagged for migration. Save version 1 has a migration registry. A newer save version is refused and never overwritten.
+- 2026-12-23: The scrapbook has its own key, and import merges it as a union. Export codes are `HE1.` + base64url JSON + CRC-32, up to 256 KB.
+- 2026-12-23: Safari's tracking prevention clears script-written storage after 7 days of Safari use with no tap, click or typing on the site. Home-screen web apps are exempt. The game suggests a backup code or adding it to the home screen after one hour of play.
 
 ## Done
 

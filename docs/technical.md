@@ -75,6 +75,8 @@ An event has: an id, a date or a year range, conditions, a warning, choices, tim
 - The scrapbook is saved apart from the three run slots. Ending or deleting a run never clears it, and the export code includes it.
 - Store the current state and the action list. Include a save version, and write a migration whenever the shape changes.
 - iPhone Safari can clear a site's stored data after a period without visits. Confirm the current rule during M1, then suggest adding the game to the home screen or exporting a code after the first hour of play.
+- Confirmed rule (checked Dec 2026): Safari's Intelligent Tracking Prevention deletes all script-writable storage, including localStorage and IndexedDB, after 7 days of Safari use without the player tapping, clicking or typing on the site. The counter counts days Safari is used, not calendar days. Home-screen web apps are not part of Safari, have their own counter and are exempt from the cap. Sources: https://webkit.org/tracking-prevention/ , https://www.cookiestatus.com/features/other-first-party-storage/ , https://security.stackexchange.com/questions/227866/ .
+- `shouldSuggestBackup(playedMs)` in `src/platform/resume.ts` turns true after one hour of play. The text is in `src/content/saveText.ts`.
 
 ## Leaderboards
 
