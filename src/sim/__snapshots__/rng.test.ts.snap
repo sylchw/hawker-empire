@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`rng > matches a fixed sequence 1`] = `
+[
+  1794361441,
+  409568933,
+  1073376086,
+]
+`;

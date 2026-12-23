@@ -14,7 +14,7 @@
 
 - [x] **T0.1 Project setup.** Start a git repository. Set up strict TypeScript, Vite, Preact, Vitest and Playwright as described in `docs/technical.md`. Write a README with the run, test and build commands.
   Done when: install, build and test all pass from a clean checkout.
-- [ ] **T0.2 Simulation core.** State, actions, month step, and seeded random numbers with separate named streams. Money is held in whole cents. Needs T0.1.
+- [x] **T0.2 Simulation core.** State, actions, month step, and seeded random numbers with separate named streams. Money is held in whole cents. Needs T0.1.
   Done when: tests show that the same seed and actions give an identical final state, and a lint rule blocks the banned functions listed in `docs/technical.md`.
 - [ ] **T0.3 Content format.** Define and validate the data for eras, dishes, suppliers, staff, centres, rivals and events. Needs T0.2.
   Done when: an invalid content file fails the build with a message naming the file and field.
@@ -160,7 +160,12 @@ None.
 - 2026-12-23: Work happens on the `develop` branch of sylchw/hawker-empire, committed as sylchw.
 - 2026-12-23: Firefox tests set MOZ_DISABLE_CONTENT_SANDBOX=1, because Firefox's content sandbox crashes inside the agent's own sandbox. Other browsers are unchanged.
 - 2026-12-23: Browser tests run against the production build served by `vite preview`, so they test what ships.
+- 2026-12-23: The `src/sim` ban list is enforced by `tools/simLint.ts` (oxc-parser), run as `npm run lint`. typescript-eslint does not support TypeScript 7 yet.
+- 2026-12-23: Random numbers use sfc32 with one stream per system, seeded from a hash of seed and stream name. Stream state lives in the game state so saves resume exactly.
+- 2026-12-23: `src/sim` may import `src/content` data as well as types, since content is plain data with no browser access.
+- 2026-12-23: Month 0 is January 1965 for every situation. Month-end costs are a placeholder until T1.2.
 
 ## Done
 
 - T0.1 Project setup.
+- T0.2 Simulation core.
