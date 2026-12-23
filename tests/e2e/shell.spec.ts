@@ -12,7 +12,10 @@ async function expectNoOverflow(page: Page) {
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) return false;
         const clipped = r.width <= 1 && r.height <= 1;
-        return !clipped && (r.left < -0.5 || r.right > w + 0.5 || r.top < -0.5 || r.bottom > h + 0.5);
+        const sideways = r.left < -0.5 || r.right > w + 0.5;
+        // Content inside the scrolling panel may sit below the fold; the panel box itself may not.
+        const scrolls = el.parentElement?.closest('.panel') !== null;
+        return !clipped && (sideways || (!scrolls && (r.top < -0.5 || r.bottom > h + 0.5)));
       })
       .map((el) => `${el.tagName}.${el.className}`);
     return { scrollWidth: doc.scrollWidth, clientWidth: doc.clientWidth, outside };

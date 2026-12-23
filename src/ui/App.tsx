@@ -33,7 +33,7 @@ export function App() {
 
   return (
     <>
-      <div class="shell" ref={shell}>
+      <div class="shell" ref={shell} data-tab={tab}>
         <TopBar state={model.state} speed={model.speed} onSpeed={setSpeed} />
         <Tabs active={tab} onSelect={setTab} />
         <Scene game={model.state} ticker={ticker} />

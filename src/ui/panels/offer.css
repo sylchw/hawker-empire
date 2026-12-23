@@ -58,17 +58,3 @@
   margin: 4px 0 0;
   font-size: 0.9rem;
 }
-
-/* On a phone the scene leaves no room, so this panel sits over the lower scene. */
-@media (max-width: 899px) {
-  .panel:has(.offer-panel) {
-    position: absolute;
-    right: 0;
-    bottom: var(--tabs-h, 58px);
-    left: 0;
-    z-index: 2;
-    overflow: visible;
-    border-top: 3px solid var(--deep-teal);
-    background: var(--cream);
-  }
-}

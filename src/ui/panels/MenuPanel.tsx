@@ -1,0 +1,12 @@
+import { RecipePanel } from './RecipePanel';
+import { Stall as OfferPanel } from './Stall';
+import type { PanelProps } from './types';
+
+export function MenuPanel(props: PanelProps) {
+  return (
+    <>
+      <OfferPanel {...props} />
+      <RecipePanel {...props} />
+    </>
+  );
+}

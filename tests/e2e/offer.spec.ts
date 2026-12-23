@@ -9,7 +9,8 @@ async function expectFits(page: Page) {
     const outside = [...document.querySelectorAll('#app *')]
       .filter((el) => {
         const b = el.getBoundingClientRect();
-        return b.width > 1 && b.height > 1 && (b.left < -0.5 || b.right > w + 0.5 || b.top < -0.5 || b.bottom > h + 0.5);
+        const scrolls = el.parentElement?.closest('.panel') !== null;
+        return b.width > 1 && b.height > 1 && (b.left < -0.5 || b.right > w + 0.5 || (!scrolls && (b.top < -0.5 || b.bottom > h + 0.5)));
       })
       .map((el) => `${el.tagName}.${el.className}`);
     const small = [...document.querySelectorAll('button')]
@@ -33,6 +34,7 @@ test.beforeEach(async ({ page }) => {
 
 test('the stall panel sets price, portion and ingredients', async ({ page }, info) => {
   await page.goto('/?new');
+  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'Menu' }).click();
   const panel = page.getByRole('main');
   await expect(panel.getByText('Going rate $3.60')).toBeVisible();
   await expect(panel.getByRole('status').first()).toHaveText('$3.60');

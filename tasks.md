@@ -198,6 +198,7 @@ None.
 - 2026-12-23: A perfect pairing is recorded in the run state when tasted, and autosave copies it to the scrapbook. The simulation never reads the scrapbook, so replays stay pure, and the Menu panel shows scrapbook pairings as known. The recipe and ingredient quality factors are multiplied together into demand.
 - 2026-12-23: Rivals live in `state.rivals`, with prices stored as a percentage of the going rate. They decide at the end of the player's month, so their moves land a month later. Lucky Wok's hidden cash is drawn per seed, so a price war is a gamble. A rival who runs out of cash shuts for 3 months and reopens weaker. The report has a `rivals` reason for plates lost or won through rival appeal. Over 200 seeds a price war loses $6,012 at the median, but wins in 74% of games against a thin-tilled Lucky Wok (`npm run war`).
 - 2026-12-23: Follow-up for T1.16: the Empire panel still has its own temporary price stepper, which duplicates the Stall panel's. Remove it once the rivals e2e test uses the Stall control.
+- 2026-12-23: Phone layout: the scene shows only on the Stall tab below 900 px wide, so the other screens get the full height. Price, portion, quality and recipes are on the Menu tab, as game_design section 19 lists. The Stall tab shows last month's plates, profit, change and top reasons in plain words. The shell checks now allow content below the fold inside the scrolling panel, but nothing sideways and nothing outside the panel.
 
 ## Done
 
