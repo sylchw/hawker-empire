@@ -1,21 +1,30 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { UI_TEXT } from '../content/text';
-import type { GameState } from '../sim';
+import { demoFromSearch } from '../scene/demo';
+import { SCENE_HEIGHT } from '../scene/layout';
+import { sceneModel } from '../scene/sceneModel';
+import { createStallScene } from '../scene/stallScene';
+import type { GameState } from '../sim/state';
 import './scene.css';
 
-const SCENE_HEIGHT = 160;
 const WIDE_QUERY = '(min-width: 900px)';
+const MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 function sceneWidth(): number {
   return window.matchMedia(WIDE_QUERY).matches ? 240 : 180;
 }
 
-interface SceneProps {
-  game: GameState;
+interface Props {
+  readonly game: GameState;
 }
 
-export function Scene(_props: SceneProps) {
+export function Scene({ game }: Props) {
   const [width, setWidth] = useState(sceneWidth);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const demo = useMemo(() => demoFromSearch(window.location.search), []);
+  const model = useMemo(() => sceneModel(demo ?? game, width), [demo, game, width]);
+  const modelRef = useRef(model);
+  modelRef.current = model;
 
   useEffect(() => {
     const query = window.matchMedia(WIDE_QUERY);
@@ -24,10 +33,42 @@ export function Scene(_props: SceneProps) {
     return () => query.removeEventListener('change', update);
   }, []);
 
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const motion = window.matchMedia(MOTION_QUERY);
+    const scene = createStallScene(el, () => motion.matches);
+    let frame = 0;
+    let last = -1;
+    let drawnModel = modelRef.current;
+    scene.draw(drawnModel, 0);
+    const loop = (now: number) => {
+      const rate = motion.matches ? 3 : 6;
+      const tick = Math.floor((now / 1000) * rate);
+      if (tick !== last || drawnModel !== modelRef.current) {
+        last = tick;
+        drawnModel = modelRef.current;
+        scene.draw(drawnModel, now);
+      }
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, [width]);
+
   return (
     <div class="scene-block">
       <div class="scene">
-        <canvas width={width} height={SCENE_HEIGHT} role="img" aria-label={UI_TEXT.sceneLabel} />
+        <canvas
+          ref={canvas}
+          width={width}
+          height={SCENE_HEIGHT}
+          role="img"
+          aria-label={UI_TEXT.sceneLabel}
+          data-queue={model.queue}
+          data-tables={model.tables}
+          data-cook={model.cook}
+        />
       </div>
       <p class="ticker" role="status" aria-label={UI_TEXT.tickerLabel}>
         {UI_TEXT.placeholderTicker}

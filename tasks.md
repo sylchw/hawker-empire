@@ -37,7 +37,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: the 2025 baseline ledger matches the table in `docs/game_design.md` within 2%, and the reasons add up to the actual change.
 - [x] **T1.3 Clock and controls.** Pause, 1×, 2×, 4×, and auto-pause on every decision. Needs T0.7.
   Done when: a month takes about 20 seconds at 1×, and no decision can be missed.
-- [ ] **T1.4 The living stall.** Animated scene with a cook, customers, a queue that matches real demand, and day and night. Needs T0.6, T1.1.
+- [x] **T1.4 The living stall.** Animated scene with a cook, customers, a queue that matches real demand, and day and night. Needs T0.6, T1.1.
   Done when: a player can see that the stall is busy or quiet without reading a number.
 - [ ] **T1.5 Reward moments and feedback.** The simulation lists each reward with a size and reason. The screen plays the matching effect from `docs/art_guide.md`, including coins, rolling numbers, the month-end tally and personal bests. Needs T1.2, T1.4.
   Done when: all four sizes can be triggered from a test page, every effect can be skipped, reduced motion works, and switching effects off changes no result.
@@ -185,6 +185,7 @@ None.
 - 2026-12-23: Playwright takes its port from PW_PORT, with no server reuse, so parallel worktrees do not hit each other's servers. Avoid ports near 4190, which WebKit and Firefox block.
 - 2026-12-23: The clock (`src/ui/clock.ts`) counts real time and ends at most one month per frame, with each frame clamped to 1 s, so a backgrounded tab cannot skip decisions. `MONTH_MS` = 20,000 is in `src/content/timing.ts`. The game starts paused. Hiding the tab pauses it, and the player resumes by hand.
 - 2026-12-23: The decision sheet shows one decision at a time from a queue. The first one pauses the clock, and the clock returns to its earlier speed once the queue is empty. Speed changes are ignored while a decision is open.
+- 2026-12-23: The scene model reads only `lastReport` and reputation. The queue is empty below 25% load, at 60% of its maximum at 100% load, and full from 130%. Customers are layered sprites whose looks come from a local hash, never the game's random streams. The scene redraws 6 times a second. Day and night is a 60-second cosmetic loop, slowed with reduced motion. `?scene=quiet|busy|over` shows demo states.
 
 ## Done
 
@@ -200,3 +201,4 @@ None.
 - T1.2 Costs and monthly report.
 - T1.14 Event engine and six events.
 - T1.3 Clock and controls.
+- T1.4 The living stall.
