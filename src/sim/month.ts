@@ -6,6 +6,7 @@ import { yearOf } from './calendar';
 import { demand, reputationPctFor, type DemandResult } from './demand';
 import { clamp, divRound, lookup, mulPct } from './intmath';
 import { crowdValuePct, ingredientQualityPct, portionValuePct } from './offer';
+import { recipeQualityPct } from './recipe';
 import type { Stream } from './rng';
 import type { GameState } from './state';
 
@@ -32,7 +33,7 @@ export function monthDemand(state: GameState, customers: Stream, eventDemandPct 
     footfall: centre.footfall,
     appetitePct: 100,
     eventDemandPct,
-    qualityPct: ingredientQualityPct(centre.crowd, state.offer.quality),
+    qualityPct: mulPct(ingredientQualityPct(centre.crowd, state.offer.quality), recipeQualityPct(state)),
     reputationPct: reputationPctFor(state.reputation),
     valuePct: mulPct(crowdValuePct(centre.crowd, state.priceCents, goingRateCents(state.month)), portionValuePct(centre.crowd, state.offer.portion)),
     hygienePct: 100,

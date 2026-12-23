@@ -6,6 +6,7 @@ import { choose, modifiersAt, startMonth } from './events';
 import { computeLedger, topReasons } from './ledger';
 import { offerCostPct } from './offer';
 import { monthDemand, nextReputation } from './month';
+import { applyRecipeAction, type RecipeAction } from './recipe';
 import type { RewardMoment } from './rewards';
 import { Stream } from './rng';
 import type { GameState, MonthReport } from './state';
@@ -18,7 +19,8 @@ export type Action =
   | { readonly type: 'choose'; readonly eventId: string; readonly choiceId: string }
   | { readonly type: 'openTender' }
   | { readonly type: 'placeBid'; readonly centre: string; readonly bidCents: number }
-  | { readonly type: 'closeTender' };
+  | { readonly type: 'closeTender' }
+  | RecipeAction;
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -49,6 +51,11 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'placeBid':
     case 'closeTender':
       return applyBidding(state, action);
+    case 'recipeStart':
+    case 'recipeRefine':
+    case 'recipeLaunch':
+    case 'recipeDrop':
+      return applyRecipeAction(state, action);
     case 'endMonth':
       if (state.events.pending.length > 0) return { ok: false, error: 'decision-pending' };
       return endMonth(state);

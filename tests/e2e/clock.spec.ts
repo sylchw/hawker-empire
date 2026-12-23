@@ -63,7 +63,7 @@ test('a decision pauses the clock and answering resumes the same speed', async (
   await page.goto('/');
   await speed(page, '4×').click();
   await page.clock.runFor(2_000);
-  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'Supplies' }).click();
   await page.getByRole('button', { name: 'Open demo decision' }).click({ force: true });
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();

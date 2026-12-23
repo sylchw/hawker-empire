@@ -6,6 +6,7 @@ import type { BidResult, Tender } from './bidding';
 import { monthIndex, yearOf } from './calendar';
 import { rentFor, type Ledger, type Reason } from './ledger';
 import { newEventState, startMonth, type ActiveEffect, type EventState } from './events';
+import { newRecipeState, type RecipeState } from './recipe';
 import { seedRng, Stream, type RngState } from './rng';
 
 export const RULES_VERSION = 1;
@@ -60,6 +61,9 @@ export interface GameState {
   readonly events: EventState;
   readonly tender: Tender | null;
   readonly lastBid: BidResult | null;
+  /** Know-how points toward tricks; every recipe tasting and launch earns some. */
+  readonly knowHow: number;
+  readonly recipe: RecipeState;
   readonly rng: RngState;
 }
 
@@ -92,6 +96,8 @@ export function newGame(situation: SituationId, seed: string): GameState {
     events,
     tender: null,
     lastBid: null,
+    knowHow: 0,
+    recipe: newRecipeState(),
     rng: { ...rng, events: eventRng.state() },
   };
 }

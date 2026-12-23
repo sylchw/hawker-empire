@@ -7,6 +7,7 @@ export * from './events';
 export * from './intmath';
 export * from './ledger';
 export * from './month';
+export * from './recipe';
 export * from './rewards';
 export * from './rng';
 export * from './run';

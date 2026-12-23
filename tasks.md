@@ -43,7 +43,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: all four sizes can be triggered from a test page, every effect can be skipped, reduced motion works, and switching effects off changes no result.
 - [ ] **T1.6 Lunch Rush.** The 20-second tapping game as specified, with relaxed mode and the option to let the staff handle it. Follow the input rules in `docs/technical.md`. Needs T1.5.
   Done when: every simulated player lands within 3 points of the expected results table in `docs/game_design.md`, the same taps give the same result in all three browsers, and a test at eight taps a second on a phone-sized screen loses none.
-- [ ] **T1.7 Recipe project.** The signature loop: choose a dish, split effort across four areas, add a side, get a score with reasons, then refine. Tasters reveal one at a time. Two dishes, chicken rice and char kway teow, each with three perfect pairings. Needs T1.5.
+- [x] **T1.7 Recipe project.** The signature loop: choose a dish, split effort across four areas, add a side, get a score with reasons, then refine. Tasters reveal one at a time. Two dishes, chicken rice and char kway teow, each with three perfect pairings. Needs T1.5.
   Done when: the feedback names which area to change, the two dishes need different balances, and a pairing found in one run is known in the next.
 - [x] **T1.8 Price, portion and ingredient quality.** Needs T1.2.
   Done when: no single setting is best in every centre, checked with the runner.
@@ -194,6 +194,8 @@ None.
 - 2026-12-23: Bidding: a tender lists every open centre with its assessed rent, footfall and last winning bid. Two to five rival envelopes come from the rivals stream at 55% to 125% of the last winning bid, and a tie goes to the rival. The winning bid is the rent for 36 months. Renewal drops to the assessed rent before November 2024, and by half the gap from then on. Set-up for a new stall is $10,400 at the 2025 price level, which is $7,488 in 2015. Bids range from 20% to 1,000% of the assessed rent.
 - 2026-12-23: The bid screen shows the break-even plates a day for the bid and a risk line (careful, high or very high). Envelopes open lowest first, with a pause before the last, and the result states the real gap ("You lost the bid by $40"). An open tender pauses the clock. `?bid` opens a tender for testing. Runs still start with a stall until the opening in T1.16.
 - 2026-12-23: Portion (small, normal, large) and ingredient quality (budget, standard, premium) live in `state.offer`. Price sensitivity by crowd is estate 160, office 100, mixed 130 and tourist 100. The quiet new-town centre is now crowd `mixed`. An `offer` reason splits portion and quality cost changes out of `ingredients`. The sweep (`npm run sweep`) finds a different best setting at each centre, and no setting is within 2% of the best everywhere.
+- 2026-12-23: Recipes: scores are in tenths. The best is 9.0, minus 0.5 for each weighted point away from the ideal split, plus 0.4 for a twist. Refines add 0.4, 0.3, 0.2 and 0.1, with at most one tasting a month. Each refine costs 50% more than the one before. A dish score maps to quality 60 to 125, and quality is 100 until a recipe launches. Crowds shift the ideal split: office +2 speed, estate +2 value, tourist +1 ingredients.
+- 2026-12-23: A perfect pairing is recorded in the run state when tasted, and autosave copies it to the scrapbook. The simulation never reads the scrapbook, so replays stay pure, and the Menu panel shows scrapbook pairings as known. The recipe and ingredient quality factors are multiplied together into demand.
 
 ## Done
 
@@ -213,3 +215,4 @@ None.
 - T1.15 Saving.
 - T1.11 Stall bidding.
 - T1.8 Price, portion and ingredient quality.
+- T1.7 Recipe project.

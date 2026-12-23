@@ -86,7 +86,7 @@ test('decision sheet traps focus and cannot be dismissed by accident', async ({ 
 
 test('dev button opens the sheet', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'Supplies' }).click();
   await page.getByRole('button', { name: 'Open demo decision' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });

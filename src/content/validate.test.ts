@@ -26,6 +26,17 @@ describe('content validation', () => {
     expect(out).toContain('src/content/staff.ts: STAFF_CANDIDATES[auntieMei].trait: unknown trait "nope"');
   });
 
+  it('rejects a twist for an unknown dish and a taster with the wrong weights', () => {
+    const [twist, ...twists] = CONTENT.recipe.twists;
+    const [taster, ...tasters] = CONTENT.recipe.tasters;
+    const out = messages({
+      ...CONTENT,
+      recipe: { ...CONTENT.recipe, twists: [{ ...twist!, dish: 'nope' }, ...twists], tasters: [{ ...taster!, weights: { technique: 8, ingredients: 8, speed: 0, value: 0 } }, ...tasters] },
+    });
+    expect(out).toContain('src/content/recipe.ts: TWISTS[roastedSkin].dish: unknown dish "nope"');
+    expect(out).toContain('src/content/recipe.ts: TASTERS[aunty].weights: weights must add up to 8, got 16');
+  });
+
   it('rejects missing text', () => {
     const out = messages({ ...CONTENT, strings: { ...CONTENT.strings, values: { ...CONTENT.strings.values, 'dish.laksa': ' ' } } });
     expect(out).toContain('src/content/dishes.ts: DISHES[laksa].name: text "dish.laksa" is empty');

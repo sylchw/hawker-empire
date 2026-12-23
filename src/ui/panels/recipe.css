@@ -1,0 +1,174 @@
+.recipe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.recipe h3 {
+  margin: 8px 0 4px;
+  font-size: 1rem;
+}
+
+.recipe-line {
+  margin: 0;
+}
+
+.recipe-block {
+  min-width: 0;
+  padding: 8px 12px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--rice);
+}
+
+.recipe-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.recipe-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 600;
+  text-align: center;
+}
+
+.recipe-button[aria-pressed='true'] {
+  background: var(--yolk);
+}
+
+.recipe-button:disabled {
+  opacity: 0.5;
+}
+
+.recipe-primary {
+  margin-top: 8px;
+  width: 100%;
+  background: var(--lantern-red);
+  color: var(--rice);
+}
+
+.recipe-primary:disabled {
+  background: var(--concrete);
+}
+
+.recipe-known {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--banana-leaf);
+}
+
+.recipe-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.recipe-actions .recipe-primary {
+  margin-top: 0;
+}
+
+.recipe-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--target) 40px var(--target);
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.recipe-row-label {
+  font-weight: 600;
+}
+
+.recipe-step {
+  min-width: var(--target);
+  min-height: var(--target);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.recipe-step:disabled {
+  opacity: 0.4;
+}
+
+.recipe-points {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.recipe-tasters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipe-taster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--cream);
+}
+
+.recipe-taster[data-shown='false'] {
+  opacity: 0.6;
+}
+
+.recipe-taster-name {
+  font-weight: 700;
+}
+
+.recipe-taster-score {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.recipe-taster-reason {
+  grid-column: 1 / -1;
+}
+
+.recipe-chip {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--yolk);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.recipe-total {
+  margin: 8px 0 0;
+  font-size: 1.125rem;
+}
+
+.recipe-pairing {
+  margin: 8px 0 0;
+  color: var(--banana-leaf);
+  font-weight: 600;
+}
+
+.recipe-skip {
+  margin-top: 8px;
+  width: 100%;
+}
