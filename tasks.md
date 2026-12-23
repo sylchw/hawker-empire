@@ -31,7 +31,7 @@
 
 The fast rewards come early, because Gate A has to judge the fun.
 
-- [ ] **T1.1 Demand and capacity.** Customers, rivals' share, queues and unserved customers. Needs T0.3.
+- [x] **T1.1 Demand and capacity.** Customers, rivals' share, queues and unserved customers. Needs T0.3.
   Done when: tests cover each factor, and a neutral stall sells about 4,000 plates a month as in the baseline table.
 - [ ] **T1.2 Costs and monthly report.** Full ledger, plus the top three reasons profit changed since last month. Needs T1.1.
   Done when: the 2025 baseline ledger matches the table in `docs/game_design.md` within 2%, and the reasons add up to the actual change.
@@ -173,6 +173,8 @@ None.
 - 2026-12-23: Sprites are single frames for now. The pure sheet builder in `src/scene/spriteSheet.ts` throws on any invalid sprite, so a bad sprite cannot reach the screen. The contact sheet is at `/contact.html`.
 - 2026-12-23: A decision sheet cannot be closed with Escape or the backdrop. A choice is required, because decisions pause the clock.
 - 2026-12-23: The scene is 180 × 160 at 2× on phone and 240 × 160 at 3× on computer. Tabs sit along the top from 900 px wide and along the bottom below that. The ticker is a static line, so it works with reduced motion. A pixel font is still to do.
+- 2026-12-23: Market numbers live in `src/content/market.ts`. Cook capacity is 190, 170 or 150 plates a day for fast, medium or slow dishes over 26 days. Customer noise is ±5%. A queue under 30% over capacity adds up to 2 reputation a month, and a longer one costs up to 8.
+- 2026-12-23: Every run starts at the estate market with chicken rice until bidding (T1.11) and the dish choice (T1.16) land. Rules version stays 1 until saves ship in T1.15, and fixed-game snapshots are updated when rules change on purpose.
 
 ## Done
 
@@ -184,3 +186,4 @@ None.
 - T0.6 Sprite pipeline.
 - T0.7 App shell.
 - M0 Foundations finished.
+- T1.1 Demand and capacity.

@@ -1,5 +1,5 @@
-import { SITUATIONS } from '../content/situations';
 import { FINAL_MONTH } from './calendar';
+import { monthDemand, monthlyCostCents, nextReputation } from './month';
 import type { RewardMoment } from './rewards';
 import { Stream } from './rng';
 import type { GameState, MonthReport } from './state';
@@ -28,14 +28,21 @@ export function applyAction(state: GameState, action: Action): ActionResult {
 }
 
 function endMonth(state: GameState): ActionResult {
-  const s = SITUATIONS[state.situation];
   const customers = new Stream(state.rng.customers);
-  const plates = s.basePlates + customers.below(s.platesSpread + 1);
+  const d = monthDemand(state, customers);
+  const plates = d ? d.sold : 0;
   const revenueCents = plates * state.priceCents;
-  const costCents = s.monthlyCostCents;
+  const costCents = monthlyCostCents(state);
   const report: MonthReport = {
     month: state.month,
     plates,
+    interested: d ? d.interested : 0,
+    attracted: d ? d.attracted : 0,
+    capacity: d ? d.capacity : 0,
+    unserved: d ? d.unserved : 0,
+    walkedAway: d ? d.walkedAway : 0,
+    queueOverPct: d ? d.queueOverPct : 0,
+    reputationChange: d ? d.reputationChange : 0,
     revenueCents,
     costCents,
     profitCents: revenueCents - costCents,
@@ -44,6 +51,7 @@ function endMonth(state: GameState): ActionResult {
     ...state,
     month: state.month + 1,
     cashCents: state.cashCents + report.profitCents,
+    reputation: nextReputation(state.reputation, report.reputationChange),
     lastReport: report,
     finished: state.month >= FINAL_MONTH,
     rng: { ...state.rng, customers: customers.state() },
