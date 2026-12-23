@@ -198,6 +198,12 @@ export const UI_TEXT = {
     coming: 'Coming soon',
     scrapbook: 'Scrapbook: {n} perfect pairings found',
   },
+  replaceRun: {
+    title: 'Start a new run?',
+    body: 'Your run in {date} with {cash} will be replaced. Your scrapbook is kept either way.',
+    keep: 'Keep my run',
+    replace: 'Start a new run',
+  },
   dishChoice: {
     title: 'Choose your family dish',
     body: 'You will cook it at the weekend community fair first, then bid for a stall of your own.',
