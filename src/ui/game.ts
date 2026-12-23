@@ -1,5 +1,6 @@
 import { applyAction, newGame, RULES_VERSION, type Action, type GameState, type RewardMoment, type Run, type RushTap } from '../sim';
 import { rushDecision, rushDecisionId } from './rushDecision';
+import { trickDecision, trickDecisionId } from './trickDecision';
 import { eventDecision, eventDecisionId, outcomeDecision } from './eventDecisions';
 import type { RunSpeed, Speed } from './clock';
 import type { Decision } from './decision';
@@ -39,7 +40,8 @@ export function syncEvents(model: GameModel): GameModel {
   const fresh = model.state.events.pending.filter((p) => !shown.has(eventDecisionId(p))).map(eventDecision);
   const offer = model.state.rush.offer;
   const rush = offer && model.playing === null && !shown.has(rushDecisionId(offer.month)) ? [rushDecision(offer.month)] : [];
-  return enqueue(model, [...fresh, ...rush]);
+  const trick = model.state.tricks.offer && !shown.has(trickDecisionId(model.state.tricks.offers)) ? [trickDecision(model.state)] : [];
+  return enqueue(model, [...fresh, ...rush, ...trick]);
 }
 
 export function dispatch(model: GameModel, action: Action): GameModel {
@@ -96,6 +98,11 @@ export function answer(model: GameModel, choiceId?: string): GameModel {
     } else {
       return model;
     }
+  } else if (current.trick) {
+    if (choiceId === undefined) return model;
+    const [id, swap] = choiceId.split('|');
+    next = dispatch(model, { type: 'pickTrick', id: choiceId === 'skip' || id === undefined ? null : id, ...(swap ? { swap } : {}) });
+    if (next === model) return model;
   } else if (current.eventId) {
     if (choiceId === undefined) return model;
     next = dispatch(model, { type: 'choose', eventId: current.eventId, choiceId });

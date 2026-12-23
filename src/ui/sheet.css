@@ -101,3 +101,14 @@
 .sheet-backdrop {
   z-index: 10;
 }
+
+.sheet-choice .choice-name,
+.sheet-choice .choice-detail {
+  display: block;
+}
+
+.sheet-choice .choice-detail {
+  margin-top: 4px;
+  font-weight: 400;
+  font-size: 0.9rem;
+}

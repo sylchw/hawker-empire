@@ -1,4 +1,7 @@
+import { TRICK_STRINGS } from './tricks';
+
 export const STRINGS: Readonly<Record<string, string>> = {
+  ...TRICK_STRINGS,
   'era.streets': 'Street hawking',
   'era.centres': 'The new hawker centres',
   'era.bids': 'Bids and crises',

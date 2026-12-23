@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, type Action } from '../sim/actions';
 import { eventById } from '../sim/events';
+import { firstTrickAnswer } from '../sim/tricks';
 import { replay, stateHash, type Run } from '../sim/run';
 import { newGame, RULES_VERSION, type GameState } from '../sim/state';
 import {
@@ -27,6 +28,7 @@ function act(state: GameState, a: Action): { state: GameState; taken: Action[] }
       apply({ type: 'choose', eventId: p.eventId, choiceId: eventById(p.eventId).choices[0]!.id });
     }
     if (s.rush.offer) apply({ type: 'rush', mode: 'delegate', taps: [] });
+    if (s.tricks.offer) apply(firstTrickAnswer(s));
   }
   apply(a);
   return { state: s, taken };

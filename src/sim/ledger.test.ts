@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from './actions';
+import { firstTrickAnswer } from './tricks';
 import { computeLedger, profitReasons, rentFor, staffWageFor, topReasons, type LedgerInput } from './ledger';
 import { seedStream, Stream } from './rng';
 import { newGame, type GameState } from './state';
@@ -100,6 +101,11 @@ describe('running out of money', () => {
         const d = applyAction(state, { type: 'rush', mode: 'delegate', taps: [] });
         if (!d.ok) throw new Error(d.error);
         state = d.state;
+      }
+      if (state.tricks.offer) {
+        const p = applyAction(state, firstTrickAnswer(state));
+        if (!p.ok) throw new Error(p.error);
+        state = p.state;
       }
       const r = applyAction(state, { type: 'endMonth' });
       if (!r.ok) throw new Error(r.error);

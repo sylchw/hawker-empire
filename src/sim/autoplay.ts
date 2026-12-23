@@ -1,10 +1,13 @@
 import { applyAction, type Action } from './actions';
 import { eventById } from './events';
+import { firstTrickAnswer, type TrickAction } from './tricks';
 import type { GameState } from './state';
 
 export type RushAnswer = (state: GameState) => Action;
 
 export const delegateRush: RushAnswer = () => ({ type: 'rush', mode: 'delegate', taps: [] });
+
+export type TrickAnswer = (state: GameState) => TrickAction;
 
 export type Chooser = (state: GameState, eventId: string, choiceIds: readonly string[]) => string;
 
@@ -16,6 +19,7 @@ export function playMonth(
   chooser: Chooser = firstChoice,
   before: readonly Action[] = [],
   rush: RushAnswer = delegateRush,
+  trick: TrickAnswer = firstTrickAnswer,
 ): { state: GameState; actions: Action[] } {
   let s = state;
   const actions: Action[] = [];
@@ -34,6 +38,7 @@ export function playMonth(
   };
   answer();
   if (s.rush.offer) apply(rush(s));
+  if (s.tricks.offer) apply(trick(s));
   for (const a of before) apply(a);
   apply({ type: 'endMonth' });
   return { state: s, actions };

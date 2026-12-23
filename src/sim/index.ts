@@ -18,3 +18,4 @@ export * from './state';
 export * from './offer';
 export * from './lunchRush';
 export * from './rushPlayers';
+export * from './tricks';

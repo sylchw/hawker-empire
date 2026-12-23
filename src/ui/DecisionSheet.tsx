@@ -59,7 +59,14 @@ export function DecisionSheet({ decision, onChoose }: DecisionSheetProps) {
               class="sheet-choice"
               onClick={() => onChoose(choice.id)}
             >
-              {choice.label}
+              {choice.detail ? (
+                <>
+                  <span class="choice-name">{choice.label}</span>
+                  <span class="choice-detail">{choice.detail}</span>
+                </>
+              ) : (
+                choice.label
+              )}
             </button>
           ))}
         </div>
