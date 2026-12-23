@@ -18,10 +18,13 @@ export const UI_TEXT = {
     cash: 'Cash',
     reputation: 'Reputation',
   },
-  placeholderStats: {
-    date: 'Jan 2015',
-    cash: '$2,000',
-    reputation: '50',
+  months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  clockLabel: 'Game speed',
+  speeds: {
+    paused: { label: 'Pause', key: 'Space' },
+    1: { label: '1×', key: '1' },
+    2: { label: '2×', key: '2' },
+    4: { label: '4×', key: '3' },
   },
   sceneLabel: 'Your stall',
   tickerLabel: 'News',
@@ -39,5 +42,10 @@ export const UI_TEXT = {
     title: 'A supplier wants more money',
     body: 'Your chicken supplier is raising prices. The clock is paused until you choose.',
     choices: ['Accept the new price', 'Look for another supplier'],
+  },
+  demoSheetTwo: {
+    title: 'The landlord knocks',
+    body: 'The centre wants to talk about next year. The clock stays paused until you choose.',
+    choices: ['Hear them out', 'Ask for a week'],
   },
 } as const;

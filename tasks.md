@@ -35,7 +35,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: tests cover each factor, and a neutral stall sells about 4,000 plates a month as in the baseline table.
 - [x] **T1.2 Costs and monthly report.** Full ledger, plus the top three reasons profit changed since last month. Needs T1.1.
   Done when: the 2025 baseline ledger matches the table in `docs/game_design.md` within 2%, and the reasons add up to the actual change.
-- [ ] **T1.3 Clock and controls.** Pause, 1×, 2×, 4×, and auto-pause on every decision. Needs T0.7.
+- [x] **T1.3 Clock and controls.** Pause, 1×, 2×, 4×, and auto-pause on every decision. Needs T0.7.
   Done when: a month takes about 20 seconds at 1×, and no decision can be missed.
 - [ ] **T1.4 The living stall.** Animated scene with a cook, customers, a queue that matches real demand, and day and night. Needs T0.6, T1.1.
   Done when: a player can see that the stall is busy or quiet without reading a number.
@@ -183,6 +183,8 @@ None.
 - 2026-12-23: An effect lasts from the choice month plus `startOffset` for `months` months. Percentage effects add up, and cash, rent and reputation effects apply every month they are active. Fame effects are stored and wait for the fame system in M2.
 - 2026-12-23: The four M1 random events are R5 angry customer, R6 sick at lunch, R17 oil price spike and R19 festive rush. All four are marked Check because they have no fixed date, so they carry no history note.
 - 2026-12-23: Playwright takes its port from PW_PORT, with no server reuse, so parallel worktrees do not hit each other's servers. Avoid ports near 4190, which WebKit and Firefox block.
+- 2026-12-23: The clock (`src/ui/clock.ts`) counts real time and ends at most one month per frame, with each frame clamped to 1 s, so a backgrounded tab cannot skip decisions. `MONTH_MS` = 20,000 is in `src/content/timing.ts`. The game starts paused. Hiding the tab pauses it, and the player resumes by hand.
+- 2026-12-23: The decision sheet shows one decision at a time from a queue. The first one pauses the clock, and the clock returns to its earlier speed once the queue is empty. Speed changes are ignored while a decision is open.
 
 ## Done
 
@@ -197,3 +199,4 @@ None.
 - T1.1 Demand and capacity.
 - T1.2 Costs and monthly report.
 - T1.14 Event engine and six events.
+- T1.3 Clock and controls.

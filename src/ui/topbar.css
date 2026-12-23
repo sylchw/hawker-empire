@@ -2,8 +2,9 @@
   grid-area: top;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px;
+  gap: 4px 16px;
   padding: 4px 12px;
   background: var(--deep-teal);
   color: var(--cream);
@@ -22,9 +23,33 @@
 
 .topbar-stats {
   display: flex;
-  flex: 1;
+  flex: 1 0 100%;
   justify-content: space-between;
   margin: 0;
+}
+
+.clock {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 4px;
+}
+
+.clock-button {
+  flex: 1;
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 0 8px;
+  border: 2px solid var(--pale-tile);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cream);
+  font-weight: 700;
+}
+
+.clock-button[aria-pressed='true'] {
+  border-color: var(--yolk);
+  background: var(--yolk);
+  color: var(--ink);
 }
 
 .topbar-stats div {
@@ -59,5 +84,14 @@
   .topbar-stats {
     flex: 0 0 auto;
     gap: 48px;
+  }
+
+  .clock {
+    flex: 0 0 auto;
+  }
+
+  .clock-button {
+    flex: 0 0 auto;
+    min-width: 64px;
   }
 }
