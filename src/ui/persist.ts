@@ -14,7 +14,7 @@ export function startGame(search: string, store: KeyValueStore = localStorageSto
   if (params.has('new')) deleteGame(store, SLOT);
   const loaded = params.has('new') ? null : loadGame(store, SLOT);
   if (loaded?.ok && !loaded.state.finished) {
-    return { model: fromRun(loaded.state, loaded.save.run.actions), resume: resumeLine({ state: loaded.state }) };
+    return { model: fromRun(loaded.state, loaded.save.run.actions, loaded.save.run.base), resume: resumeLine({ state: loaded.state }) };
   }
   const fresh = enqueue(newModel(), decisionsFromQuery(search));
   if (params.has('fairbid')) return { model: dispatch(dispatch(fresh, { type: 'openRun', dish: 'chickenRice' }), { type: 'openTender' }), resume: null };
@@ -51,7 +51,7 @@ export const skipsTitle = (search: string): boolean => DEV_PARAMS.some((k) => ne
 export function savedRun(store: KeyValueStore = localStorageStore()): Start | null {
   const loaded = loadGame(store, SLOT);
   if (!loaded.ok || loaded.state.finished) return null;
-  return { model: fromRun(loaded.state, loaded.save.run.actions), resume: resumeLine({ state: loaded.state }) };
+  return { model: fromRun(loaded.state, loaded.save.run.actions, loaded.save.run.base), resume: resumeLine({ state: loaded.state }) };
 }
 
 export function pairingCount(store: KeyValueStore = localStorageStore()): number {

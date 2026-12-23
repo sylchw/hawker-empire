@@ -18,6 +18,8 @@ export interface GameModel {
   readonly rewards: readonly RewardMoment[];
   /** A Lunch Rush being played; the clock is held. */
   readonly playing: 'normal' | 'relaxed' | null;
+  /** Starting state of a run migrated from older rules. */
+  readonly base?: GameState;
 }
 
 export const START_SEED = 'hawker-1';
@@ -26,12 +28,12 @@ export function newModel(seed = START_SEED): GameModel {
   return fromRun(newGame('2015', seed), []);
 }
 
-export function fromRun(state: GameState, actions: readonly Action[]): GameModel {
-  return syncEvents({ state, actions, pending: [], speed: 'paused', lastRun: 1, resumeSpeed: 'paused', rewards: [], playing: null });
+export function fromRun(state: GameState, actions: readonly Action[], base?: GameState): GameModel {
+  return syncEvents({ ...(base ? { base } : {}), state, actions, pending: [], speed: 'paused', lastRun: 1, resumeSpeed: 'paused', rewards: [], playing: null });
 }
 
 export function runOf(model: GameModel): Run {
-  return { situation: model.state.situation, seed: model.state.seed, rulesVersion: RULES_VERSION, actions: model.actions };
+  return { situation: model.state.situation, seed: model.state.seed, rulesVersion: RULES_VERSION, actions: model.actions, ...(model.base ? { base: model.base } : {}) };
 }
 
 /** Puts every simulation decision that is not on screen yet into the queue. */

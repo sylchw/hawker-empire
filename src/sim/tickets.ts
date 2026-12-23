@@ -63,7 +63,7 @@ const RULES: Readonly<Record<string, Rule>> = {
   quickPlates: {
     cond: (s) => profitable(s),
     target: (s) => platesTarget(s, R.platesUpPct),
-    measure: (_s, r, t) => ({ count: 0, done: r.plates >= t.target }),
+    measure: (_s, r, t) => ({ count: Math.max(t.count, r.plates), done: r.plates >= t.target }),
   },
   mediumSteady: {
     cond: (s) => isLosing(s),
@@ -250,6 +250,28 @@ export function armedPrep(state: GameState): RushPrep {
 
 export const spendArmed = (state: GameState): GameState => (state.tickets.armed === null ? state : { ...state, tickets: { ...state.tickets, armed: null } });
 
+/** Progress on a ticket with a number, or null for yes-or-no tickets. */
+export function ticketProgress(s: GameState, t: Ticket): { readonly have: number; readonly need: number; readonly unit: 'plates' | 'months' | 'cents' | 'points' } | null {
+  switch (t.template) {
+    case 'quickPlates':
+      return { have: t.count, need: t.target, unit: 'plates' };
+    case 'quickCosts':
+      return s.lastReport ? { have: s.lastReport.costCents, need: t.target, unit: 'cents' } : null;
+    case 'mediumSteady':
+    case 'mediumShare':
+    case 'longBank':
+      return { have: t.count, need: t.target, unit: 'months' };
+    case 'mediumPlates':
+      return { have: t.count, need: R.platesMonths, unit: 'months' };
+    case 'longCash':
+      return { have: Math.max(0, s.cashCents), need: t.target, unit: 'cents' };
+    case 'longReputation':
+      return { have: s.reputation, need: t.target, unit: 'points' };
+    default:
+      return null;
+  }
+}
+
 export interface ComingItem {
   readonly kind: 'rush' | 'lease' | 'ticket' | 'event';
   readonly label: string;
@@ -262,7 +284,7 @@ export function comingUp(state: GameState): ComingItem[] {
   const m = state.month;
   const items: ComingItem[] = [];
   for (const t of state.tickets.live) {
-    items.push({ kind: 'ticket', label: text('coming.ticket').replace('{title}', ticketLabel(t)), months: Math.max(1, t.startMonth + t.months - m) });
+    items.push({ kind: 'ticket', label: text('coming.ticket').replace('{title}', ticketLabel(t)), months: Math.max(0, t.startMonth + t.months - m) });
   }
   items.push({ kind: 'rush', label: text('coming.rush'), months: Math.max(1, state.rush.nextOfferMonth - m) });
   if (state.stall) items.push({ kind: 'lease', label: text('coming.lease'), months: Math.max(1, state.stall.leaseEndMonth - m) });

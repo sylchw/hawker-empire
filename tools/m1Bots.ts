@@ -160,24 +160,32 @@ export interface M1Outcome {
   readonly endCashCents: number;
   readonly months: number;
   /** Month index and size of every non-tick reward. */
-  readonly rewards: readonly { readonly month: number; readonly size: RewardMoment['size'] }[];
+  readonly rewards: readonly { readonly month: number; readonly size: RewardMoment['size']; readonly reason: string }[];
   readonly stallMonth: number | null;
+  readonly start: number;
+  /** Month the opening quick ticket was finished, if it was; a replaced ticket never counts. */
+  readonly firstQuickMonth: number | null;
 }
 
 export function playM1(bot: M1Bot, seed: string, months = OPENING.runMonths, watch?: (s: GameState) => void): M1Outcome {
   let s = newGame('2015', seed);
   const rng = new Stream(seedStream(`${seed}/m1/${bot.name}`, 'events'));
-  const rewards: { month: number; size: RewardMoment['size'] }[] = [];
+  const rewards: { month: number; size: RewardMoment['size']; reason: string }[] = [];
   let stallMonth: number | null = null;
+  let firstQuick: number | null = null;
+  let firstQuickMonth: number | null = null;
   const apply = (a: Action): boolean => {
     const r = applyAction(s, a);
     if (!r.ok) return false;
-    for (const m of r.rewards) if (m.size !== 'tick') rewards.push({ month: s.month, size: m.size });
+    const gone = firstQuick !== null && firstQuickMonth === null && !r.state.tickets.live.some((t) => t.id === firstQuick);
+    if (gone && r.rewards.some((m) => m.reason === 'reward.ticketQuick')) firstQuickMonth = s.month;
+    for (const m of r.rewards) if (m.size !== 'tick') rewards.push({ month: s.month, size: m.size, reason: m.reason });
     s = r.state;
     return true;
   };
   apply({ type: 'openRun', dish: bot.dish });
   const start = s.month;
+  firstQuick = s.tickets.live.find((t) => t.size === 'quick')?.id ?? null;
   while (s.month - start < months && !s.finished) {
     while (s.events.pending.length > 0) {
       const p = s.events.pending[0]!;
@@ -204,7 +212,7 @@ export function playM1(bot: M1Bot, seed: string, months = OPENING.runMonths, wat
     if (!apply({ type: 'endMonth' })) break;
     watch?.(s);
   }
-  return { survived: !s.closed, endCashCents: s.cashCents, months: s.month - start, rewards, stallMonth };
+  return { survived: !s.closed, endCashCents: s.cashCents, months: s.month - start, rewards, stallMonth, start, firstQuickMonth };
 }
 
 /** Longest stretch without a reward of this size or larger, in months, from the run start. */

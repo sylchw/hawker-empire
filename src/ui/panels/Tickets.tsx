@@ -1,7 +1,8 @@
 import { HELPER_CARDS } from '../../content/tickets';
 import { text } from '../../content/strings';
 import { UI_TEXT } from '../../content/text';
-import { canSwap, comingUp, ticketLabel } from '../../sim';
+import { canSwap, comingUp, ticketLabel, ticketProgress } from '../../sim';
+import { formatCash } from '../format';
 import type { GameState } from '../../sim';
 import type { PanelProps } from './types';
 import './tickets.css';
@@ -29,6 +30,12 @@ export function Chits({ state }: { state: GameState }) {
         <li key={t.id} class={`chit chit-${t.size}`}>
           <span class="chit-size">{T.sizes[t.size]}</span>
           <span class="chit-text">{ticketLabel(t)}</span>
+          {(() => {
+            const p = ticketProgress(state, t);
+            if (!p) return null;
+            const show = (n: number) => (p.unit === 'cents' ? formatCash(n) : n.toLocaleString('en-SG'));
+            return <span class="chit-progress">{T.progress(show(t.template === 'quickCosts' ? p.have : Math.min(p.have, p.need)), show(p.need))}</span>;
+          })()}
         </li>
       ))}
     </ul>

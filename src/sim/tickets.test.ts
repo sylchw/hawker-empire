@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, type Action } from './actions';
 import { playMonth } from './autoplay';
-import { canSwap, comingUp, isLosing, isRecovery, ticketCondHolds, ticketLabel, type Ticket } from './tickets';
+import { canSwap, comingUp, isLosing, isRecovery, ticketCondHolds, ticketLabel, ticketProgress, type Ticket } from './tickets';
 import { Stream } from './rng';
 import { seedStream } from './rng';
 import { newGame, type GameState } from './state';
@@ -75,7 +75,7 @@ describe('order tickets', () => {
             const c = comingUp(state);
             expect(c.length).toBeGreaterThanOrEqual(2);
             expect(c.length).toBeLessThanOrEqual(3);
-            for (const x of c) expect(x.months).toBeGreaterThanOrEqual(1);
+            for (const x of c) expect(x.months).toBeGreaterThanOrEqual(x.kind === 'ticket' ? 0 : 1);
           }
         }
       });
@@ -157,5 +157,23 @@ describe('order tickets', () => {
     const withOffer = { ...a.state, rush: { ...a.state.rush, offer: { month: a.state.month } } };
     const r = applyAction(withOffer, { type: 'rush', mode: 'delegate', taps: [] });
     expect(r.ok && r.state.tickets.armed).toBeNull();
+  });
+});
+
+describe('ticket progress and Coming up', () => {
+  it('shows plate progress and stops counting down an overdue ticket', () => {
+    let s = newGame('2015', 'progress');
+    s = applyAction(s, { type: 'openRun', dish: 'chickenRice' }).ok ? (applyAction(s, { type: 'openRun', dish: 'chickenRice' }) as { state: GameState }).state : s;
+    const quick = s.tickets.live.find((t) => t.size === 'quick')!;
+    expect(quick.target).toBe(1600);
+    s = playMonth(s).state;
+    const t = s.tickets.live.find((x) => x.id === quick.id);
+    if (t) {
+      const p = ticketProgress(s, t)!;
+      expect(p.have).toBe(s.lastReport!.plates);
+      expect(p.need).toBe(1600);
+    }
+    const late = { ...s, month: s.month + 40 };
+    for (const item of comingUp(late).filter((i) => i.kind === 'ticket')) expect(item.months).toBe(0);
   });
 });

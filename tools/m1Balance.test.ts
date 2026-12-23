@@ -8,5 +8,7 @@ it('every bot lands inside its M1 band, and Balanced keeps the reward rhythm in 
     expect(r.survivalPct, r.bot).toBeGreaterThanOrEqual(lo);
     expect(r.survivalPct, r.bot).toBeLessThanOrEqual(hi);
   }
-  expect(rows.find((r) => r.bot === 'balanced')!.rhythmPct).toBeGreaterThanOrEqual(95);
+  const balanced = rows.find((r) => r.bot === 'balanced')!;
+  expect(balanced.rhythmPct).toBeGreaterThanOrEqual(95);
+  expect(balanced.firstQuickBy4Pct).toBeGreaterThanOrEqual(80);
 }, 60_000);

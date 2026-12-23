@@ -8,7 +8,8 @@ export const TICKET_RULES = {
   reward: { quick: { pct: 8, knowHow: 2 }, medium: { pct: 15, knowHow: 3 }, long: { pct: 40, knowHow: 0 } },
   minBasisCents: 20_000,
   maxCards: 3,
-  firstPlates: 4500,
+  /** First plate target, about what the fair sells in a month. */
+  firstPlates: 1600,
   platesUpPct: 110,
   plateStep: 50,
   mediumPlatesUpPct: 105,

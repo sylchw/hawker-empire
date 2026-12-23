@@ -52,3 +52,15 @@ test('a ticket can be swapped once a year', async ({ page }) => {
   await expect(page.getByText('Swap used this year.')).toBeVisible();
   await expectFits(page);
 });
+
+test('plate tickets show progress after the first month', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/?new');
+  await page.getByRole('group', { name: 'Game speed' }).getByRole('button', { name: '4×', exact: true }).click();
+  for (let i = 0; i < 14; i++) {
+    const sheet = page.getByRole('dialog');
+    if (await sheet.isVisible()) await sheet.getByRole('button').first().click();
+    await page.clock.runFor(500);
+  }
+  await expect(page.locator('.chit-progress').first()).toHaveText(/^[\d,$]+ of [\d,$]+$/);
+});

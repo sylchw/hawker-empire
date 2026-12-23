@@ -1,5 +1,6 @@
 import { SAVE_TEXT } from '../content/saveText';
 import { replay, stateHash, type Run } from '../sim/run';
+import { migrateState } from '../sim/migrate';
 import { RULES_VERSION, type GameState } from '../sim/state';
 import { migrateEnvelope, SAVE_VERSION } from './migrations';
 import type { KeyValueStore } from './store';
@@ -79,7 +80,7 @@ export function saveGame(store: KeyValueStore, slot: Slot, run: Run, state: Game
 export const saveAfterMonth = saveGame;
 export const saveAfterDecision = saveGame;
 
-export type LoadStatus = 'ok' | 'snapshot-mismatch' | 'replay-failed' | 'needs-migration';
+export type LoadStatus = 'ok' | 'snapshot-mismatch' | 'replay-failed' | 'needs-migration' | 'migrated';
 
 export type LoadResult =
   | { readonly ok: true; readonly save: SaveEnvelope; readonly state: GameState; readonly status: LoadStatus; readonly note: string | null }
@@ -92,6 +93,11 @@ export function loadGame(store: KeyValueStore, slot: Slot): LoadResult {
   const parsed = parseEnvelope(raw.value);
   if (!parsed.ok) return parsed;
   const { save } = parsed;
+  if (save.run.rulesVersion < RULES_VERSION) {
+    const state = migrateState(save.state);
+    const run = { situation: save.run.situation, seed: save.run.seed, rulesVersion: RULES_VERSION, actions: [], base: state };
+    return { ok: true, save: { ...save, run, state }, state, status: 'migrated', note: SAVE_TEXT.notes.migrated };
+  }
   if (save.run.rulesVersion !== RULES_VERSION) {
     return { ok: true, save, state: save.state, status: 'needs-migration', note: SAVE_TEXT.notes.needsMigration };
   }
