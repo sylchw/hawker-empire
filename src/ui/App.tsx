@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { UI_TEXT, type TabId } from '../content/text';
 import { DecisionSheet } from './DecisionSheet';
 import { text } from '../content/strings';
-import { demoDecision } from './demoDecisions';
+import { PANELS } from './panels';
 import { autosave, startGame } from './persist';
 import { Scene } from './Scene';
 import { Tabs } from './Tabs';
@@ -13,10 +13,11 @@ import './shell.css';
 export function App() {
   const [tab, setTab] = useState<TabId>('stall');
   const [start] = useState(() => startGame(window.location.search));
-  const { model, setSpeed, enqueue: queueDecisions, answer } = useGame(() => start.model, autosave);
+  const { model, setSpeed, enqueue: queueDecisions, answer, dispatch } = useGame(() => start.model, autosave);
   const latestNews = model.state.events.news[model.state.events.news.length - 1];
   const showResume = start.resume !== null && model.state.month === start.model.state.month;
   const ticker = showResume ? start.resume! : latestNews ? text(latestNews.text) : UI_TEXT.placeholderTicker;
+  const Panel = PANELS[tab];
   const shell = useRef<HTMLDivElement>(null);
   const current = model.pending[0];
 
@@ -33,10 +34,7 @@ export function App() {
         <Scene game={model.state} ticker={ticker} />
         <main class="panel" tabIndex={0} aria-label={UI_TEXT.panelTitles[tab]}>
           <h2>{UI_TEXT.panelTitles[tab]}</h2>
-          <p>{UI_TEXT.panelPlaceholder}</p>
-          <button type="button" class="dev-button" onClick={() => queueDecisions([demoDecision()])}>
-            {UI_TEXT.openDemoSheet}
-          </button>
+          <Panel model={model} dispatch={dispatch} enqueue={queueDecisions} />
         </main>
       </div>
       {current && <DecisionSheet key={current.id} decision={current} onChoose={answer} />}
