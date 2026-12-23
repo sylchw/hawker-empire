@@ -76,7 +76,7 @@ If a task changes the simulation, raise the rules version, keep existing saves l
 
 - [x] **T1.19 Show the set-up cost before the bid.** Winning a stall from the fair took $7,488 with no warning. `BidScreen.tsx` hides the line whenever `state.stall` is set, but the fair counts as a stall and `biddingActions.ts` still charges it. Use one shared rule for both. Also show the cash left after winning.
   Done when: a browser test bids from the fair and sees the exact set-up cost and cash left that the win then produces, and a warning shows if that is under three months of the bid rent.
-- [ ] **T1.20 Tasters score on screen.** `RecipePanel.tsx` scrolls the panel to the top as the reveal starts, but the scores are further down. Scroll to the tasters instead.
+- [x] **T1.20 Tasters score on screen.** `RecipePanel.tsx` scrolls the panel to the top as the reveal starts, but the scores are further down. Scroll to the tasters instead.
   Done when: at 360 × 640 and 375 × 812, all three taster scores and the final score are visible as they appear, on the first tasting and on a refine.
 - [ ] **T1.21 First tickets within reach.** The first plate tickets ask for 4,500 plates (`firstPlates` in `src/content/tickets.ts`), but the playtest's best month was 2,930. Base the first target on what the fair can sell, about 1,800. Show progress on every ticket that has a number, such as "1,666 of 1,800". An overdue ticket must stop saying "1 mo" in Coming up.
   Done when: over 1,000 games, Balanced finishes its first quick ticket by month 4 in at least 80%, and counting ignores tickets that were replaced.
@@ -185,6 +185,7 @@ None.
 
 ## Decisions
 
+- 2026-12-24: T1.20: a tasting scrolls the tasters block to the top of the panel, then brings each new score and the final score into view as it appears, so a short phone screen follows the reveal.
 - 2026-12-24: T1.19: one rule, setupDueCents, decides the set-up cost for the bid screen and the win. Moving from the fair pays it. The bid screen shows the cost, the cash left after winning, and a warning when that is under three months of the bid rent. `?fairbid` opens a tender at the fair for testing.
 - 2026-12-24: Beta test findings added as T1.19 to T1.30 and H7 at the owner's request, planned before Gate A. T1.25 replaces the 2026-12-23 choice to list "Let the staff handle it" first.
 - 2026-12-23: Owner chose three start eras, solo play plus leaderboards, a private Supabase backend, a free project, and code-made art.

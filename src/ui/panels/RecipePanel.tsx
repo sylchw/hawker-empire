@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { DISHES, SIDES } from '../../content/dishes';
 import { AREAS, RECIPE, TASTERS, TWISTS, reasonKeys, type Area } from '../../content/recipe';
 import { text } from '../../content/strings';
@@ -72,13 +72,21 @@ export function RecipePanel({ model, dispatch }: PanelProps) {
     fresh.reveal = false;
     setStep(0);
     setRun((n) => n + 1);
-    document.querySelector('.panel')?.scrollTo({ top: 0 });
   }, [tastings]);
+  const tastersRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (run === 0) return;
+    tastersRef.current?.scrollIntoView({ block: 'start' });
     const ids = RECIPE.revealMs.map((ms, i) => window.setTimeout(() => setStep((s) => Math.max(s, i + 1)), ms));
     return () => ids.forEach((id) => window.clearTimeout(id));
   }, [run]);
+
+  useEffect(() => {
+    if (run === 0 || step === 0) return;
+    const block = tastersRef.current;
+    const latest = step >= REVEAL_STEPS ? block?.querySelector('.recipe-total') : block?.querySelectorAll('.recipe-taster')[step - 1];
+    latest?.scrollIntoView({ block: 'nearest' });
+  }, [step, run]);
 
   const isKnown = (sideId: string) => known.includes(pairingId(activeDish, sideId)) || pairingsFound.includes(pairingId(activeDish, sideId));
   const refines = project ? project.tastings - 1 : 0;
@@ -114,7 +122,7 @@ export function RecipePanel({ model, dispatch }: PanelProps) {
       {launched && !project && <p class="recipe-line">{T.launched(text(DISHES.find((d) => d.id === launched.dish)?.name ?? ''), tenths(launched.scoreTenths))}</p>}
 
       {project && tasting && (
-        <section class="recipe-block" aria-label={T.scoreTitle} onClick={step < REVEAL_STEPS ? skip : undefined}>
+        <section ref={tastersRef} class="recipe-block recipe-scores" aria-label={T.scoreTitle} onClick={step < REVEAL_STEPS ? skip : undefined}>
           <h3>
             {T.projectTitle} {text(dish?.name ?? '')}
             {project.twist ? ` · ${text(TWISTS.find((t) => t.id === project.twist)?.name ?? '')}` : ''}
