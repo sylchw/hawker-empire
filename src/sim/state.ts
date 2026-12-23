@@ -13,6 +13,7 @@ import { goingRateCents } from './month';
 import { newRivals, type RivalsState } from './rivals';
 import { seedRng, Stream, type RngState } from './rng';
 import { newCrew, type Crew } from './staff';
+import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
 
 export const RULES_VERSION = 1;
 
@@ -75,6 +76,7 @@ export interface GameState {
   readonly knowHow: number;
   readonly recipe: RecipeState;
   readonly rivals: RivalsState;
+  readonly tickets: TicketState;
   readonly rng: RngState;
 }
 
@@ -92,7 +94,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
   const rushRng = new Stream(rng.rushes);
   const month = monthIndex(s.startYear, 1);
   const events = startMonth(newEventState(situation, eventRng), situation, month, eventRng);
-  return {
+  const game: GameState = {
     rulesVersion: RULES_VERSION,
     situation,
     seed,
@@ -116,6 +118,9 @@ export function newGame(situation: SituationId, seed: string): GameState {
     recipe: newRecipeState(),
     rivals: newRivals(s.startYear, goingRateCents(month), rivalRng),
     rush: newRushState(situation, rushRng),
+    tickets: EMPTY_TICKETS,
     rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state(), rushes: rushRng.state() },
   };
+  const first = initTickets(game);
+  return { ...game, tickets: first.tickets, rng: { ...game.rng, tricks: first.tricks } };
 }

@@ -3,6 +3,7 @@ import { UI_TEXT } from '../../content/text';
 import { eventById } from '../../sim/events';
 import type { Reason } from '../../sim/ledger';
 import { formatCash } from '../format';
+import { ComingUp, TicketTools } from './Tickets';
 import type { PanelProps } from './types';
 import './report.css';
 
@@ -23,7 +24,17 @@ function Signed({ cents }: { cents: number }) {
   );
 }
 
-export function ReportPanel({ model }: PanelProps) {
+export function ReportPanel(props: PanelProps) {
+  return (
+    <>
+      <ComingUp state={props.model.state} />
+      <Report {...props} />
+      <TicketTools {...props} />
+    </>
+  );
+}
+
+function Report({ model }: PanelProps) {
   const { state } = model;
   const r = state.lastReport;
   if (!r) return <p>{T.none}</p>;

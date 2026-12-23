@@ -6,6 +6,7 @@ import { divRound, lookup, mulPct } from './intmath';
 import type { RewardMoment } from './rewards';
 import { Stream } from './rng';
 import type { GameState } from './state';
+import { armedPrep } from './tickets';
 
 export type RushMode = 'normal' | 'relaxed' | 'delegate';
 
@@ -26,8 +27,8 @@ export const NO_PREP: RushPrep = { fastRecipe: false, secondWok: false, helper: 
 export const FULL_PREP: RushPrep = { fastRecipe: true, secondWok: true, helper: true, quickHands: true };
 
 /** What the business has built for the rush. Tricks and staff plug in here. */
-export function rushPrep(_state: GameState): RushPrep {
-  return NO_PREP;
+export function rushPrep(state: GameState): RushPrep {
+  return armedPrep(state);
 }
 
 export function prepCount(prep: RushPrep): number {
