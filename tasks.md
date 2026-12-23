@@ -33,7 +33,7 @@ The fast rewards come early, because Gate A has to judge the fun.
 
 - [x] **T1.1 Demand and capacity.** Customers, rivals' share, queues and unserved customers. Needs T0.3.
   Done when: tests cover each factor, and a neutral stall sells about 4,000 plates a month as in the baseline table.
-- [ ] **T1.2 Costs and monthly report.** Full ledger, plus the top three reasons profit changed since last month. Needs T1.1.
+- [x] **T1.2 Costs and monthly report.** Full ledger, plus the top three reasons profit changed since last month. Needs T1.1.
   Done when: the 2025 baseline ledger matches the table in `docs/game_design.md` within 2%, and the reasons add up to the actual change.
 - [ ] **T1.3 Clock and controls.** Pause, 1×, 2×, 4×, and auto-pause on every decision. Needs T0.7.
   Done when: a month takes about 20 seconds at 1×, and no decision can be missed.
@@ -175,6 +175,10 @@ None.
 - 2026-12-23: The scene is 180 × 160 at 2× on phone and 240 × 160 at 3× on computer. Tabs sit along the top from 900 px wide and along the bottom below that. The ticker is a static line, so it works with reduced motion. A pixel font is still to do.
 - 2026-12-23: Market numbers live in `src/content/market.ts`. Cook capacity is 190, 170 or 150 plates a day for fast, medium or slow dishes over 26 days. Customer noise is ±5%. A queue under 30% over capacity adds up to 2 reputation a month, and a longer one costs up to 8.
 - 2026-12-23: Every run starts at the estate market with chicken rice until bidding (T1.11) and the dish choice (T1.16) land. Rules version stays 1 until saves ship in T1.15, and fixed-game snapshots are updated when rules change on purpose.
+- 2026-12-23: Running costs live in `src/content/costs.ts`, at the 2025 price level, and scale with the price level by year. Utilities are half fixed and half per plate. Rent follows its own curve from the centre's assessed rent. Family living costs come out after profit, as "left to reinvest".
+- 2026-12-23: The profit change is split exactly: volume at last month's margin per plate, and rate changes at this month's volume. The report shows the top three causes plus one "everything else" line, so the lines always add up to the change.
+- 2026-12-23: A run closes at the fourth month end in a row with cash below zero, which is the three-month warning. The family loan, equipment sales and cost cuts come with the screens that offer them.
+- 2026-12-23: 1965 uses stall costs until the pushcart rules in M5, so a 1965 run currently goes broke. Fixed games stop when their run ends.
 
 ## Done
 
@@ -187,3 +191,4 @@ None.
 - T0.7 App shell.
 - M0 Foundations finished.
 - T1.1 Demand and capacity.
+- T1.2 Costs and monthly report.

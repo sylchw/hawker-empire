@@ -2,7 +2,6 @@ import { CENTRES, RIVALS } from '../content/centres';
 import { DISHES } from '../content/dishes';
 import { PRICE_LEVEL } from '../content/eras';
 import { MARKET } from '../content/market';
-import { SITUATIONS } from '../content/situations';
 import { yearOf } from './calendar';
 import { demand, reputationPctFor, valuePctFor, type DemandResult } from './demand';
 import { clamp, divRound, lookup } from './intmath';
@@ -46,8 +45,4 @@ export function monthDemand(state: GameState, customers: Stream): DemandResult |
 
 export function nextReputation(reputation: number, change: number): number {
   return clamp(reputation + change, 0, 100);
-}
-
-export function monthlyCostCents(state: GameState): number {
-  return SITUATIONS[state.situation].monthlyCostCents;
 }

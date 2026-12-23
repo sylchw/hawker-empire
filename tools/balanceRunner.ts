@@ -38,7 +38,7 @@ export function playGame(bot: Bot, situation: SituationId, seed: string, months:
     }
     if (state.cashCents < lowestCashCents) lowestCashCents = state.cashCents;
   }
-  return { seed, survived: state.cashCents >= 0, monthsPlayed: played, startCashCents, endCashCents: state.cashCents, lowestCashCents };
+  return { seed, survived: !state.closed, monthsPlayed: played, startCashCents, endCashCents: state.cashCents, lowestCashCents };
 }
 
 function percentile(sorted: readonly number[], pct: number): number {
