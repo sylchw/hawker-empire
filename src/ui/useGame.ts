@@ -29,7 +29,7 @@ export function useGame(initial: () => game.GameModel, onCommit?: (prev: game.Ga
     const frame = () => {
       const now = performance.now();
       const m = ref.current;
-      const step = advance(elapsed.current, m.speed, now - last, m.pending.length > 0);
+      const step = advance(elapsed.current, m.speed, now - last, m.pending.length > 0 || m.state.tender !== null);
       last = now;
       elapsed.current = step.elapsedMs;
       if (step.months) commit(game.endMonth(m));

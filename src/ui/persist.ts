@@ -1,6 +1,6 @@
 import { deleteGame, loadGame, localStorageStore, resumeLine, saveAfterMonth, type KeyValueStore } from '../platform';
 import { decisionsFromQuery } from './demoDecisions';
-import { enqueue, fromRun, newModel, runOf, type GameModel } from './game';
+import { dispatch, enqueue, fromRun, newModel, runOf, type GameModel } from './game';
 
 const SLOT = 1;
 
@@ -16,7 +16,9 @@ export function startGame(search: string, store: KeyValueStore = localStorageSto
   if (loaded?.ok && !loaded.state.finished) {
     return { model: fromRun(loaded.state, loaded.save.run.actions), resume: resumeLine({ state: loaded.state }) };
   }
-  return { model: enqueue(newModel(), decisionsFromQuery(search)), resume: null };
+  const fresh = enqueue(newModel(), decisionsFromQuery(search));
+  if (params.has('bid')) return { model: dispatch(fresh, { type: 'openTender' }), resume: null };
+  return { model: fresh, resume: null };
 }
 
 /** Saves the run whenever an action was applied. */

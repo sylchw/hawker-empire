@@ -1,6 +1,7 @@
 import { COSTS } from '../content/costs';
 import { EVENT_RULES } from '../content/eventRules';
 import { FINAL_MONTH, yearOf } from './calendar';
+import { applyBidding, renewLease } from './biddingActions';
 import { choose, modifiersAt, startMonth } from './events';
 import { computeLedger, topReasons } from './ledger';
 import { monthDemand, nextReputation } from './month';
@@ -14,7 +15,10 @@ export type Action =
   | { readonly type: 'setPrice'; readonly priceCents: number }
   | { readonly type: 'hire'; readonly candidateId: string }
   | { readonly type: 'dismiss' }
-  | { readonly type: 'choose'; readonly eventId: string; readonly choiceId: string };
+  | { readonly type: 'choose'; readonly eventId: string; readonly choiceId: string }
+  | { readonly type: 'openTender' }
+  | { readonly type: 'placeBid'; readonly centre: string; readonly bidCents: number }
+  | { readonly type: 'closeTender' };
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -43,6 +47,10 @@ export function applyAction(state: GameState, action: Action): ActionResult {
       if (!r.ok) return r;
       return { ok: true, state: { ...state, events: r.events }, rewards: [{ size: 'medium', reason: 'reward.eventResult' }] };
     }
+    case 'openTender':
+    case 'placeBid':
+    case 'closeTender':
+      return applyBidding(state, action);
     case 'endMonth':
       if (state.events.pending.length > 0) return { ok: false, error: 'decision-pending' };
       return endMonth(state);
@@ -86,16 +94,20 @@ function endMonth(state: GameState): ActionResult {
   const negativeMonths = cashAfterCents < 0 ? state.negativeMonths + 1 : 0;
   const closed = negativeMonths > COSTS.cashWarningMonths;
   const nextMonth = state.month + 1;
+  const lease = renewLease(state.stall, nextMonth);
   const finished = closed || state.month >= FINAL_MONTH;
   const eventRng = new Stream(state.rng.events);
   const staffRng = new Stream(state.rng.staff);
   const step = stepCrew(state.crew, state.month, d ? d.attracted : 0, d ? d.capacity : 0, staffRng);
   const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng);
-  const events = step.news.length > 0 ? { ...started, news: [...started.news, ...step.news].slice(-EVENT_RULES.newsKept) } : started;
+  const news = [...(lease.news ? [{ month: nextMonth, text: lease.news }] : []), ...step.news];
+  const events = news.length > 0 ? { ...started, news: [...started.news, ...news].slice(-EVENT_RULES.newsKept) } : started;
   const next: GameState = {
     ...state,
     month: nextMonth,
     cashCents: cashAfterCents,
+    stall: lease.stall,
+    tender: state.tender ? { ...state.tender, month: nextMonth, triedCentres: [] } : null,
     reputation: nextReputation(state.reputation, report.reputationChange),
     crew: step.crew,
     staffWagesCents: wagesFor(step.crew, yearOf(nextMonth)),
