@@ -9,15 +9,17 @@ function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 }
 
-export function useGame(initial: () => game.GameModel) {
+export function useGame(initial: () => game.GameModel, onCommit?: (prev: game.GameModel, next: game.GameModel) => void) {
   const [model, setModel] = useState(initial);
   const ref = useRef(model);
   const elapsed = useRef(0);
 
   const commit = useCallback((next: game.GameModel) => {
     if (next === ref.current) return;
+    const prev = ref.current;
     ref.current = next;
     setModel(next);
+    onCommit?.(prev, next);
   }, []);
 
   useEffect(() => {
@@ -69,6 +71,6 @@ export function useGame(initial: () => game.GameModel) {
     model,
     setSpeed: (s: Speed) => commit(game.setSpeed(ref.current, s)),
     enqueue: (d: readonly Decision[]) => commit(game.enqueue(ref.current, d)),
-    answer: () => commit(game.answer(ref.current)),
+    answer: (choiceId: string) => commit(game.answer(ref.current, choiceId)),
   };
 }

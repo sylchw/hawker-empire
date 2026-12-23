@@ -38,6 +38,11 @@ export const UI_TEXT = {
     empire: 'Empire',
   },
   openDemoSheet: 'Open demo decision',
+  eventOutcome: {
+    continue: 'Carry on',
+    historyHeading: 'What really happened',
+  },
+  newGame: 'Start a new game',
   demoSheet: {
     title: 'A supplier wants more money',
     body: 'Your chicken supplier is raising prices. The clock is paused until you choose.',

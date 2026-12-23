@@ -81,3 +81,19 @@
     animation: none;
   }
 }
+
+.sheet-note {
+  margin: 0 0 16px;
+  padding: 12px;
+  border-left: 4px solid var(--gold, #f2c14e);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.sheet-note h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.sheet-note p {
+  margin: 0;
+}

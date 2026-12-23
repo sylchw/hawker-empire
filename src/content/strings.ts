@@ -125,3 +125,8 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'reward.profitableMonth': 'A profitable month',
   'reward.eventResult': 'You made the call',
 };
+
+/** Looks up content text; unknown keys show as themselves so a gap is visible, and the content check catches it. */
+export function text(key: string): string {
+  return STRINGS[key] ?? key;
+}

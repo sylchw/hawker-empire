@@ -1,0 +1,51 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const date = (page: Page) => page.getByLabel('Business summary').locator('div').first().locator('dd');
+const speed = (page: Page, name: string) => page.getByRole('group', { name: 'Game speed' }).getByRole('button', { name, exact: true });
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const toIndex = (label: string) => {
+  const [m, y] = label.split(' ');
+  return Number(y) * 12 + MONTHS.indexOf(m ?? '');
+};
+
+async function playFor(page: Page, ms: number): Promise<void> {
+  for (let t = 0; t < ms; t += 500) {
+    const sheet = page.getByRole('dialog');
+    if (await sheet.isVisible()) await sheet.getByRole('button').first().click();
+    await page.clock.runFor(500);
+  }
+}
+
+test('closing the tab at any point loses at most one month', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/?new');
+  await speed(page, '4×').click();
+  for (const stop of [7_300, 11_900, 3_100]) {
+    await playFor(page, stop);
+    const before = toIndex((await date(page).textContent()) ?? '');
+    await page.goto('/');
+    await expect(date(page)).not.toHaveText('');
+    const after = toIndex((await date(page).textContent()) ?? '');
+    expect(before - after).toBeLessThanOrEqual(1);
+    expect(after).toBeGreaterThan(toIndex('Jan 2015'));
+    await expect(page.getByRole('status', { name: 'News' })).toContainText('You left off in');
+    const sheet = page.getByRole('dialog');
+    if (await sheet.isVisible()) await sheet.getByRole('button').first().click();
+    await speed(page, '4×').click();
+  }
+});
+
+test('an event pauses the game and explains what happened', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/?new');
+  await speed(page, '4×').click();
+  const sheet = page.getByRole('dialog');
+  for (let i = 0; i < 80 && !(await sheet.isVisible()); i++) await page.clock.runFor(500);
+  await expect(sheet).toBeVisible();
+  await expect(speed(page, 'Pause')).toHaveAttribute('aria-pressed', 'true');
+  await sheet.getByRole('button').first().click();
+  await expect(sheet.getByRole('button', { name: 'Carry on' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Carry on' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(speed(page, '4×')).toHaveAttribute('aria-pressed', 'true');
+});

@@ -1,4 +1,5 @@
-import { applyAction, newGame, type Action, type GameState } from '../sim';
+import { applyAction, newGame, RULES_VERSION, type Action, type GameState, type Run } from '../sim';
+import { eventDecision, eventDecisionId, outcomeDecision } from './eventDecisions';
 import type { RunSpeed, Speed } from './clock';
 import type { Decision } from './decision';
 
@@ -15,15 +16,23 @@ export interface GameModel {
 
 export const START_SEED = 'hawker-1';
 
-export function newModel(): GameModel {
-  return {
-    state: newGame('2015', START_SEED),
-    actions: [],
-    pending: [],
-    speed: 'paused',
-    lastRun: 1,
-    resumeSpeed: 'paused',
-  };
+export function newModel(seed = START_SEED): GameModel {
+  return fromRun(newGame('2015', seed), []);
+}
+
+export function fromRun(state: GameState, actions: readonly Action[]): GameModel {
+  return syncEvents({ state, actions, pending: [], speed: 'paused', lastRun: 1, resumeSpeed: 'paused' });
+}
+
+export function runOf(model: GameModel): Run {
+  return { situation: model.state.situation, seed: model.state.seed, rulesVersion: RULES_VERSION, actions: model.actions };
+}
+
+/** Puts every simulation decision that is not on screen yet into the queue. */
+export function syncEvents(model: GameModel): GameModel {
+  const shown = new Set(model.pending.map((d) => d.id));
+  const fresh = model.state.events.pending.filter((p) => !shown.has(eventDecisionId(p))).map(eventDecision);
+  return enqueue(model, fresh);
 }
 
 export function dispatch(model: GameModel, action: Action): GameModel {
@@ -33,7 +42,7 @@ export function dispatch(model: GameModel, action: Action): GameModel {
 }
 
 export function endMonth(model: GameModel): GameModel {
-  const next = dispatch(model, { type: 'endMonth' });
+  const next = syncEvents(dispatch(model, { type: 'endMonth' }));
   return next.state.finished ? { ...next, speed: 'paused' } : next;
 }
 
@@ -59,8 +68,18 @@ export function enqueue(model: GameModel, decisions: readonly Decision[]): GameM
 }
 
 /** Answers the decision on screen; the clock resumes when the queue empties. */
-export function answer(model: GameModel): GameModel {
-  if (model.pending.length === 0) return model;
-  const pending = model.pending.slice(1);
-  return pending.length > 0 ? { ...model, pending } : { ...model, pending, speed: model.resumeSpeed };
+export function answer(model: GameModel, choiceId?: string): GameModel {
+  const current = model.pending[0];
+  if (!current) return model;
+  let next = model;
+  let follow: GameModel['pending'] = [];
+  if (current.eventId) {
+    if (choiceId === undefined) return model;
+    next = dispatch(model, { type: 'choose', eventId: current.eventId, choiceId });
+    if (next === model) return model;
+    const outcome = next.state.events.history[next.state.events.history.length - 1];
+    if (outcome) follow = [outcomeDecision(outcome)];
+  }
+  const pending = [...follow, ...next.pending.slice(1)];
+  return pending.length > 0 ? { ...next, pending } : { ...next, pending, speed: next.resumeSpeed };
 }

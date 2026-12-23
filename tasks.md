@@ -59,7 +59,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: starting a price war is a choice with a visible result.
 - [x] **T1.14 Event engine and six events.** Warning, choice, timed effect and history note, with random events drawn from a shuffled deck. Use the 2015 haze, the 2016 star guide, and four random events. Needs T0.3.
   Done when: every effect starts and ends on the right month, only Sourced notes are shown, and no random card repeats before the deck is used up.
-- [ ] **T1.15 Saving.** Autosave each month, three slots, a separate scrapbook, and an export and import code. On return, one line says where the player left off and what is next. Needs T0.2.
+- [x] **T1.15 Saving.** Autosave each month, three slots, a separate scrapbook, and an export and import code. On return, one line says where the player left off and what is next. Needs T0.2.
   Done when: closing the tab at any point loses at most one month, and deleting a run keeps the scrapbook.
 - [ ] **T1.16 Start, first two minutes and ending.** Title screen, situation choice with 1997 and 1965 marked as coming, the opening from the design (with the two M1 dishes to choose from), a guided first three months, failure, and a 24-month summary with a one-tap restart. Needs T1.6, T1.7, T1.9, T1.11, T1.14.
   Done when: the first coin lands within 20 seconds of choosing a situation, the first dish score within 90, and a full run from title to summary passes as an automated test at both screen sizes.
@@ -189,6 +189,8 @@ None.
 - 2026-12-23: Saves sit in `src/platform` behind a key-value store interface, and storage failures come back as results instead of exceptions. A save holds the run and a state snapshot. Loading replays the run, and the replay wins if the two disagree. A run saved under other rules is kept and flagged for migration. Save version 1 has a migration registry. A newer save version is refused and never overwritten.
 - 2026-12-23: The scrapbook has its own key, and import merges it as a union. Export codes are `HE1.` + base64url JSON + CRC-32, up to 256 KB.
 - 2026-12-23: Safari's tracking prevention clears script-written storage after 7 days of Safari use with no tap, click or typing on the site. Home-screen web apps are exempt. The game suggests a backup code or adding it to the home screen after one hour of play.
+- 2026-12-23: The app autosaves slot 1 after every applied action, so a closed tab loses at most part of a month. On return the ticker shows the resume line until the next month ends. `?new` starts a fresh run. The "Next:" part of the resume line waits for Coming up in T1.9.
+- 2026-12-23: Each simulation event appears as a decision sheet. After the choice comes an outcome sheet, and Sourced events add a "What really happened" note. The ticker shows the latest news warning.
 
 ## Done
 
@@ -205,3 +207,4 @@ None.
 - T1.14 Event engine and six events.
 - T1.3 Clock and controls.
 - T1.4 The living stall.
+- T1.15 Saving.

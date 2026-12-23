@@ -16,9 +16,10 @@ function sceneWidth(): number {
 
 interface Props {
   readonly game: GameState;
+  readonly ticker?: string;
 }
 
-export function Scene({ game }: Props) {
+export function Scene({ game, ticker }: Props) {
   const [width, setWidth] = useState(sceneWidth);
   const canvas = useRef<HTMLCanvasElement>(null);
   const demo = useMemo(() => demoFromSearch(window.location.search), []);
@@ -71,7 +72,7 @@ export function Scene({ game }: Props) {
         />
       </div>
       <p class="ticker" role="status" aria-label={UI_TEXT.tickerLabel}>
-        {UI_TEXT.placeholderTicker}
+        {ticker ?? UI_TEXT.placeholderTicker}
       </p>
     </div>
   );

@@ -45,6 +45,12 @@ export function DecisionSheet({ decision, onChoose }: DecisionSheetProps) {
       >
         <h2 id="sheet-title">{decision.title}</h2>
         <p id="sheet-body">{decision.body}</p>
+        {decision.note && (
+          <aside class="sheet-note">
+            <h3>{decision.note.heading}</h3>
+            <p>{decision.note.text}</p>
+          </aside>
+        )}
         <div class="sheet-choices">
           {decision.choices.map((choice) => (
             <button
