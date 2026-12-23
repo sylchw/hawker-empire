@@ -1,3 +1,4 @@
+import { CROWDS, OFFER, PORTIONS, QUALITIES } from './offer';
 import { FIRST_YEAR, LAST_YEAR, SITUATIONS, type SituationId } from './situations';
 import type { Centre, Dish, Era, EventDef, Ingredient, PriceCurve, Rival, Side, SourceRef, StaffCandidate, Supplier, Trait } from './types';
 
@@ -274,6 +275,20 @@ export function validateContent(b: ContentBundle): ContentError[] {
       c.text(f, `${at}.historyNote`, e.historyNote);
     }
   });
+
+  const of = 'src/content/offer.ts';
+  for (const p of PORTIONS) c.int(of, `OFFER.portionCostPct.${p}`, OFFER.portionCostPct[p], 10, 300);
+  for (const q of QUALITIES) c.int(of, `OFFER.qualityCostPct.${q}`, OFFER.qualityCostPct[q], 10, 300);
+  for (const k of CROWDS) {
+    c.int(of, `OFFER.priceSensitivityPct.${k}`, OFFER.priceSensitivityPct[k], 0, 300);
+    for (const p of PORTIONS) c.int(of, `OFFER.portionValuePct.${k}.${p}`, OFFER.portionValuePct[k][p], 20, 300);
+    for (const q of QUALITIES) c.int(of, `OFFER.qualityAppealPct.${k}.${q}`, OFFER.qualityAppealPct[k][q], 20, 300);
+    if (OFFER.portionValuePct[k].normal !== 100) c.at(of, `OFFER.portionValuePct.${k}.normal`, 'normal portions must be 100');
+    if (OFFER.qualityAppealPct[k].standard !== 100) c.at(of, `OFFER.qualityAppealPct.${k}.standard`, 'standard ingredients must be 100');
+  }
+  if (OFFER.portionCostPct.normal !== 100) c.at(of, 'OFFER.portionCostPct.normal', 'normal portions must be 100');
+  if (OFFER.qualityCostPct.standard !== 100) c.at(of, 'OFFER.qualityCostPct.standard', 'standard ingredients must be 100');
+  for (const x of b.centres.items) if (!CROWDS.includes(x.crowd)) c.at(b.centres.file, `${b.centres.name}[${x.id}].crowd`, `unknown crowd "${x.crowd}"`);
 
   return c.errors;
 }

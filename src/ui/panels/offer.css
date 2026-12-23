@@ -1,0 +1,74 @@
+.offer-panel h3 {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+}
+
+.offer-panel section {
+  margin-bottom: 8px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepper output {
+  min-width: 4.5rem;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.stepper .rate {
+  font-size: 0.85rem;
+  color: var(--charcoal);
+}
+
+.offer-panel button {
+  min-width: var(--target);
+  min-height: 48px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--rice);
+  font-weight: 700;
+}
+
+.stepper button {
+  width: 56px;
+  font-size: 1.4rem;
+}
+
+.offer-panel button[aria-pressed='true'] {
+  border-color: var(--lantern-red);
+  background: var(--yolk);
+}
+
+.choices {
+  display: flex;
+  gap: 6px;
+}
+
+.choices button {
+  flex: 1;
+}
+
+.offer-panel .effect {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+}
+
+/* On a phone the scene leaves no room, so this panel sits over the lower scene. */
+@media (max-width: 899px) {
+  .panel:has(.offer-panel) {
+    position: absolute;
+    right: 0;
+    bottom: var(--tabs-h, 58px);
+    left: 0;
+    z-index: 2;
+    overflow: visible;
+    border-top: 3px solid var(--deep-teal);
+    background: var(--cream);
+  }
+}

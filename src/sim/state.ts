@@ -1,4 +1,5 @@
 import { MARKET } from '../content/market';
+import { DEFAULT_OFFER, type Offer } from '../content/offer';
 import { SITUATIONS, type SituationId } from '../content/situations';
 import { monthIndex } from './calendar';
 import { rentFor, type Ledger, type Reason } from './ledger';
@@ -42,6 +43,7 @@ export interface GameState {
   readonly month: number;
   readonly cashCents: number;
   readonly priceCents: number;
+  readonly offer: Offer;
   readonly reputation: number;
   readonly stall: Stall | null;
   readonly staffWagesCents: number;
@@ -67,6 +69,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     month,
     cashCents: s.startCashCents,
     priceCents: s.startPriceCents,
+    offer: DEFAULT_OFFER,
     reputation: MARKET.startReputation,
     stall: { centre: s.startCentre, dish: s.startDish, rentCents: rentFor(s.startCentre, s.startYear) },
     staffWagesCents: 0,

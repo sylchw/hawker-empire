@@ -1,0 +1,48 @@
+import { CENTRES } from '../../content/centres';
+import { OFFER, OFFER_TEXT, PORTIONS, QUALITIES } from '../../content/offer';
+import { goingRateCents } from '../../sim';
+import { dollarsOf, portionLine, qualityLine } from '../offerText';
+import type { PanelProps } from './types';
+import './offer.css';
+
+export function Stall({ model, dispatch }: PanelProps) {
+  const { state } = model;
+  const crowd = CENTRES.find((c) => c.id === state.stall?.centre)?.crowd ?? 'mixed';
+  const rate = goingRateCents(state.month);
+  const step = (dir: 1 | -1) => dispatch({ type: 'setPrice', priceCents: Math.max(OFFER.priceStepCents, state.priceCents + dir * OFFER.priceStepCents) });
+  return (
+    <div class="offer-panel">
+      <section aria-label={OFFER_TEXT.heading.price}>
+        <h3>{OFFER_TEXT.heading.price}</h3>
+        <div class="stepper">
+          <button type="button" aria-label={OFFER_TEXT.lower} onClick={() => step(-1)}>−</button>
+          <output aria-live="polite">{dollarsOf(state.priceCents)}</output>
+          <button type="button" aria-label={OFFER_TEXT.raise} onClick={() => step(1)}>+</button>
+          <span class="rate">{OFFER_TEXT.goingRate} {dollarsOf(rate)}</span>
+        </div>
+      </section>
+      <section aria-label={OFFER_TEXT.heading.portion}>
+        <h3>{OFFER_TEXT.heading.portion}</h3>
+        <div class="choices">
+          {PORTIONS.map((p) => (
+            <button type="button" key={p} aria-pressed={state.offer.portion === p} onClick={() => dispatch({ type: 'setPortion', portion: p })}>
+              {OFFER_TEXT.short.portion[p]}
+            </button>
+          ))}
+        </div>
+        <p class="effect" aria-live="polite">{portionLine(state.month, crowd, state.offer.portion)}</p>
+      </section>
+      <section aria-label={OFFER_TEXT.heading.quality}>
+        <h3>{OFFER_TEXT.heading.quality}</h3>
+        <div class="choices">
+          {QUALITIES.map((q) => (
+            <button type="button" key={q} aria-pressed={state.offer.quality === q} onClick={() => dispatch({ type: 'setQuality', quality: q })}>
+              {OFFER_TEXT.short.quality[q]}
+            </button>
+          ))}
+        </div>
+        <p class="effect" aria-live="polite">{qualityLine(state.month, crowd, state.offer.quality)}</p>
+      </section>
+    </div>
+  );
+}
