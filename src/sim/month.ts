@@ -4,7 +4,8 @@ import { PRICE_LEVEL } from '../content/eras';
 import { MARKET } from '../content/market';
 import { yearOf } from './calendar';
 import { demand, reputationPctFor, valuePctFor, type DemandResult } from './demand';
-import { clamp, divRound, lookup } from './intmath';
+import { clamp, divRound, lookup, mulPct } from './intmath';
+import { recipeQualityPct } from './recipe';
 import type { Stream } from './rng';
 import type { GameState } from './state';
 
@@ -31,7 +32,7 @@ export function monthDemand(state: GameState, customers: Stream, eventDemandPct 
     footfall: centre.footfall,
     appetitePct: 100,
     eventDemandPct,
-    qualityPct: 100,
+    qualityPct: mulPct(100, recipeQualityPct(state)),
     reputationPct: reputationPctFor(state.reputation),
     valuePct: valuePctFor(state.priceCents, goingRateCents(state.month)),
     hygienePct: 100,

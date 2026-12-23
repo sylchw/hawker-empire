@@ -124,6 +124,35 @@ export const STRINGS: Readonly<Record<string, string>> = {
 
   'reward.profitableMonth': 'A profitable month',
   'reward.eventResult': 'You made the call',
+
+  'reward.dishScore': 'Dish scored',
+  'reward.pairingFound': 'Perfect pairing found',
+
+  'taster.aunty': 'Aunty Lian',
+  'taster.regular': 'Regular Uncle Tan',
+  'taster.judge': 'Fair Judge Mei',
+
+  'twist.roastedSkin': 'Roasted skin',
+  'twist.gingerChilli': 'Extra ginger chilli',
+  'twist.drierWok': 'Drier wok',
+  'twist.extraCockles': 'Extra cockles',
+
+  'recipe.praise.technique': 'Nice wok hei',
+  'recipe.praise.ingredients': 'Lovely fresh ingredients',
+  'recipe.praise.speed': 'Quick plate',
+  'recipe.praise.value': 'Fair price for the portion',
+  'recipe.complaint.technique.more': 'the cooking is rough, it needs more technique',
+  'recipe.complaint.technique.less': 'it is overworked, ease off the technique',
+  'recipe.complaint.ingredients.more': 'the ingredients taste tired, spend more on them',
+  'recipe.complaint.ingredients.less': 'you are overspending on ingredients for this dish',
+  'recipe.complaint.speed.more': 'I waited 20 minutes, it needs more speed',
+  'recipe.complaint.speed.less': 'it feels rushed, slow down a little',
+  'recipe.complaint.value.more': 'it feels pricey for the portion, give more value',
+  'recipe.complaint.value.less': 'the plate is generous to a fault, ease off on value',
+  'recipe.keep.technique': 'Nothing to fault. Keep the technique as it is.',
+  'recipe.keep.ingredients': 'Nothing to fault. Keep the ingredients as they are.',
+  'recipe.keep.speed': 'Nothing to fault. Keep the speed as it is.',
+  'recipe.keep.value': 'Nothing to fault. Keep the value as it is.',
 };
 
 /** Looks up content text; unknown keys show as themselves so a gap is visible, and the content check catches it. */

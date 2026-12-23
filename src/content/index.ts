@@ -2,6 +2,7 @@ import { CENTRES, RIVALS } from './centres';
 import { DISHES, INGREDIENTS, SIDES } from './dishes';
 import { ERAS, PRICE_LEVEL } from './eras';
 import { EVENTS } from './events';
+import { CROWD_SHIFT, TASTERS, TWISTS } from './recipe';
 import { SOURCES } from './sources';
 import { STAFF_CANDIDATES, TRAITS } from './staff';
 import { STRINGS } from './strings';
@@ -21,5 +22,6 @@ export const CONTENT: ContentBundle = {
   rivals: { file: 'src/content/centres.ts', name: 'RIVALS', items: RIVALS },
   sources: { file: 'src/content/sources.ts', name: 'SOURCES', items: SOURCES },
   events: { file: 'src/content/events.ts', name: 'EVENTS', items: EVENTS },
+  recipe: { file: 'src/content/recipe.ts', tasters: TASTERS, twists: TWISTS, crowdShift: CROWD_SHIFT },
   strings: { file: 'src/content/strings.ts', values: STRINGS },
 };

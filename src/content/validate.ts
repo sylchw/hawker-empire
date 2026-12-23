@@ -1,5 +1,6 @@
+import { AREAS, DIRECTIONS, reasonKeys, type Crowd, type Taster, type Twist } from './recipe';
 import { FIRST_YEAR, LAST_YEAR, SITUATIONS, type SituationId } from './situations';
-import type { Centre, Dish, Era, EventDef, Ingredient, PriceCurve, Rival, Side, SourceRef, StaffCandidate, Supplier, Trait } from './types';
+import type { Centre, Dish, EffortSplit, Era, EventDef, Ingredient, PriceCurve, Rival, Side, SourceRef, StaffCandidate, Supplier, Trait } from './types';
 
 export interface ContentFile<T> {
   readonly file: string;
@@ -20,6 +21,7 @@ export interface ContentBundle {
   readonly rivals: ContentFile<Rival>;
   readonly sources: ContentFile<SourceRef>;
   readonly events: ContentFile<EventDef>;
+  readonly recipe: { readonly file: string; readonly tasters: readonly Taster[]; readonly twists: readonly Twist[]; readonly crowdShift: Readonly<Record<Crowd, EffortSplit>> };
   readonly strings: { readonly file: string; readonly values: Readonly<Record<string, string>> };
 }
 
@@ -274,6 +276,38 @@ export function validateContent(b: ContentBundle): ContentError[] {
       c.text(f, `${at}.historyNote`, e.historyNote);
     }
   });
+
+  const rf = b.recipe.file;
+  const dishIds = new Set(b.dishes.items.map((d) => d.id));
+  for (const a of AREAS) {
+    c.text(rf, `reasonKeys.praise(${a})`, reasonKeys.praise(a));
+    c.text(rf, `reasonKeys.keep(${a})`, reasonKeys.keep(a));
+    for (const dir of DIRECTIONS) if (dir !== 'keep') c.text(rf, `reasonKeys.complaint(${a}, ${dir})`, reasonKeys.complaint(a, dir));
+  }
+  if (b.recipe.tasters.length !== 3) c.at(rf, 'TASTERS', `needs exactly three tasters, got ${b.recipe.tasters.length}`);
+  b.recipe.tasters.forEach((t, i) => {
+    const at = `TASTERS[${t.id || i}]`;
+    c.text(rf, `${at}.name`, t.name);
+    let total = 0;
+    for (const a of AREAS) {
+      c.int(rf, `${at}.weights.${a}`, t.weights[a], 0, 8);
+      total += t.weights[a];
+    }
+    if (total !== 8) c.at(rf, `${at}.weights`, `weights must add up to 8, got ${total}`);
+  });
+  c.ids({ file: rf, name: 'TASTERS', items: b.recipe.tasters });
+  c.ids({ file: rf, name: 'TWISTS', items: b.recipe.twists });
+  b.recipe.twists.forEach((t, i) => {
+    const at = `TWISTS[${t.id || i}]`;
+    c.text(rf, `${at}.name`, t.name);
+    c.ref(rf, `${at}.dish`, t.dish, dishIds, 'dish');
+    const sum = AREAS.reduce((s, a) => s + t.shift[a], 0);
+    if (sum !== 0) c.at(rf, `${at}.shift`, `shift must add up to 0, got ${sum}`);
+  });
+  for (const [crowd, shift] of Object.entries(b.recipe.crowdShift)) {
+    const sum = AREAS.reduce((s, a) => s + shift[a], 0);
+    if (sum !== 0) c.at(rf, `CROWD_SHIFT[${crowd}]`, `shift must add up to 0, got ${sum}`);
+  }
 
   return c.errors;
 }

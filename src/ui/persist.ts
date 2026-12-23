@@ -1,4 +1,4 @@
-import { deleteGame, loadGame, localStorageStore, resumeLine, saveAfterMonth, type KeyValueStore } from '../platform';
+import { addPairing, deleteGame, loadGame, loadScrapbook, localStorageStore, saveScrapbook, resumeLine, saveAfterMonth, type KeyValueStore } from '../platform';
 import { decisionsFromQuery } from './demoDecisions';
 import { enqueue, fromRun, newModel, runOf, type GameModel } from './game';
 
@@ -23,4 +23,14 @@ export function startGame(search: string, store: KeyValueStore = localStorageSto
 export function autosave(prev: GameModel, next: GameModel, store: KeyValueStore = localStorageStore()): void {
   if (next.actions.length === prev.actions.length) return;
   saveAfterMonth(store, SLOT, runOf(next), next.state, Date.now());
+  recordPairings(store, next.state.recipe.pairingsFound);
+}
+
+/** Adds pairings found in this run to the scrapbook, which outlives runs. */
+export function recordPairings(store: KeyValueStore, found: readonly string[]): void {
+  if (found.length === 0) return;
+  const loaded = loadScrapbook(store);
+  if (!loaded.ok) return;
+  const book = found.reduce(addPairing, loaded.book);
+  if (book !== loaded.book) saveScrapbook(store, book);
 }
