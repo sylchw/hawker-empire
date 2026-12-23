@@ -4,6 +4,7 @@ import { monthIndex } from './calendar';
 import { rentFor, type Ledger, type Reason } from './ledger';
 import { newEventState, startMonth, type ActiveEffect, type EventState } from './events';
 import { seedRng, Stream, type RngState } from './rng';
+import { newCrew, type Crew } from './staff';
 
 export const RULES_VERSION = 1;
 
@@ -45,6 +46,7 @@ export interface GameState {
   readonly reputation: number;
   readonly stall: Stall | null;
   readonly staffWagesCents: number;
+  readonly crew: Crew;
   readonly lastReport: MonthReport | null;
   /** Month ends in a row with cash below zero. */
   readonly negativeMonths: number;
@@ -58,6 +60,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
   const s = SITUATIONS[situation];
   const rng = seedRng(seed);
   const eventRng = new Stream(rng.events);
+  const staffRng = new Stream(rng.staff);
   const month = monthIndex(s.startYear, 1);
   const events = startMonth(newEventState(situation, eventRng), situation, month, eventRng);
   return {
@@ -70,11 +73,12 @@ export function newGame(situation: SituationId, seed: string): GameState {
     reputation: MARKET.startReputation,
     stall: { centre: s.startCentre, dish: s.startDish, rentCents: rentFor(s.startCentre, s.startYear) },
     staffWagesCents: 0,
+    crew: newCrew(staffRng),
     lastReport: null,
     negativeMonths: 0,
     closed: false,
     finished: false,
     events,
-    rng: { ...rng, events: eventRng.state() },
+    rng: { ...rng, events: eventRng.state(), staff: staffRng.state() },
   };
 }

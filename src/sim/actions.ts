@@ -1,8 +1,10 @@
 import { COSTS } from '../content/costs';
+import { EVENT_RULES } from '../content/eventRules';
 import { FINAL_MONTH, yearOf } from './calendar';
 import { choose, modifiersAt, startMonth } from './events';
 import { computeLedger, topReasons } from './ledger';
 import { monthDemand, nextReputation } from './month';
+import { dismiss, hire, stepCrew, wagesFor } from './staff';
 import type { RewardMoment } from './rewards';
 import { Stream } from './rng';
 import type { GameState, MonthReport } from './state';
@@ -10,6 +12,8 @@ import type { GameState, MonthReport } from './state';
 export type Action =
   | { readonly type: 'endMonth' }
   | { readonly type: 'setPrice'; readonly priceCents: number }
+  | { readonly type: 'hire'; readonly candidateId: string }
+  | { readonly type: 'dismiss' }
   | { readonly type: 'choose'; readonly eventId: string; readonly choiceId: string };
 
 export type ActionResult =
@@ -25,6 +29,14 @@ export function applyAction(state: GameState, action: Action): ActionResult {
       const p = action.priceCents;
       if (!Number.isSafeInteger(p) || p < 1 || p > MAX_PRICE_CENTS) return { ok: false, error: 'bad-price' };
       return { ok: true, state: { ...state, priceCents: p }, rewards: [] };
+    }
+    case 'hire': {
+      const r = hire(state, action.candidateId);
+      return r.ok ? { ok: true, state: r.state, rewards: [{ size: 'small', reason: 'reward.hired' }] } : r;
+    }
+    case 'dismiss': {
+      const r = dismiss(state);
+      return r.ok ? { ok: true, state: r.state, rewards: [] } : r;
     }
     case 'choose': {
       const r = choose(state.events, state.month, action.eventId, action.choiceId);
@@ -76,18 +88,23 @@ function endMonth(state: GameState): ActionResult {
   const nextMonth = state.month + 1;
   const finished = closed || state.month >= FINAL_MONTH;
   const eventRng = new Stream(state.rng.events);
-  const events = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng);
+  const staffRng = new Stream(state.rng.staff);
+  const step = stepCrew(state.crew, state.month, d ? d.attracted : 0, d ? d.capacity : 0, staffRng);
+  const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng);
+  const events = step.news.length > 0 ? { ...started, news: [...started.news, ...step.news].slice(-EVENT_RULES.newsKept) } : started;
   const next: GameState = {
     ...state,
     month: nextMonth,
     cashCents: cashAfterCents,
     reputation: nextReputation(state.reputation, report.reputationChange),
+    crew: step.crew,
+    staffWagesCents: wagesFor(step.crew, yearOf(nextMonth)),
     lastReport: report,
     negativeMonths,
     closed,
     finished,
     events,
-    rng: { ...state.rng, customers: customers.state(), events: eventRng.state() },
+    rng: { ...state.rng, customers: customers.state(), events: eventRng.state(), staff: staffRng.state() },
   };
   const rewards: RewardMoment[] = report.profitCents > 0 ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: report.profitCents }] : [];
   return { ok: true, state: next, rewards };

@@ -9,4 +9,5 @@ export * from './month';
 export * from './rewards';
 export * from './rng';
 export * from './run';
+export * from './staff';
 export * from './state';

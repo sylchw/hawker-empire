@@ -14,7 +14,8 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "lint": "tsx tools/lint-sim.ts",
     "balance": "tsx tools/balance.ts",
-    "content": "tsx tools/check-content.ts"
+    "content": "tsx tools/check-content.ts",
+    "balance:hiring": "tsx tools/hiringCompare.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"

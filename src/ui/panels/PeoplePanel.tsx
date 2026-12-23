@@ -1,0 +1,108 @@
+import { HIRING } from '../../content/hiring';
+import { text } from '../../content/strings';
+import { TRAITS } from '../../content/staff';
+import { UI_TEXT } from '../../content/text';
+import type { StaffCandidate } from '../../content/types';
+import { candidateById, crewCapacityPct, monthlyWageCents, yearOf } from '../../sim';
+import { formatCash } from '../format';
+import type { PanelProps } from './types';
+import './people.css';
+
+const { people } = UI_TEXT;
+
+type Level = 'low' | 'mid' | 'high';
+const level = (v: number): Level => (v >= 70 ? 'high' : v >= 40 ? 'mid' : 'low');
+const stat = (kind: 'skill' | 'speed' | 'stamina' | 'loyalty', v: number) => text(`staff.hint.${kind}.${level(v)}`);
+
+function fatigueWords(f: number): string {
+  return text(f < 25 ? 'staff.fatigue.fresh' : f < 50 ? 'staff.fatigue.warm' : f < 75 ? 'staff.fatigue.tired' : 'staff.fatigue.worn');
+}
+
+function loyaltyWords(l: number): string {
+  return text(l >= 60 ? 'staff.loyalty.high' : l >= HIRING.warnLoyalty ? 'staff.loyalty.mid' : 'staff.loyalty.low');
+}
+
+function Meter({ label, value, words, tone }: { label: string; value: number; words: string; tone: 'good' | 'bad' }) {
+  return (
+    <div class="meter">
+      <div class="meter-head">
+        <span>{label}</span>
+        <span class="meter-words">{words}</span>
+      </div>
+      <div class={`meter-bar meter-${tone}`} role="meter" aria-label={people.meter(label, value, words)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
+        <div class="meter-fill" style={{ width: `${value}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function Candidate({ c, year, onHire }: { c: StaffCandidate; year: number; onHire: () => void }) {
+  const trait = TRAITS.find((t) => t.id === c.trait)!;
+  return (
+    <li class="candidate">
+      <h4>{text(c.name)}</h4>
+      <p class="wage">
+        {people.wage}: {formatCash(monthlyWageCents(c.id, year))} {people.perMonth}
+      </p>
+      <p class="trait">
+        <strong>{text(trait.name)}.</strong> {text(trait.description)}
+      </p>
+      <ul class="trades">
+        {(['skill', 'speed', 'stamina', 'loyalty'] as const).map((k) => (
+          <li key={k}>
+            <strong>{people.labels[k]}:</strong> {stat(k, c[k])}
+          </li>
+        ))}
+      </ul>
+      <button type="button" class="action" onClick={onHire}>
+        {people.hire} {text(c.name)}
+      </button>
+    </li>
+  );
+}
+
+export function PeoplePanel({ model, dispatch }: PanelProps) {
+  const { state } = model;
+  const crew = state.crew;
+  const year = yearOf(state.month);
+  const a = crew.assistant;
+  return (
+    <div class="people">
+      {a ? (
+        <section aria-label={people.teamHeading}>
+          <h3>{people.teamHeading}</h3>
+          <div class="member">
+            <h4>{text(candidateById(a.id).name)}</h4>
+            <p class="wage">
+              {people.wage}: {formatCash(state.staffWagesCents)} {people.perMonth}
+            </p>
+            <Meter label={people.tiredness} value={a.fatigue} words={fatigueWords(a.fatigue)} tone="bad" />
+            <Meter label={people.loyalty} value={a.loyalty} words={loyaltyWords(a.loyalty)} tone="good" />
+            <button type="button" class="action" onClick={() => dispatch({ type: 'dismiss' })}>
+              {people.dismiss}
+            </button>
+          </div>
+        </section>
+      ) : (
+        <section aria-label={people.heading}>
+          <h3>{people.heading}</h3>
+          <p>{people.intro}</p>
+          {crew.offer.length > 0 && (
+            <ul class="candidates">
+              {crew.offer.map((id) => (
+                <Candidate key={id} c={candidateById(id)} year={year} onHire={() => dispatch({ type: 'hire', candidateId: id })} />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+      <section aria-label={people.you}>
+        <h3>{people.you}</h3>
+        <Meter label={people.tiredness} value={crew.ownerFatigue} words={fatigueWords(crew.ownerFatigue)} tone="bad" />
+        <p class="wage">
+          {people.capacity}: {crewCapacityPct(crew)}%
+        </p>
+      </section>
+    </div>
+  );
+}

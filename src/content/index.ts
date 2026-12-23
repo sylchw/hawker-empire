@@ -1,5 +1,6 @@
 import { CENTRES, RIVALS } from './centres';
 import { DISHES, INGREDIENTS, SIDES } from './dishes';
+import { BASELINE_ASSISTANT } from './hiring';
 import { ERAS, PRICE_LEVEL } from './eras';
 import { EVENTS } from './events';
 import { SOURCES } from './sources';
@@ -16,7 +17,7 @@ export const CONTENT: ContentBundle = {
   dishes: { file: 'src/content/dishes.ts', name: 'DISHES', items: DISHES },
   suppliers: { file: 'src/content/suppliers.ts', name: 'SUPPLIERS', items: SUPPLIERS },
   traits: { file: 'src/content/staff.ts', name: 'TRAITS', items: TRAITS },
-  staff: { file: 'src/content/staff.ts', name: 'STAFF_CANDIDATES', items: STAFF_CANDIDATES },
+  staff: { file: 'src/content/staff.ts', name: 'STAFF_CANDIDATES', items: [...STAFF_CANDIDATES, BASELINE_ASSISTANT] },
   centres: { file: 'src/content/centres.ts', name: 'CENTRES', items: CENTRES },
   rivals: { file: 'src/content/centres.ts', name: 'RIVALS', items: RIVALS },
   sources: { file: 'src/content/sources.ts', name: 'SOURCES', items: SOURCES },

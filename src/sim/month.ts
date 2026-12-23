@@ -6,6 +6,7 @@ import { yearOf } from './calendar';
 import { demand, reputationPctFor, valuePctFor, type DemandResult } from './demand';
 import { clamp, divRound, lookup } from './intmath';
 import type { Stream } from './rng';
+import { crewCapacityPct, crewDemandPct, crewQualityPct } from './staff';
 import type { GameState } from './state';
 
 export function goingRateCents(month: number): number {
@@ -30,14 +31,14 @@ export function monthDemand(state: GameState, customers: Stream, eventDemandPct 
   return demand({
     footfall: centre.footfall,
     appetitePct: 100,
-    eventDemandPct,
-    qualityPct: 100,
+    eventDemandPct: divRound(eventDemandPct * crewDemandPct(state.crew), 100),
+    qualityPct: crewQualityPct(state.crew),
     reputationPct: reputationPctFor(state.reputation),
     valuePct: valuePctFor(state.priceCents, goingRateCents(state.month)),
     hygienePct: 100,
     rivalAppeal: rivalAppealAt(state.month),
     elsewhereAppeal: MARKET.elsewhereAppeal,
-    capacityPlates: capacityFor(state.stall.dish),
+    capacityPlates: divRound(capacityFor(state.stall.dish) * crewCapacityPct(state.crew), 100),
     queueLimitPct: MARKET.queueLimitPct,
     noisePct: 100 + customers.between(-MARKET.customerNoisePct, MARKET.customerNoisePct),
   });
