@@ -3,8 +3,9 @@ import { DISHES } from '../content/dishes';
 import { PRICE_LEVEL } from '../content/eras';
 import { MARKET } from '../content/market';
 import { yearOf } from './calendar';
-import { demand, reputationPctFor, valuePctFor, type DemandResult } from './demand';
-import { clamp, divRound, lookup } from './intmath';
+import { demand, reputationPctFor, type DemandResult } from './demand';
+import { clamp, divRound, lookup, mulPct } from './intmath';
+import { crowdValuePct, ingredientQualityPct, portionValuePct } from './offer';
 import type { Stream } from './rng';
 import type { GameState } from './state';
 
@@ -31,9 +32,9 @@ export function monthDemand(state: GameState, customers: Stream, eventDemandPct 
     footfall: centre.footfall,
     appetitePct: 100,
     eventDemandPct,
-    qualityPct: 100,
+    qualityPct: ingredientQualityPct(centre.crowd, state.offer.quality),
     reputationPct: reputationPctFor(state.reputation),
-    valuePct: valuePctFor(state.priceCents, goingRateCents(state.month)),
+    valuePct: mulPct(crowdValuePct(centre.crowd, state.priceCents, goingRateCents(state.month)), portionValuePct(centre.crowd, state.offer.portion)),
     hygienePct: 100,
     rivalAppeal: rivalAppealAt(state.month),
     elsewhereAppeal: MARKET.elsewhereAppeal,

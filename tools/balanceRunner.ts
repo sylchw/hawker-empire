@@ -1,5 +1,7 @@
 import type { SituationId } from '../src/content/situations';
 import { playMonth } from '../src/sim/autoplay';
+import { rentFor } from '../src/sim/ledger';
+import { yearOf } from '../src/sim/calendar';
 import { seedStream, Stream } from '../src/sim/rng';
 import { newGame, type GameState } from '../src/sim/state';
 import type { Bot } from './bots.ts';
@@ -24,8 +26,15 @@ export interface BalanceSummary {
   readonly elapsedMs: number;
 }
 
-export function playGame(bot: Bot, situation: SituationId, seed: string, months: number): GameOutcome {
-  let state: GameState = newGame(situation, seed);
+/** A new game with the stall in another centre, at that centre's rent. */
+export function newGameAt(situation: SituationId, seed: string, centre?: string): GameState {
+  const state = newGame(situation, seed);
+  if (!centre || !state.stall) return state;
+  return { ...state, stall: { ...state.stall, centre, rentCents: rentFor(centre, yearOf(state.month)) } };
+}
+
+export function playGame(bot: Bot, situation: SituationId, seed: string, months: number, centre?: string): GameOutcome {
+  let state: GameState = newGameAt(situation, seed, centre);
   const botRng = new Stream(seedStream(`${seed}/bot/${bot.name}`, 'events'));
   const startCashCents = state.cashCents;
   let lowestCashCents = startCashCents;
@@ -48,10 +57,10 @@ function spread(values: number[]) {
   return { p10: percentile(s, 10), median: percentile(s, 50), p90: percentile(s, 90) };
 }
 
-export function runBalance(bot: Bot, situation: SituationId, games: number, months: number, seedPrefix = 'balance'): BalanceSummary {
+export function runBalance(bot: Bot, situation: SituationId, games: number, months: number, seedPrefix = 'balance', centre?: string): BalanceSummary {
   const t0 = performance.now();
   const outcomes: GameOutcome[] = [];
-  for (let i = 0; i < games; i++) outcomes.push(playGame(bot, situation, `${seedPrefix}-${i}`, months));
+  for (let i = 0; i < games; i++) outcomes.push(playGame(bot, situation, `${seedPrefix}-${i}`, months, centre));
   const elapsedMs = performance.now() - t0;
   return {
     bot: bot.name,

@@ -12,12 +12,15 @@ export interface LedgerInput {
   /** Event and supplier adjustments, 100 = normal. */
   readonly ingredientCostPct: number;
   readonly utilityCostPct: number;
+  /** Portion and ingredient quality, 100 = normal portion, standard ingredients. */
+  readonly offerCostPct?: number;
 }
 
 export interface Ledger {
   readonly plates: number;
   readonly priceCents: number;
   readonly ingredientPerPlateCents: number;
+  readonly offerCostPct: number;
   readonly utilityPerPlateCents: number;
   readonly revenueCents: number;
   readonly ingredientsCents: number;
@@ -35,6 +38,7 @@ export type ReasonKey =
   | 'customers'
   | 'price'
   | 'ingredients'
+  | 'offer'
   | 'staff'
   | 'utilities'
   | 'rent'
@@ -50,6 +54,8 @@ export interface Reason {
 const level = (year: number) => lookup(PRICE_LEVEL, year);
 const atLevel = (cents: number, year: number) => divRound(cents * level(year), 100);
 
+export const ingredientPerPlateCents = (year: number, costPct: number): number => divRound(atLevel(COSTS.ingredientPerPlateCents, year) * costPct, 100);
+
 export function rentFor(centreId: string, year: number): number {
   const centre = CENTRES.find((c) => c.id === centreId);
   if (!centre) throw new Error(`unknown centre ${centreId}`);
@@ -61,10 +67,11 @@ export function staffWageFor(year: number): number {
 }
 
 export function computeLedger(i: LedgerInput): Ledger {
-  const ingredientPerPlateCents = divRound(atLevel(COSTS.ingredientPerPlateCents, i.year) * i.ingredientCostPct, 100);
+  const offerCostPct = i.offerCostPct ?? 100;
+  const ingredientPerPlate = ingredientPerPlateCents(i.year, divRound(i.ingredientCostPct * offerCostPct, 100));
   const utilityPerPlateCents = divRound(atLevel(COSTS.utilityPerPlateCents, i.year) * i.utilityCostPct, 100);
   const revenueCents = i.plates * i.priceCents;
-  const ingredientsCents = i.plates * ingredientPerPlateCents;
+  const ingredientsCents = i.plates * ingredientPerPlate;
   const utilitiesCents = divRound(atLevel(COSTS.utilityFixedCents, i.year) * i.utilityCostPct, 100) + i.plates * utilityPerPlateCents;
   const serviceCents = atLevel(COSTS.serviceCents, i.year);
   const otherCents = atLevel(COSTS.otherCents, i.year);
@@ -73,7 +80,8 @@ export function computeLedger(i: LedgerInput): Ledger {
   return {
     plates: i.plates,
     priceCents: i.priceCents,
-    ingredientPerPlateCents,
+    ingredientPerPlateCents: ingredientPerPlate,
+    offerCostPct,
     utilityPerPlateCents,
     revenueCents,
     ingredientsCents,
@@ -96,10 +104,13 @@ export function profitReasons(prev: Ledger, next: Ledger): Reason[] {
   const dPlates = next.plates - prev.plates;
   const oldMargin = prev.priceCents - prev.ingredientPerPlateCents - prev.utilityPerPlateCents;
   const fixedUtilityChange = next.utilitiesCents - next.plates * next.utilityPerPlateCents - (prev.utilitiesCents - prev.plates * prev.utilityPerPlateCents);
+  const prevOffer = prev.offerCostPct ?? 100;
+  const atPrevOffer = next.plates * divRound(next.ingredientPerPlateCents * prevOffer, next.offerCostPct);
   const all: Reason[] = [
     { key: 'customers', amountCents: dPlates * oldMargin },
     { key: 'price', amountCents: next.plates * (next.priceCents - prev.priceCents) },
-    { key: 'ingredients', amountCents: -next.plates * (next.ingredientPerPlateCents - prev.ingredientPerPlateCents) },
+    { key: 'ingredients', amountCents: -(atPrevOffer - next.plates * prev.ingredientPerPlateCents) },
+    { key: 'offer', amountCents: -(next.plates * next.ingredientPerPlateCents - atPrevOffer) },
     { key: 'utilities', amountCents: -(next.plates * (next.utilityPerPlateCents - prev.utilityPerPlateCents) + fixedUtilityChange) },
     { key: 'staff', amountCents: -(next.staffCents - prev.staffCents) },
     { key: 'rent', amountCents: -(next.rentCents - prev.rentCents) },
@@ -111,7 +122,7 @@ export function profitReasons(prev: Ledger, next: Ledger): Reason[] {
 
 /** The three largest causes, plus one line for the rest so the total matches. */
 export function topReasons(prev: Ledger, next: Ledger, count = 3): Reason[] {
-  const order = ['customers', 'price', 'ingredients', 'utilities', 'staff', 'rent', 'service', 'other'];
+  const order = ['customers', 'price', 'ingredients', 'offer', 'utilities', 'staff', 'rent', 'service', 'other'];
   const sorted = profitReasons(prev, next).sort((a, b) => {
     const d = Math.abs(b.amountCents) - Math.abs(a.amountCents);
     return d !== 0 ? d : order.indexOf(a.key) - order.indexOf(b.key);

@@ -11,3 +11,4 @@ export * from './rewards';
 export * from './rng';
 export * from './run';
 export * from './state';
+export * from './offer';

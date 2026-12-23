@@ -1,5 +1,7 @@
+import type { IngredientQuality, Portion } from '../src/content/offer';
 import type { Action } from '../src/sim/actions';
 import { Stream } from '../src/sim/rng';
+import { goingRateCents } from '../src/sim/month';
 import type { GameState } from '../src/sim/state';
 
 export interface Bot {
@@ -30,3 +32,19 @@ export const BOTS: Readonly<Record<string, Bot>> = {
   passive: passiveBot,
   random: randomBot,
 };
+
+/** Holds one price (as a percentage of the going rate), portion and ingredient quality. */
+export function fixedOfferBot(pricePct: number, portion: Portion, quality: IngredientQuality): Bot {
+  return {
+    name: `offer-${pricePct}-${portion}-${quality}`,
+    decide: (state) => {
+      const actions: Action[] = [];
+      const price = Math.max(1, Math.round((goingRateCents(state.month) * pricePct) / 100));
+      if (state.priceCents !== price) actions.push({ type: 'setPrice', priceCents: price });
+      if (state.offer.portion !== portion) actions.push({ type: 'setPortion', portion });
+      if (state.offer.quality !== quality) actions.push({ type: 'setQuality', quality });
+      return actions;
+    },
+    choose: (_s, _e, ids) => ids[0]!,
+  };
+}

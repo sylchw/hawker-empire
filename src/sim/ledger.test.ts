@@ -112,3 +112,15 @@ describe('running out of money', () => {
     expect(r.ok && r.state.negativeMonths).toBe(0);
   });
 });
+
+describe('portion and ingredient quality', () => {
+  it('keeps the profit reasons adding up when the offer changes', () => {
+    const base = { year: 2015, plates: 4000, priceCents: 360, rentCents: 125_000, staffWagesCents: 0, ingredientCostPct: 100, utilityCostPct: 100 };
+    const prev = computeLedger(base);
+    const next = computeLedger({ ...base, plates: 4300, priceCents: 380, ingredientCostPct: 108, offerCostPct: 159 });
+    const change = next.profitCents - prev.profitCents;
+    expect(topReasons(prev, next, 8).reduce((s, r) => s + r.amountCents, 0)).toBe(change);
+    expect(topReasons(prev, next, 2).reduce((s, r) => s + r.amountCents, 0)).toBe(change);
+    expect(topReasons(prev, next, 8).map((r) => r.key)).toContain('offer');
+  });
+});

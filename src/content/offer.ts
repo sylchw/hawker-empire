@@ -1,0 +1,66 @@
+import type { Centre } from './types';
+
+export type Portion = 'small' | 'normal' | 'large';
+export type IngredientQuality = 'budget' | 'standard' | 'premium';
+export type Crowd = Centre['crowd'];
+
+export interface Offer {
+  readonly portion: Portion;
+  readonly quality: IngredientQuality;
+}
+
+export const PORTIONS: readonly Portion[] = ['small', 'normal', 'large'];
+export const QUALITIES: readonly IngredientQuality[] = ['budget', 'standard', 'premium'];
+export const DEFAULT_OFFER: Offer = { portion: 'normal', quality: 'standard' };
+export const CROWDS: readonly Crowd[] = ['office', 'estate', 'tourist', 'mixed'];
+
+type ByCrowd<K extends string> = Readonly<Record<Crowd, Readonly<Record<K, number>>>>;
+
+export const OFFER = {
+  /** Ingredient cost per plate as a percentage of normal. */
+  portionCostPct: { small: 82, normal: 100, large: 118 } satisfies Record<Portion, number>,
+  qualityCostPct: { budget: 78, standard: 100, premium: 135 } satisfies Record<IngredientQuality, number>,
+  /** How each crowd judges value for money by portion, 100 = normal. */
+  portionValuePct: {
+    estate: { small: 82, normal: 100, large: 120 },
+    office: { small: 94, normal: 100, large: 104 },
+    mixed: { small: 90, normal: 100, large: 110 },
+    tourist: { small: 88, normal: 100, large: 112 },
+  } satisfies ByCrowd<Portion>,
+  /** Quality appeal by crowd, 100 = standard. */
+  qualityAppealPct: {
+    estate: { budget: 92, standard: 100, premium: 106 },
+    office: { budget: 82, standard: 100, premium: 130 },
+    mixed: { budget: 88, standard: 100, premium: 116 },
+    tourist: { budget: 86, standard: 100, premium: 120 },
+  } satisfies ByCrowd<IngredientQuality>,
+  /** How strongly each crowd reacts to the price against the going rate, 100 = the market curve. */
+  priceSensitivityPct: { estate: 160, office: 100, mixed: 130, tourist: 100 } satisfies Record<Crowd, number>,
+  minValuePct: 5,
+  /** Price stepper size in cents. */
+  priceStepCents: 10,
+  /** Customer reaction words by appeal change: the first row whose minimum is met. */
+  reactions: [
+    { min: 112, word: 'love it' },
+    { min: 103, word: 'like it' },
+    { min: 98, word: 'hardly notice' },
+    { min: 90, word: 'mind it' },
+    { min: 0, word: 'do not like it' },
+  ] as const,
+} as const;
+
+export const OFFER_TEXT = {
+  heading: { price: 'Price a plate', portion: 'Portion', quality: 'Ingredients' },
+  goingRate: 'Going rate',
+  lower: 'Lower the price by 10 cents',
+  raise: 'Raise the price by 10 cents',
+  priceNote: 'Customers compare this with the going rate.',
+  portion: { small: 'Small portions', normal: 'Normal portions', large: 'Large portions' },
+  quality: { budget: 'Budget ingredients', standard: 'Standard ingredients', premium: 'Premium ingredients' },
+  short: {
+    portion: { small: 'Small', normal: 'Normal', large: 'Large' },
+    quality: { budget: 'Budget', standard: 'Standard', premium: 'Premium' },
+  },
+  crowd: { estate: 'estate', office: 'office', mixed: 'neighbourhood', tourist: 'tourist' } satisfies Record<Crowd, string>,
+  same: 'the same cost a plate',
+} as const;

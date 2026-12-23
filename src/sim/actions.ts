@@ -1,8 +1,10 @@
 import { COSTS } from '../content/costs';
+import { PORTIONS, QUALITIES, type IngredientQuality, type Portion } from '../content/offer';
 import { FINAL_MONTH, yearOf } from './calendar';
 import { applyBidding, renewLease } from './biddingActions';
 import { choose, modifiersAt, startMonth } from './events';
 import { computeLedger, topReasons } from './ledger';
+import { offerCostPct } from './offer';
 import { monthDemand, nextReputation } from './month';
 import type { RewardMoment } from './rewards';
 import { Stream } from './rng';
@@ -11,6 +13,8 @@ import type { GameState, MonthReport } from './state';
 export type Action =
   | { readonly type: 'endMonth' }
   | { readonly type: 'setPrice'; readonly priceCents: number }
+  | { readonly type: 'setPortion'; readonly portion: Portion }
+  | { readonly type: 'setQuality'; readonly quality: IngredientQuality }
   | { readonly type: 'choose'; readonly eventId: string; readonly choiceId: string }
   | { readonly type: 'openTender' }
   | { readonly type: 'placeBid'; readonly centre: string; readonly bidCents: number }
@@ -30,6 +34,12 @@ export function applyAction(state: GameState, action: Action): ActionResult {
       if (!Number.isSafeInteger(p) || p < 1 || p > MAX_PRICE_CENTS) return { ok: false, error: 'bad-price' };
       return { ok: true, state: { ...state, priceCents: p }, rewards: [] };
     }
+    case 'setPortion':
+      if (!PORTIONS.includes(action.portion)) return { ok: false, error: 'bad-portion' };
+      return { ok: true, state: { ...state, offer: { ...state.offer, portion: action.portion } }, rewards: [] };
+    case 'setQuality':
+      if (!QUALITIES.includes(action.quality)) return { ok: false, error: 'bad-quality' };
+      return { ok: true, state: { ...state, offer: { ...state.offer, quality: action.quality } }, rewards: [] };
     case 'choose': {
       const r = choose(state.events, state.month, action.eventId, action.choiceId);
       if (!r.ok) return r;
@@ -57,6 +67,7 @@ function endMonth(state: GameState): ActionResult {
     rentCents: state.stall ? Math.max(0, state.stall.rentCents + mods.rentCents) : 0,
     staffWagesCents: state.staffWagesCents,
     ingredientCostPct: mods.ingredientCostPct,
+    offerCostPct: offerCostPct(state.offer),
     utilityCostPct: mods.utilityCostPct,
   });
   const cashAfterCents = state.cashCents + ledger.leftCents + mods.cashCents;

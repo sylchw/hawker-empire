@@ -45,7 +45,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: every simulated player lands within 3 points of the expected results table in `docs/game_design.md`, the same taps give the same result in all three browsers, and a test at eight taps a second on a phone-sized screen loses none.
 - [ ] **T1.7 Recipe project.** The signature loop: choose a dish, split effort across four areas, add a side, get a score with reasons, then refine. Tasters reveal one at a time. Two dishes, chicken rice and char kway teow, each with three perfect pairings. Needs T1.5.
   Done when: the feedback names which area to change, the two dishes need different balances, and a pairing found in one run is known in the next.
-- [ ] **T1.8 Price, portion and ingredient quality.** Needs T1.2.
+- [x] **T1.8 Price, portion and ingredient quality.** Needs T1.2.
   Done when: no single setting is best in every centre, checked with the runner.
 - [ ] **T1.9 Order tickets and Coming up.** Three overlapping goals from ten templates, helper cards, and a line showing what is next. Needs T1.2, T1.6.
   Done when: tickets fit the player's state even while losing money, and Coming up is never empty.
@@ -193,6 +193,7 @@ None.
 - 2026-12-23: Each simulation event appears as a decision sheet. After the choice comes an outcome sheet, and Sourced events add a "What really happened" note. The ticker shows the latest news warning.
 - 2026-12-23: Bidding: a tender lists every open centre with its assessed rent, footfall and last winning bid. Two to five rival envelopes come from the rivals stream at 55% to 125% of the last winning bid, and a tie goes to the rival. The winning bid is the rent for 36 months. Renewal drops to the assessed rent before November 2024, and by half the gap from then on. Set-up for a new stall is $10,400 at the 2025 price level, which is $7,488 in 2015. Bids range from 20% to 1,000% of the assessed rent.
 - 2026-12-23: The bid screen shows the break-even plates a day for the bid and a risk line (careful, high or very high). Envelopes open lowest first, with a pause before the last, and the result states the real gap ("You lost the bid by $40"). An open tender pauses the clock. `?bid` opens a tender for testing. Runs still start with a stall until the opening in T1.16.
+- 2026-12-23: Portion (small, normal, large) and ingredient quality (budget, standard, premium) live in `state.offer`. Price sensitivity by crowd is estate 160, office 100, mixed 130 and tourist 100. The quiet new-town centre is now crowd `mixed`. An `offer` reason splits portion and quality cost changes out of `ingredients`. The sweep (`npm run sweep`) finds a different best setting at each centre, and no setting is within 2% of the best everywhere.
 
 ## Done
 
@@ -211,3 +212,4 @@ None.
 - T1.4 The living stall.
 - T1.15 Saving.
 - T1.11 Stall bidding.
+- T1.8 Price, portion and ingredient quality.
