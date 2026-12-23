@@ -5,9 +5,13 @@ import { playMonth } from './autoplay';
 import { breakEvenPlates, centreOffers, renewalRentCents, resolveBid } from './bidding';
 import { monthIndex } from './calendar';
 import { seedStream, Stream } from './rng';
-import { newGame, type GameState } from './state';
+import { withBaselineAssistant } from './staff';
+import { newGame as freshGame, type GameState } from './state';
+
+const newGame = (...a: Parameters<typeof freshGame>): GameState => withBaselineAssistant(freshGame(...a));
 
 const noStall = (seed: string): GameState => ({ ...newGame('2015', seed), stall: null });
+const cushioned = (s: GameState): GameState => ({ ...s, cashCents: s.cashCents + 3_000_000 });
 const ok = (s: GameState, a: Parameters<typeof applyAction>[1]) => {
   const r = applyAction(s, a);
   if (!r.ok) throw new Error(r.error);
@@ -65,7 +69,7 @@ describe('stall bidding', () => {
   });
 
   it('keeps an overbid for the whole three-year term, then renews by the rule of the day', () => {
-    const start = { ...newGame('2015', 'term'), events: { ...newGame('2015', 'term').events, deck: [], nextRandomMonth: 1_000_000 } };
+    const start = { ...{ ...newGame('2015', 'term'), cashCents: 100_000_000 }, events: { ...newGame('2015', 'term').events, deck: [], nextRandomMonth: 1_000_000 } };
     let s = ok(ok({ ...start, stall: null }, { type: 'openTender' }).state, { type: 'placeBid', centre: 'estateMarket', bidCents: 400_000 }).state;
     const won = s.month;
     const rents: number[] = [];
@@ -103,7 +107,7 @@ describe('stall bidding', () => {
     const play = (bidPct: number) => {
       const results: number[] = [];
       for (let i = 0; i < 100; i++) {
-        let s = ok(noStall(`risk-${i}`), { type: 'openTender' }).state;
+        let s = ok(cushioned(noStall(`risk-${i}`)), { type: 'openTender' }).state;
         const offer = s.tender!.centres.find((o) => o.centre === 'estateMarket')!;
         s = ok(s, { type: 'placeBid', centre: 'estateMarket', bidCents: Math.round((offer.lastWinningBidCents * bidPct) / 10_000) * 100 }).state;
         if (!s.stall) continue;

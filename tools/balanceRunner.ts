@@ -33,8 +33,8 @@ export function newGameAt(situation: SituationId, seed: string, centre?: string)
   return { ...state, stall: { ...state.stall, centre, rentCents: rentFor(centre, yearOf(state.month)) } };
 }
 
-export function playGame(bot: Bot, situation: SituationId, seed: string, months: number, centre?: string): GameOutcome {
-  let state: GameState = newGameAt(situation, seed, centre);
+export function playGame(bot: Bot, situation: SituationId, seed: string, months: number, centre?: string, setup: (s: GameState) => GameState = (s) => s): GameOutcome {
+  let state: GameState = setup(newGameAt(situation, seed, centre));
   const botRng = new Stream(seedStream(`${seed}/bot/${bot.name}`, 'events'));
   const startCashCents = state.cashCents;
   let lowestCashCents = startCashCents;

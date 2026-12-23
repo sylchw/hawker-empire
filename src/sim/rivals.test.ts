@@ -3,10 +3,11 @@ import { applyAction } from './actions';
 import { playMonth } from './autoplay';
 import { goingRateCents, rivalAppealOf } from './month';
 import { recipeOfferReady, rivalMarginCents, rivalPriceCents, type RivalState } from './rivals';
+import { withBaselineAssistant } from './staff';
 import { newGame, type GameState } from './state';
 
 const quiet = (seed: string, situation: '2015' | '1997' | '1965' = '2015'): GameState => {
-  const g = newGame(situation, seed);
+  const g = withBaselineAssistant(newGame(situation, seed));
   return { ...g, events: { ...g.events, deck: [], nextRandomMonth: 10_000, pending: [] } };
 };
 const fighter = (s: GameState): RivalState => s.rivals.list.find((r) => r.kind === 'priceFighter')!;

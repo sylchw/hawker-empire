@@ -53,7 +53,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: the runner shows at least two different sets that each clearly beat having none.
 - [x] **T1.11 Stall bidding.** Choose from three centres, see the assessed rent and footfall, place a sealed bid, win or lose, then try again. Envelopes open from lowest to highest. Needs T1.2, T1.5.
   Done when: overbidding is possible, visibly risky, and lasts for the three-year term.
-- [ ] **T1.12 First hire.** Two candidates with trade-offs, wages, fatigue and quitting. Needs T1.2.
+- [x] **T1.12 First hire.** Two candidates with trade-offs, wages, fatigue and quitting. Needs T1.2.
   Done when: hiring too early and hiring too late both cost the player.
 - [x] **T1.13 Two rivals.** Price Fighter and Old Master, reacting a month late. Needs T1.1.
   Done when: starting a price war is a choice with a visible result.
@@ -199,6 +199,7 @@ None.
 - 2026-12-23: Rivals live in `state.rivals`, with prices stored as a percentage of the going rate. They decide at the end of the player's month, so their moves land a month later. Lucky Wok's hidden cash is drawn per seed, so a price war is a gamble. A rival who runs out of cash shuts for 3 months and reopens weaker. The report has a `rivals` reason for plates lost or won through rival appeal. Over 200 seeds a price war loses $6,012 at the median, but wins in 74% of games against a thin-tilled Lucky Wok (`npm run war`).
 - 2026-12-23: Follow-up for T1.16: the Empire panel still has its own temporary price stepper, which duplicates the Stall panel's. Remove it once the rivals e2e test uses the Stall control.
 - 2026-12-23: Phone layout: the scene shows only on the Stall tab below 900 px wide, so the other screens get the full height. Price, portion, quality and recipes are on the Menu tab, as game_design section 19 lists. The Stall tab shows last month's plates, profit, change and top reasons in plain words. The shell checks now allow content below the fold inside the scrolling panel, but nothing sideways and nothing outside the panel.
+- 2026-12-23: First hire: `state.crew` holds the offer, one assistant and the owner's tiredness. A solo cook has 84% of a full crew's capacity. At 90% never hiring won, and at 84% a sensible hire wins clearly. Tiredness lowers stamina, then quality, then loyalty. A warning arrives as news below 38 loyalty, and the assistant quits below 22. Tests of an established stall use `withBaselineAssistant`: skill 50, speed 55, stamina 70, loyalty 70, $3,200 at 2025 prices.
 
 ## Done
 
@@ -220,3 +221,4 @@ None.
 - T1.8 Price, portion and ingredient quality.
 - T1.7 Recipe project.
 - T1.13 Two rivals.
+- T1.12 First hire.

@@ -5,7 +5,10 @@ import { playMonth, type Chooser } from './autoplay';
 import { monthIndex } from './calendar';
 import { eventById, modifiersAt } from './events';
 import { seedStream, Stream } from './rng';
-import { newGame, type GameState } from './state';
+import { withBaselineAssistant } from './staff';
+import { newGame as freshGame, type GameState } from './state';
+
+const newGame = (...a: Parameters<typeof freshGame>): GameState => ({ ...withBaselineAssistant(freshGame(...a)), cashCents: 1_000_000_000 });
 
 const noRandom = (s: GameState): GameState => ({ ...s, events: { ...s.events, deck: [], nextRandomMonth: 1_000_000 } });
 

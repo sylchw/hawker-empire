@@ -12,5 +12,6 @@ export * from './rewards';
 export * from './rivals';
 export * from './rng';
 export * from './run';
+export * from './staff';
 export * from './state';
 export * from './offer';

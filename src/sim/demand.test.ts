@@ -3,6 +3,7 @@ import { playMonth } from './autoplay';
 import { demand, reputationPctFor, valuePctFor, type DemandInput } from './demand';
 import { capacityFor, goingRateCents, rivalAppealOf } from './month';
 import { monthIndex } from './calendar';
+import { withBaselineAssistant } from './staff';
 import { newGame, type GameState } from './state';
 
 const neutral: DemandInput = {
@@ -87,7 +88,7 @@ describe('the 2015 starting stall', () => {
   });
 
   it('sells about 4,000 plates a month', () => {
-    const fresh = newGame('2015', 'neutral');
+    const fresh = withBaselineAssistant(newGame('2015', 'neutral'));
     let state: GameState = { ...fresh, events: { ...fresh.events, deck: [], nextRandomMonth: 10_000, pending: [] } };
     const plates: number[] = [];
     for (let i = 0; i < 8; i++) {

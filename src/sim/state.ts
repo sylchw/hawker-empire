@@ -10,6 +10,7 @@ import { newRecipeState, type RecipeState } from './recipe';
 import { goingRateCents } from './month';
 import { newRivals, type RivalsState } from './rivals';
 import { seedRng, Stream, type RngState } from './rng';
+import { newCrew, type Crew } from './staff';
 
 export const RULES_VERSION = 1;
 
@@ -57,6 +58,7 @@ export interface GameState {
   readonly reputation: number;
   readonly stall: Stall | null;
   readonly staffWagesCents: number;
+  readonly crew: Crew;
   readonly lastReport: MonthReport | null;
   /** Month ends in a row with cash below zero. */
   readonly negativeMonths: number;
@@ -82,6 +84,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
   const rng = seedRng(seed);
   const eventRng = new Stream(rng.events);
   const rivalRng = new Stream(rng.rivals);
+  const staffRng = new Stream(rng.staff);
   const month = monthIndex(s.startYear, 1);
   const events = startMonth(newEventState(situation, eventRng), situation, month, eventRng);
   return {
@@ -95,6 +98,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     reputation: MARKET.startReputation,
     stall: startStall(s.startCentre, s.startDish, month),
     staffWagesCents: 0,
+    crew: newCrew(staffRng),
     lastReport: null,
     negativeMonths: 0,
     closed: false,
@@ -105,6 +109,6 @@ export function newGame(situation: SituationId, seed: string): GameState {
     knowHow: 0,
     recipe: newRecipeState(),
     rivals: newRivals(s.startYear, goingRateCents(month), rivalRng),
-    rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state() },
+    rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
 }

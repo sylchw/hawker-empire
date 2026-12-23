@@ -9,6 +9,7 @@ import { crowdValuePct, ingredientQualityPct, portionValuePct } from './offer';
 import { recipeQualityPct } from './recipe';
 import { totalAppeal } from './rivals';
 import type { Stream } from './rng';
+import { crewCapacityPct, crewDemandPct, crewQualityPct } from './staff';
 import type { GameState } from './state';
 
 export function goingRateCents(month: number): number {
@@ -30,14 +31,14 @@ export function monthDemand(state: GameState, customers: Stream, eventDemandPct 
   return demand({
     footfall: centre.footfall,
     appetitePct: 100,
-    eventDemandPct,
-    qualityPct: mulPct(ingredientQualityPct(centre.crowd, state.offer.quality), recipeQualityPct(state)),
+    eventDemandPct: divRound(eventDemandPct * crewDemandPct(state.crew), 100),
+    qualityPct: mulPct(mulPct(ingredientQualityPct(centre.crowd, state.offer.quality), recipeQualityPct(state)), crewQualityPct(state.crew)),
     reputationPct: reputationPctFor(state.reputation),
     valuePct: mulPct(crowdValuePct(centre.crowd, state.priceCents, goingRateCents(state.month)), portionValuePct(centre.crowd, state.offer.portion)),
     hygienePct: 100,
     rivalAppeal,
     elsewhereAppeal: MARKET.elsewhereAppeal,
-    capacityPlates: capacityFor(state.stall.dish),
+    capacityPlates: divRound(capacityFor(state.stall.dish) * crewCapacityPct(state.crew), 100),
     queueLimitPct: MARKET.queueLimitPct,
     noisePct: 100 + customers.between(-MARKET.customerNoisePct, MARKET.customerNoisePct),
   });

@@ -11,6 +11,7 @@ import { divRound } from './intmath';
 import { type NewsItem } from './events';
 import { EVENT_RULES } from '../content/eventRules';
 import { goingRateCents, rivalAppealOf } from './month';
+import { dismiss, hire, stepCrew, wagesFor } from './staff';
 import type { RewardMoment } from './rewards';
 import { stepRivals } from './rivals';
 import { Stream } from './rng';
@@ -21,6 +22,8 @@ export type Action =
   | { readonly type: 'setPrice'; readonly priceCents: number }
   | { readonly type: 'setPortion'; readonly portion: Portion }
   | { readonly type: 'setQuality'; readonly quality: IngredientQuality }
+  | { readonly type: 'hire'; readonly candidateId: string }
+  | { readonly type: 'dismiss' }
   | { readonly type: 'choose'; readonly eventId: string; readonly choiceId: string }
   | { readonly type: 'openTender' }
   | { readonly type: 'placeBid'; readonly centre: string; readonly bidCents: number }
@@ -47,6 +50,14 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'setQuality':
       if (!QUALITIES.includes(action.quality)) return { ok: false, error: 'bad-quality' };
       return { ok: true, state: { ...state, offer: { ...state.offer, quality: action.quality } }, rewards: [] };
+    case 'hire': {
+      const r = hire(state, action.candidateId);
+      return r.ok ? { ok: true, state: r.state, rewards: [{ size: 'small', reason: 'reward.hired' }] } : r;
+    }
+    case 'dismiss': {
+      const r = dismiss(state);
+      return r.ok ? { ok: true, state: r.state, rewards: [] } : r;
+    }
     case 'choose': {
       const r = choose(state.events, state.month, action.eventId, action.choiceId);
       if (!r.ok) return r;
@@ -126,7 +137,9 @@ function endMonth(state: GameState): ActionResult {
   });
   const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng);
   const news: readonly NewsItem[] = finished ? started.news : [...started.news, ...step.news].slice(-EVENT_RULES.newsKept);
-  const leaseNews: readonly NewsItem[] = lease.news ? [{ month: nextMonth, text: lease.news }] : [];
+  const staffRng = new Stream(state.rng.staff);
+  const crewStep = stepCrew(state.crew, state.month, d ? d.attracted : 0, d ? d.capacity : 0, staffRng);
+  const leaseNews: readonly NewsItem[] = [...(lease.news ? [{ month: nextMonth, text: lease.news }] : []), ...crewStep.news];
   const events = { ...started, news: finished ? news : [...news, ...leaseNews].slice(-EVENT_RULES.newsKept) };
   const next: GameState = {
     ...state,
@@ -135,13 +148,15 @@ function endMonth(state: GameState): ActionResult {
     stall: lease.stall,
     tender: state.tender ? { ...state.tender, month: nextMonth, triedCentres: [] } : null,
     reputation: nextReputation(state.reputation, report.reputationChange),
+    crew: crewStep.crew,
+    staffWagesCents: wagesFor(crewStep.crew, yearOf(nextMonth)),
     lastReport: report,
     negativeMonths,
     closed,
     finished,
     events,
     rivals: step.rivals,
-    rng: { ...state.rng, customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state() },
+    rng: { ...state.rng, customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
   const rewards: RewardMoment[] = report.profitCents > 0 ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: report.profitCents }] : [];
   return { ok: true, state: next, rewards };

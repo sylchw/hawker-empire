@@ -1,3 +1,4 @@
+import { withBaselineAssistant } from '../src/sim/staff.ts';
 import { newGame } from '../src/sim/state.ts';
 import { FIGHTER_RULES } from '../src/content/rivals.ts';
 import { goingRateCents } from '../src/sim/month.ts';
@@ -26,8 +27,8 @@ export function compareWar(games: number, months = 24, seedPrefix = 'war'): WarC
   const rows = Array.from({ length: games }, (_, i) => {
     const seed = `${seedPrefix}-${i}`;
     const plates = newGame('2015', seed).rivals.list.find((r) => r.kind === 'priceFighter')!.cashCents / goingRateCents(newGame('2015', seed).month);
-    const a = playGame(hold, '2015', seed, months).endCashCents;
-    const b = playGame(war, '2015', seed, months).endCashCents;
+    const a = playGame(hold, '2015', seed, months, undefined, withBaselineAssistant).endCashCents;
+    const b = playGame(war, '2015', seed, months, undefined, withBaselineAssistant).endCashCents;
     return { plates, a, b, diff: b - a };
   });
   const mean = (xs: readonly number[]) => Math.round(xs.reduce((x, y) => x + y, 0) / Math.max(1, xs.length));

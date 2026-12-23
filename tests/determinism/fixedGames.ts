@@ -3,7 +3,7 @@ import type { Action } from '../../src/sim/actions';
 import { FINAL_MONTH, monthIndex } from '../../src/sim/calendar';
 import { playMonth } from '../../src/sim/autoplay';
 import { replay, stateHash, type Run } from '../../src/sim/run';
-import { newGame } from '../../src/sim/state';
+import { newGame, type GameState } from '../../src/sim/state';
 import { RULES_VERSION } from '../../src/sim/state';
 
 export interface FixedResult {
@@ -17,11 +17,11 @@ export interface FixedResult {
 const byIndex = (i: number) => (_s: unknown, _e: string, ids: readonly string[]) => ids[i % ids.length]!;
 
 /** Plays n months, setting a price every `every` months, and stops early if the run ends. */
-function months(situation: SituationId, seed: string, n: number, every = 0, price = (i: number) => 300 + i): Action[] {
+function months(situation: SituationId, seed: string, n: number, every = 0, price = (i: number) => 300 + i, staff?: (i: number, state: GameState) => Action[]): Action[] {
   let state = newGame(situation, seed);
   const out: Action[] = [];
   for (let i = 0; i < n && !state.finished; i++) {
-    const before: Action[] = every > 0 && i % every === 0 ? [{ type: 'setPrice', priceCents: price(i) }] : [];
+    const before: Action[] = [...(every > 0 && i % every === 0 ? [{ type: 'setPrice', priceCents: price(i) } as Action] : []), ...(staff ? staff(i, state) : [])];
     const r = playMonth(state, byIndex(i), before);
     state = r.state;
     out.push(...r.actions);
@@ -41,6 +41,12 @@ function untilClosed(situation: SituationId, seed: string, priceCents: number, l
   return out;
 }
 
+/** Hires the first candidate in month 4 and lets them go in month 16. */
+function hireThenLetGo(i: number, state: GameState): Action[] {
+  if (i === 3 && state.crew.offer[0]) return [{ type: 'hire', candidateId: state.crew.offer[0] }];
+  return i === 15 && state.crew.assistant ? [{ type: 'dismiss' }] : [];
+}
+
 const full = (s: SituationId) => FINAL_MONTH - monthIndex(Number(s), 1) + 1;
 
 const game = (name: string, situation: SituationId, seed: string, actions: Action[]) => ({
@@ -50,7 +56,7 @@ const game = (name: string, situation: SituationId, seed: string, actions: Actio
 
 export const FIXED_GAMES = [
   game('2015-passive-24', '2015', 'fixed-1', months('2015', 'fixed-1', 24)),
-  game('2015-pricing-24', '2015', 'fixed-2', months('2015', 'fixed-2', 24, 3, (i) => 340 + i * 7)),
+  game('2015-pricing-24', '2015', 'fixed-2', months('2015', 'fixed-2', 24, 3, (i) => 340 + i * 7, hireThenLetGo)),
   game('2015-full', '2015', 'fixed-3', months('2015', 'fixed-3', full('2015'), 12, (i) => 360 + i)),
   game('1997-passive-24', '1997', 'fixed-4', months('1997', 'fixed-4', 24)),
   game('1997-full', '1997', 'fixed-5', months('1997', 'fixed-5', full('1997'), 5, (i) => 240 + (i % 37))),
