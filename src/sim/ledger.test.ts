@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from './actions';
+import { firstTrickAnswer } from './tricks';
 import { computeLedger, profitReasons, rentFor, staffWageFor, topReasons, type LedgerInput } from './ledger';
 import { seedStream, Stream } from './rng';
 import { newGame, type GameState } from './state';
@@ -75,9 +76,11 @@ describe('reasons for the profit change', () => {
 
   it('appear in the monthly report from the second month', () => {
     let state = newGame('2015', 'report');
+    let ticketCents = 0;
     const step = (s: GameState) => {
       const r = applyAction(s, { type: 'endMonth' });
       if (!r.ok) throw new Error(r.error);
+      ticketCents = r.rewards.filter((x) => x.reason.startsWith('reward.ticket')).reduce((n, x) => n + (x.amountCents ?? 0), 0);
       return r.state;
     };
     state = step(state);
@@ -87,7 +90,7 @@ describe('reasons for the profit change', () => {
     const total = state.lastReport!.reasons.reduce((s, r) => s + r.amountCents, 0);
     expect(total).toBe(state.lastReport!.profitCents - prevProfit);
     expect(state.lastReport!.reasons.map((r) => r.key)).toContain('price');
-    expect(state.cashCents).toBe(state.lastReport!.cashBeforeCents + state.lastReport!.ledger.leftCents);
+    expect(state.cashCents).toBe(state.lastReport!.cashBeforeCents + state.lastReport!.ledger.leftCents + ticketCents);
   });
 });
 
@@ -100,6 +103,11 @@ describe('running out of money', () => {
         const d = applyAction(state, { type: 'rush', mode: 'delegate', taps: [] });
         if (!d.ok) throw new Error(d.error);
         state = d.state;
+      }
+      if (state.tricks.offer) {
+        const p = applyAction(state, firstTrickAnswer(state));
+        if (!p.ok) throw new Error(p.error);
+        state = p.state;
       }
       const r = applyAction(state, { type: 'endMonth' });
       if (!r.ok) throw new Error(r.error);
@@ -127,5 +135,20 @@ describe('portion and ingredient quality', () => {
     expect(topReasons(prev, next, 8).reduce((s, r) => s + r.amountCents, 0)).toBe(change);
     expect(topReasons(prev, next, 2).reduce((s, r) => s + r.amountCents, 0)).toBe(change);
     expect(topReasons(prev, next, 8).map((r) => r.key)).toContain('offer');
+  });
+});
+
+describe('family loan', () => {
+  it('can be taken once and is repaid after the grace months', () => {
+    let s: GameState = { ...newGame('2015', 'loan'), cashCents: -100 };
+    const r = applyAction(s, { type: 'borrowFamily' });
+    if (!r.ok) throw new Error(r.error);
+    s = r.state;
+    expect(s.cashCents).toBe(499_900);
+    expect(applyAction(s, { type: 'borrowFamily' })).toEqual({ ok: false, error: 'already-borrowed' });
+    const due = { ...s, month: s.loan!.fromMonth, events: { ...s.events, pending: [] }, rush: { ...s.rush, offer: null }, tricks: { ...s.tricks, offer: null } };
+    const after = applyAction(due, { type: 'endMonth' });
+    if (!after.ok) throw new Error(after.error);
+    expect(after.state.loan!.owedCents).toBe(475_000);
   });
 });

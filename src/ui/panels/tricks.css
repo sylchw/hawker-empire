@@ -1,0 +1,46 @@
+.tricks {
+  min-width: 0;
+  padding: 8px 12px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--rice);
+}
+
+.tricks h3 {
+  margin: 8px 0 4px;
+  font-size: 1rem;
+}
+
+.tricks p {
+  margin: 4px 0;
+}
+
+.tricks-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tricks-bar progress {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.tricks ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tricks-level {
+  font-size: 0.9rem;
+}
+
+.tricks-text {
+  display: block;
+  overflow-wrap: anywhere;
+}

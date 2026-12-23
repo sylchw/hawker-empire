@@ -1,10 +1,13 @@
 import type { SituationId } from '../src/content/situations';
-import { playMonth } from '../src/sim/autoplay';
+import { playMonth, type TrickAnswer } from '../src/sim/autoplay';
 import { rentFor } from '../src/sim/ledger';
 import { yearOf } from '../src/sim/calendar';
 import { seedStream, Stream } from '../src/sim/rng';
 import { newGame, type GameState } from '../src/sim/state';
 import type { Bot } from './bots.ts';
+
+/** Other balance comparisons leave tricks out so they measure one system at a time. */
+export const declineTrick: TrickAnswer = () => ({ type: 'pickTrick', id: null });
 
 export interface GameOutcome {
   readonly seed: string;
@@ -33,14 +36,14 @@ export function newGameAt(situation: SituationId, seed: string, centre?: string)
   return { ...state, stall: { ...state.stall, centre, rentCents: rentFor(centre, yearOf(state.month)) } };
 }
 
-export function playGame(bot: Bot, situation: SituationId, seed: string, months: number, centre?: string, setup: (s: GameState) => GameState = (s) => s): GameOutcome {
+export function playGame(bot: Bot, situation: SituationId, seed: string, months: number, centre?: string, setup: (s: GameState) => GameState = (s) => s, trick: TrickAnswer = declineTrick): GameOutcome {
   let state: GameState = setup(newGameAt(situation, seed, centre));
   const botRng = new Stream(seedStream(`${seed}/bot/${bot.name}`, 'events'));
   const startCashCents = state.cashCents;
   let lowestCashCents = startCashCents;
   let played = 0;
   for (; played < months && !state.finished; played++) {
-    state = playMonth(state, (s, e, ids) => bot.choose(s, e, ids, botRng), bot.decide(state, botRng)).state;
+    state = playMonth(state, (s, e, ids) => bot.choose(s, e, ids, botRng), bot.decide(state, botRng), undefined, trick).state;
     if (state.cashCents < lowestCashCents) lowestCashCents = state.cashCents;
   }
   return { seed, survived: !state.closed, monthsPlayed: played, startCashCents, endCashCents: state.cashCents, lowestCashCents };

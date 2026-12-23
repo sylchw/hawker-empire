@@ -41,3 +41,26 @@ export function recordPairings(store: KeyValueStore, found: readonly string[]): 
   const book = found.reduce(addPairing, loaded.book);
   if (book !== loaded.book) saveScrapbook(store, book);
 }
+
+const DEV_PARAMS = ['new', 'bid', 'rush', 'sheet', 'scene'];
+
+/** Dev and test links skip the title screen. */
+export const skipsTitle = (search: string): boolean => DEV_PARAMS.some((k) => new URLSearchParams(search).has(k));
+
+export function savedRun(store: KeyValueStore = localStorageStore()): Start | null {
+  const loaded = loadGame(store, SLOT);
+  if (!loaded.ok || loaded.state.finished) return null;
+  return { model: fromRun(loaded.state, loaded.save.run.actions), resume: resumeLine({ state: loaded.state }) };
+}
+
+export function pairingCount(store: KeyValueStore = localStorageStore()): number {
+  const book = loadScrapbook(store);
+  return book.ok ? book.book.pairingsFound.length : 0;
+}
+
+/** A fresh run at the fair with the chosen dish, clock running at 1x. */
+export function startOpening(dish: string, seed: string, store: KeyValueStore = localStorageStore()): Start {
+  deleteGame(store, SLOT);
+  const opened = dispatch(newModel(seed), { type: 'openRun', dish });
+  return { model: { ...opened, speed: 1, lastRun: 1 }, resume: null };
+}

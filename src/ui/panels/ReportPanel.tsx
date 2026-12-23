@@ -3,6 +3,7 @@ import { UI_TEXT } from '../../content/text';
 import { eventById } from '../../sim/events';
 import type { Reason } from '../../sim/ledger';
 import { formatCash } from '../format';
+import { ComingUp, TicketTools } from './Tickets';
 import type { PanelProps } from './types';
 import './report.css';
 
@@ -23,7 +24,17 @@ function Signed({ cents }: { cents: number }) {
   );
 }
 
-export function ReportPanel({ model }: PanelProps) {
+export function ReportPanel(props: PanelProps) {
+  return (
+    <>
+      <ComingUp state={props.model.state} />
+      <Report {...props} />
+      <TicketTools {...props} />
+    </>
+  );
+}
+
+function Report({ model, dispatch }: PanelProps) {
   const { state } = model;
   const r = state.lastReport;
   if (!r) return <p>{T.none}</p>;
@@ -54,6 +65,12 @@ export function ReportPanel({ model }: PanelProps) {
       )}
       {events.length > 0 && <p>{fill(T.events, { list: events.join(', ') })}</p>}
       {state.negativeMonths > 0 && <p class="report-warning">{fill(T.warning, { months: String(state.negativeMonths) })}</p>}
+      {state.cashCents < 0 && !state.loan && (
+        <button type="button" class="report-loan" onClick={() => dispatch({ type: 'borrowFamily' })}>
+          {T.loan}
+        </button>
+      )}
+      {state.loan && state.loan.owedCents > 0 && <p>{fill(T.owed, { owed: formatCash(state.loan.owedCents) })}</p>}
     </div>
   );
 }

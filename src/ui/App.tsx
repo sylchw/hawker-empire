@@ -8,18 +8,33 @@ import { BidScreen } from './bidding/BidScreen';
 import { RushResult } from './rush/RushResult';
 import { RushScreen } from './rush/RushScreen';
 import { PANELS } from './panels';
-import { autosave, startGame } from './persist';
+import { OPENING } from '../content/opening';
+import { runOver, startMonthOf } from '../sim/opening';
+import { autosave, type Start } from './persist';
+import { Summary } from './Summary';
+
+const EXPECTED_PLATES = 3_000;
 import { Scene } from './Scene';
 import { Tabs } from './Tabs';
 import { TopBar } from './TopBar';
 import { useGame } from './useGame';
 import './shell.css';
 
-export function App() {
+export function App({ start, onRestart }: { start: Start; onRestart: () => void }) {
   const [tab, setTab] = useState<TabId>('stall');
-  const [start] = useState(() => startGame(window.location.search));
   const fx = useMemo(() => createFxController(), []);
-  const { model, setSpeed, enqueue: queueDecisions, answer, dispatch, takeRewards, finishRush } = useGame(() => start.model, autosave, fx.holdsClock);
+  const [keepGoing, setKeepGoing] = useState(false);
+  const overRef = useRef(false);
+  const { model, setSpeed, enqueue: queueDecisions, answer, dispatch, takeRewards, finishRush } = useGame(
+    () => start.model,
+    autosave,
+    () => fx.holdsClock() || overRef.current,
+  );
+  const over = runOver(model.state) && !keepGoing;
+  overRef.current = over;
+  const monthsIn = model.state.month - startMonthOf(model.state);
+  const [tipsOff, setTipsOff] = useState(false);
+  const tip = !tipsOff && model.state.stall?.fair !== undefined ? OPENING.guide.find((g) => g.month === Math.min(monthsIn, 2)) : undefined;
   const seenReport = useRef(model.state.lastReport);
   const report = model.state.lastReport;
   const latestNews = model.state.events.news[model.state.events.news.length - 1];
@@ -36,8 +51,8 @@ export function App() {
 
   // Background is inert while a decision is open.
   useEffect(() => {
-    shell.current?.toggleAttribute('inert', current !== undefined || bidding || rushing);
-  }, [current, bidding, rushing]);
+    shell.current?.toggleAttribute('inert', current !== undefined || bidding || rushing || over);
+  }, [current, bidding, rushing, over]);
 
   useEffect(() => {
     if (model.rewards.length === 0 && report === seenReport.current) return;
@@ -48,7 +63,7 @@ export function App() {
   }, [model.rewards, report]);
 
   useEffect(() => {
-    fx.setTicks(tickGapMs(report?.plates ?? 0, model.speed), model.state.priceCents);
+    fx.setTicks(tickGapMs(report?.plates ?? (model.state.stall ? EXPECTED_PLATES : 0), model.speed), model.state.priceCents);
   }, [fx, report, model.speed, model.state.priceCents]);
 
   return (
@@ -61,10 +76,24 @@ export function App() {
         </Scene>
         <main class="panel" tabIndex={0} aria-label={UI_TEXT.panelTitles[tab]}>
           <h2>{UI_TEXT.panelTitles[tab]}</h2>
+          {tip && (
+            <div class="guide" role="note" aria-label={UI_TEXT.guide.heading}>
+              <p>{tip.text}</p>
+              {tip.tab !== tab && (
+                <button type="button" onClick={() => setTab(tip.tab)}>
+                  {UI_TEXT.guide.go}
+                </button>
+              )}
+              <button type="button" onClick={() => setTipsOff(true)}>
+                {UI_TEXT.guide.skip}
+              </button>
+            </div>
+          )}
           <Panel model={model} dispatch={dispatch} enqueue={queueDecisions} />
         </main>
       </div>
       <EffectsLayer controller={fx} />
+      {over && <Summary state={model.state} onRestart={onRestart} onKeepGoing={() => setKeepGoing(true)} />}
       {model.playing !== null && (
         <RushScreen
           key={model.state.month}
@@ -77,7 +106,7 @@ export function App() {
         />
       )}
       {rushResult && model.playing === null && model.state.rush.last && <RushResult summary={model.state.rush.last} onClose={() => setRushResult(false)} />}
-      {!rushing && current && (
+      {!over && !rushing && current && (
         <DecisionSheet
           key={current.id}
           decision={current}

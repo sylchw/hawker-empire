@@ -7,6 +7,7 @@ import { CROWD_SHIFT, TASTERS, TWISTS } from './recipe';
 import { FIGHTER_RULES, MASTER_RULES, RIVAL_TEXT_KEYS } from './rivals';
 import { SOURCES } from './sources';
 import { STAFF_CANDIDATES, TRAITS } from './staff';
+import { HELPER_CARDS, TICKET_TEMPLATES, TICKET_TEXT_KEYS } from './tickets';
 import { STRINGS } from './strings';
 import { SUPPLIERS } from './suppliers';
 import type { ContentBundle } from './validate';
@@ -26,5 +27,6 @@ export const CONTENT: ContentBundle = {
   sources: { file: 'src/content/sources.ts', name: 'SOURCES', items: SOURCES },
   events: { file: 'src/content/events.ts', name: 'EVENTS', items: EVENTS },
   recipe: { file: 'src/content/recipe.ts', tasters: TASTERS, twists: TWISTS, crowdShift: CROWD_SHIFT },
+  tickets: { file: 'src/content/tickets.ts', templates: TICKET_TEMPLATES, cards: HELPER_CARDS, textKeys: TICKET_TEXT_KEYS },
   strings: { file: 'src/content/strings.ts', values: STRINGS },
 };

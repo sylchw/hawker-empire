@@ -13,6 +13,8 @@ import { goingRateCents } from './month';
 import { newRivals, type RivalsState } from './rivals';
 import { seedRng, Stream, type RngState } from './rng';
 import { newCrew, type Crew } from './staff';
+import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
+import { newTricks, type TricksState } from './tricks';
 
 export const RULES_VERSION = 1;
 
@@ -23,6 +25,10 @@ export interface Stall {
   /** The rent bid that won the stall, or the renewed rent. */
   readonly bidCents: number;
   readonly leaseEndMonth: number;
+  /** Set while selling at the opening fair, before a stall is won. */
+  readonly fair?: true;
+  /** Month a won stall opened; unset for a stall that is already known. */
+  readonly openedMonth?: number;
 }
 
 export interface MonthReport {
@@ -63,6 +69,8 @@ export interface GameState {
   readonly crew: Crew;
   readonly lastReport: MonthReport | null;
   readonly bests: Bests;
+  /** Family loan still owed, and the month repayments start; null before borrowing. */
+  readonly loan: { readonly owedCents: number; readonly fromMonth: number } | null;
   readonly rush: RushState;
   /** Month ends in a row with cash below zero. */
   readonly negativeMonths: number;
@@ -73,8 +81,10 @@ export interface GameState {
   readonly lastBid: BidResult | null;
   /** Know-how points toward tricks; every recipe tasting and launch earns some. */
   readonly knowHow: number;
+  readonly tricks: TricksState;
   readonly recipe: RecipeState;
   readonly rivals: RivalsState;
+  readonly tickets: TicketState;
   readonly rng: RngState;
 }
 
@@ -92,7 +102,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
   const rushRng = new Stream(rng.rushes);
   const month = monthIndex(s.startYear, 1);
   const events = startMonth(newEventState(situation, eventRng), situation, month, eventRng);
-  return {
+  const game: GameState = {
     rulesVersion: RULES_VERSION,
     situation,
     seed,
@@ -106,6 +116,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     crew: newCrew(staffRng),
     lastReport: null,
     bests: NO_BESTS,
+    loan: null,
     negativeMonths: 0,
     closed: false,
     finished: false,
@@ -113,9 +124,13 @@ export function newGame(situation: SituationId, seed: string): GameState {
     tender: null,
     lastBid: null,
     knowHow: 0,
+    tricks: newTricks(),
     recipe: newRecipeState(),
     rivals: newRivals(s.startYear, goingRateCents(month), rivalRng),
     rush: newRushState(situation, rushRng),
+    tickets: EMPTY_TICKETS,
     rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state(), rushes: rushRng.state() },
   };
+  const first = initTickets(game);
+  return { ...game, tickets: first.tickets, rng: { ...game.rng, tricks: first.tricks } };
 }

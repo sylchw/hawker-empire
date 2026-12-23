@@ -5,6 +5,7 @@ import { FINAL_MONTH, yearOf } from './calendar';
 import { applyBidding, renewLease } from './biddingActions';
 import { choose, modifiersAt, startMonth } from './events';
 import { computeLedger, topReasons } from './ledger';
+import { applyOpening, fairTender, type OpeningAction } from './opening';
 import { applyRush, offerRush, type RushAction } from './lunchRush';
 import { offerCostPct } from './offer';
 import { monthDemand, nextReputation } from './month';
@@ -17,6 +18,8 @@ import { dismiss, hire, stepCrew, wagesFor } from './staff';
 import type { RewardMoment } from './rewards';
 import { stepRivals } from './rivals';
 import { Stream } from './rng';
+import { applyTicketAction, spendArmed, stepTickets, type TicketAction } from './tickets';
+import { applyTrick, isQuiet, stepTricks, trickIngredientPct, trickTirePct, type TrickAction } from './tricks';
 import type { GameState, MonthReport } from './state';
 
 export type Action =
@@ -30,8 +33,12 @@ export type Action =
   | { readonly type: 'openTender' }
   | { readonly type: 'placeBid'; readonly centre: string; readonly bidCents: number }
   | { readonly type: 'closeTender' }
+  | TicketAction
   | RecipeAction
-  | RushAction;
+  | RushAction
+  | TrickAction
+  | OpeningAction
+  | { readonly type: 'borrowFamily' };
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -75,10 +82,26 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'recipeLaunch':
     case 'recipeDrop':
       return applyRecipeAction(state, action);
-    case 'rush':
-      return applyRush(state, action);
+    case 'rush': {
+      const r = applyRush(state, action);
+      return r.ok ? { ...r, state: spendArmed(r.state) } : r;
+    }
+    case 'playCard':
+    case 'swapTicket':
+      return applyTicketAction(state, action);
+    case 'pickTrick':
+      return applyTrick(state, action);
+    case 'openRun':
+      return applyOpening(state, action);
+    case 'borrowFamily':
+      if (state.loan) return { ok: false, error: 'already-borrowed' };
+      return {
+        ok: true,
+        state: { ...state, cashCents: state.cashCents + COSTS.familyLoanCents, loan: { owedCents: COSTS.familyLoanCents, fromMonth: state.month + COSTS.familyLoanGraceMonths } },
+        rewards: [],
+      };
     case 'endMonth':
-      if (state.events.pending.length > 0 || state.rush.offer) return { ok: false, error: 'decision-pending' };
+      if (state.events.pending.length > 0 || state.rush.offer || state.tricks.offer) return { ok: false, error: 'decision-pending' };
       return endMonth(state);
   }
 }
@@ -97,11 +120,13 @@ function endMonth(state: GameState): ActionResult {
     priceCents: state.priceCents,
     rentCents: state.stall ? Math.max(0, state.stall.rentCents + mods.rentCents) : 0,
     staffWagesCents: state.staffWagesCents,
-    ingredientCostPct: mods.ingredientCostPct,
+    ingredientCostPct: divRound(mods.ingredientCostPct * trickIngredientPct(state, d ? isQuiet(d.sold, d.capacity) : false), 100),
     offerCostPct: offerCostPct(state.offer),
     utilityCostPct: mods.utilityCostPct,
   });
-  const cashAfterCents = state.cashCents + ledger.leftCents + mods.cashCents;
+  const repay = state.loan && state.month >= state.loan.fromMonth ? Math.min(state.loan.owedCents, COSTS.familyLoanRepayCents) : 0;
+  const cashAfterCents = state.cashCents + ledger.leftCents + mods.cashCents - repay;
+  const loan = state.loan ? { ...state.loan, owedCents: state.loan.owedCents - repay } : null;
   const report: MonthReport = {
     month: state.month,
     plates: ledger.plates,
@@ -143,7 +168,8 @@ function endMonth(state: GameState): ActionResult {
   const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng);
   const news: readonly NewsItem[] = finished ? started.news : [...started.news, ...step.news].slice(-EVENT_RULES.newsKept);
   const staffRng = new Stream(state.rng.staff);
-  const crewStep = stepCrew(state.crew, state.month, d ? d.attracted : 0, d ? d.capacity : 0, staffRng);
+  const crewStep = stepCrew(state.crew, state.month, d ? d.attracted : 0, d ? d.capacity : 0, staffRng, trickTirePct(state));
+  const trickStep = stepTricks(state, ledger.plates);
   const leaseNews: readonly NewsItem[] = [...(lease.news ? [{ month: nextMonth, text: lease.news }] : []), ...crewStep.news];
   const events = { ...started, news: finished ? news : [...news, ...leaseNews].slice(-EVENT_RULES.newsKept) };
   const best = updateBests(state.bests, ledger);
@@ -159,12 +185,22 @@ function endMonth(state: GameState): ActionResult {
     lastReport: report,
     bests: best.bests,
     negativeMonths,
+    loan,
     closed,
     finished,
     events,
     rivals: step.rivals,
-    rng: { ...state.rng, customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
+    knowHow: trickStep.knowHow,
+    tricks: trickStep.tricks,
+    rng: { ...state.rng, tricks: trickStep.tricksRng.state(), customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
-  const rewards: RewardMoment[] = report.profitCents > 0 ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: report.profitCents }] : [];
-  return { ok: true, state: finished ? next : offerRush(next), rewards: [...rewards, ...best.rewards] };
+  const improved = state.lastReport !== null && report.profitCents > state.lastReport.profitCents;
+  const rewards: RewardMoment[] =
+    report.profitCents > 0
+      ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: report.profitCents }]
+      : improved
+        ? [{ size: 'small', reason: 'reward.betterMonth', amountCents: report.profitCents - state.lastReport!.profitCents }]
+        : [];
+  const ticketed = finished ? { state: next, rewards: [] } : stepTickets(next, report);
+  return { ok: true, state: finished ? next : fairTender(offerRush(ticketed.state)), rewards: [...rewards, ...best.rewards, ...ticketed.rewards] };
 }

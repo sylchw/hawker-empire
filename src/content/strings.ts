@@ -1,4 +1,7 @@
+import { TRICK_STRINGS } from './tricks';
+
 export const STRINGS: Readonly<Record<string, string>> = {
+  ...TRICK_STRINGS,
   'era.streets': 'Street hawking',
   'era.centres': 'The new hawker centres',
   'era.bids': 'Bids and crises',
@@ -202,6 +205,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'recipe.keep.speed': 'Nothing to fault. Keep the speed as it is.',
   'recipe.keep.value': 'Nothing to fault. Keep the value as it is.',
   'reward.lunchRush': 'Lunch Rush pay',
+  'reward.betterMonth': 'Better than last month',
   'rush.plate.chickenRice.0': 'Steamed',
   'rush.plate.chickenRice.1': 'Roasted drumstick',
   'rush.plate.chickenRice.2': 'Extra chilli',
@@ -231,6 +235,28 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'rush.plate.kopiToast.2': 'Toast',
   'reward.bestProfit': 'Your best month for profit',
   'reward.bestPlates': 'Your busiest month yet',
+  'ticket.quickProfit': 'Get back above zero',
+  'ticket.quickCosts': 'Cut costs to {n} this month',
+  'ticket.quickPlates': 'Serve {n} plates',
+  'ticket.mediumSteady': 'Make a profit {n} months running',
+  'ticket.mediumShare': 'Win over half the diners {n} months running',
+  'ticket.mediumDish': 'Launch your own dish',
+  'ticket.mediumPlates': 'Serve {n} plates {m} months running',
+  'ticket.longBank': 'Make a profit in {n} months',
+  'ticket.longCash': 'Save up {n} in cash',
+  'ticket.longReputation': 'Reach reputation {n}',
+  'card.kopiBreak.name': 'Kopi break',
+  'card.kopiBreak.blurb': 'Adds three seconds to the next Lunch Rush',
+  'card.auntieStepsIn.name': 'Auntie steps in',
+  'card.auntieStepsIn.blurb': 'Serves the first five customers of the next Lunch Rush',
+  'reward.ticketQuick': 'Order ticket done',
+  'reward.ticketMedium': 'Order ticket done, helper card earned',
+  'reward.ticketLong': 'Long order ticket done',
+  'coming.rush': 'Lunch Rush',
+  'coming.lease': 'Rent renewal',
+  'coming.ticket': 'Ticket: {title}',
+  'coming.event': '{title}',
+  'coming.fallback': 'Next month ends',
 };
 
 /** Looks up content text; unknown keys show as themselves so a gap is visible, and the content check catches it. */
