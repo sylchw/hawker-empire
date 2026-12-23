@@ -1,7 +1,7 @@
 # Tasks
 
 **Current milestone:** M1
-**Next owner gate:** Gate A, reached. Waiting for the owner (H3). Play guide: `docs/gate_a_guide.md`
+**Next owner gate:** Gate A (H3), after the beta test fixes T1.19 to T1.30. Play guide: `docs/gate_a_guide.md`
 
 ## How to use this file
 
@@ -67,6 +67,37 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: all five bots are inside the M1 bands, and Balanced is inside the reward rhythm limits, in `docs/game_design.md`.
 - [x] **T1.18 Gate A.** Write a one-page play guide for the owner covering how to open the game on a phone and how to check Lunch Rush for late or missed taps, then create the stop file. Needs all of the above.
   Done when: the guide has been followed from a clean checkout, the build opens at a phone-sized screen, and the stop file exists.
+
+### Beta test fixes, before Gate A
+
+From a phone-sized playtest (375 × 812) on 2026-12-24: one run of just over two years and one bankruptcy. Suggested order is top to bottom. T1.19 to T1.25 matter most, because they would change the owner's Gate A answers.
+
+If a task changes the simulation, raise the rules version, keep existing saves loading, and update the fixed-game snapshots on purpose.
+
+- [ ] **T1.19 Show the set-up cost before the bid.** Winning a stall from the fair took $7,488 with no warning. `BidScreen.tsx` hides the line whenever `state.stall` is set, but the fair counts as a stall and `biddingActions.ts` still charges it. Use one shared rule for both. Also show the cash left after winning.
+  Done when: a browser test bids from the fair and sees the exact set-up cost and cash left that the win then produces, and a warning shows if that is under three months of the bid rent.
+- [ ] **T1.20 Tasters score on screen.** `RecipePanel.tsx` scrolls the panel to the top as the reveal starts, but the scores are further down. Scroll to the tasters instead.
+  Done when: at 360 × 640 and 375 × 812, all three taster scores and the final score are visible as they appear, on the first tasting and on a refine.
+- [ ] **T1.21 First tickets within reach.** The first plate tickets ask for 4,500 plates (`firstPlates` in `src/content/tickets.ts`), but the playtest's best month was 2,930. Base the first target on what the fair can sell, about 1,800. Show progress on every ticket that has a number, such as "1,666 of 1,800". An overdue ticket must stop saying "1 mo" in Coming up.
+  Done when: over 1,000 games, Balanced finishes its first quick ticket by month 4 in at least 80%, and counting ignores tickets that were replaced.
+- [ ] **T1.22 Never lose a run by accident.** `startOpening` in `src/ui/persist.ts` deletes slot 1 without asking. Ask first, naming the run's date and cash, with "Keep my run" as the main choice.
+  Done when: a browser test cancels and still has the old run, then confirms and gets a new one, and the scrapbook survives both.
+- [ ] **T1.23 Practice Lunch Rush in the opening.** The first rush offer comes 3 to 5 months in, but `docs/game_design.md` section 2 promises a 10-second practice at 0:30. It pays nothing, so balance does not move.
+  Done when: a new player can tap in a rush within 45 seconds of choosing a situation, it can be skipped, and the fixed games and balance runs are unchanged.
+- [ ] **T1.24 Make Lunch Rush feel good.** `RushScreen.tsx` has no sound, vibration, customers or streak effects. Add a serve sound that rises with the streak, a wrong-plate sound, a short buzz where the phone allows it, a customer who steps up and leaves happy, flames when on fire, and a clear Last Orders moment.
+  Done when: every tap gets a sight and sound response within 100 ms, the FX, Sound and reduced motion settings all work, and the test at eight taps a second still loses none.
+- [ ] **T1.25 Put playing the rush first.** "Let the staff handle it" is the first, highlighted choice in `src/ui/rushDecision.ts`, even with nobody hired. Put "Serve them myself" first and focus it. With no staff, call the other choice "Skip this one", at the same half pay.
+  Done when: the new order shows with and without staff, and a rush that serves nobody ends in one plain line, with no confetti and no "$0" pay.
+- [ ] **T1.26 Small screen fixes.** (a) At 4×, the month-end card shows zeros, because `.fx-rows` in `effects.css` overrides `hidden`. (b) The FX and Sound buttons cover the recipe "+" buttons while scrolling. (c) Changing tabs wipes an unfinished recipe split and side. (d) The Supplies tab shows an "Open demo decision" developer button. Move that test to `?sheet=demo` and say in one line what Supplies will hold.
+  Done when: each of the four has a browser test at 360 × 640.
+- [ ] **T1.27 The right food on show.** Tasters praise chicken rice for its "wok hei", and `stallScene.ts` always draws a chicken rice stall. Give each dish its own praise lines, and draw the dish on sale and any hired helper.
+  Done when: each dish has suitable praise for all four areas, a char kway teow run shows its own sign and plate, and hiring someone puts a second person in the stall.
+- [ ] **T1.28 Make danger loud.** Cash looks the same at -$7,938 as at $7,938. Below zero, mark it with colour and a word, and keep "Closes in 2 months unless cash is above zero" on screen, using the real count.
+  Done when: the warning shows from the first month below zero, stays readable during celebrations, matches the month the run really closes, and clears once cash recovers.
+- [ ] **T1.29 See money arrive.** Coins pop, but no number moves until the month ends. Add "Takings this month" that rises with each coin and lands on the exact report figure. Cash itself still changes only at month end. Let the two-second tally finish before the next sheet opens.
+  Done when: takings match the report at 1×, 2× and 4×, no simulation result changes, and no decision sheet covers a running tally unless the player taps to skip it.
+- [ ] **T1.30 Back to Gate A.** Rerun `npm run balance:m1`, the full browser tests and the clean-checkout steps, then update `docs/gate_a_guide.md` to match the new opening and how Pages is published now. Needs T1.19 to T1.29.
+  Done when: all five bots are inside the M1 bands, the guide has been followed at phone size, the header above says Gate A is waiting for the owner, and the stop file exists.
 
 ## M2: The full 2015 situation (outline)
 
@@ -139,10 +170,14 @@ Kiro cannot do these.
 
 - [ ] **H1. Supabase project** (before M6). Create a project on the free plan, which allows two active projects. In the Data API settings, turn the Data API off. Give Kiro the project URL and publishable key only. Enter secrets in the Supabase dashboard yourself.
 - [ ] **H2. Hosting account** (before Gate B). Any static host works. Cloudflare Pages is suggested. Check its current free terms first.
-- [ ] **H3. Gate A.** Play for 20 minutes on your phone and answer the questions in `roadmap.md`.
+- [ ] **H3. Gate A.** After T1.30, play for 20 minutes on your phone and answer the questions in `roadmap.md`.
 - [ ] **H4. Gate B.** Approve the public preview.
 - [ ] **H5. Gate C.** Approve release.
 - [ ] **H6. Name check** (before Gate B). Do a quick search for "Hawker Empire" as a game or trade mark. Research in December 2026 found no game with the name, but it was not a legal search.
+- [ ] **H7. Three bigger ideas** (answer with Gate A). Kiro should not build these until you say yes.
+  1. **Something to buy.** The playtest ended two years with $34,739 and nothing to spend it on. Add a few stall upgrades you can see, such as a new sign or a better fridge. Suggest: yes, first task in M2.
+  2. **Move the Daily Rush from M3 to M2.** It is the best reason to come back each day, and it reuses Lunch Rush. Suggest: yes, if you enjoyed Lunch Rush at Gate A.
+  3. **Deeper recipes.** Following the tasters' advice gave a 9.0, the most a recipe can score without a twist, on the second try. Suggest: decide after Gate A, because the seven other dishes in M2 may be enough.
 
 ## Blockers
 
@@ -150,6 +185,7 @@ None.
 
 ## Decisions
 
+- 2026-12-24: Beta test findings added as T1.19 to T1.30 and H7 at the owner's request, planned before Gate A. T1.25 replaces the 2026-12-23 choice to list "Let the staff handle it" first.
 - 2026-12-23: Owner chose three start eras, solo play plus leaderboards, a private Supabase backend, a free project, and code-made art.
 - 2026-12-23: Eras are built newest first, because each one contains the later ones.
 - 2026-12-23: Owner confirmed that real people, stalls and brands are fictionalised. Real dates, laws, public bodies and dish names are kept.
