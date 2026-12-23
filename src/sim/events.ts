@@ -1,0 +1,179 @@
+import { EVENTS } from '../content/events';
+import { EVENT_RULES } from '../content/eventRules';
+import { SITUATIONS, type SituationId } from '../content/situations';
+import type { EffectTarget, EventDef } from '../content/types';
+import { monthIndex, yearOf } from './calendar';
+import { clamp } from './intmath';
+import type { Stream } from './rng';
+
+export interface PendingEvent {
+  readonly eventId: string;
+  readonly textIndex: number;
+  readonly month: number;
+}
+
+export interface ActiveEffect {
+  readonly eventId: string;
+  readonly choiceId: string;
+  readonly target: EffectTarget;
+  readonly amount: number;
+  /** First month the effect applies. */
+  readonly fromMonth: number;
+  /** First month it no longer applies. */
+  readonly toMonth: number;
+}
+
+export interface NewsItem {
+  readonly month: number;
+  readonly text: string;
+}
+
+export interface EventOutcome {
+  readonly eventId: string;
+  readonly choiceId: string;
+  readonly month: number;
+  readonly result: string;
+  /** Only set for Sourced events. */
+  readonly historyNote?: string;
+}
+
+export interface EventState {
+  readonly deck: readonly string[];
+  readonly nextRandomMonth: number;
+  readonly pending: readonly PendingEvent[];
+  readonly active: readonly ActiveEffect[];
+  readonly news: readonly NewsItem[];
+  readonly history: readonly EventOutcome[];
+}
+
+export interface MonthModifiers {
+  readonly demandPct: number;
+  readonly ingredientCostPct: number;
+  readonly utilityCostPct: number;
+  readonly rentCents: number;
+  readonly cashCents: number;
+  readonly reputation: number;
+  readonly fame: number;
+  readonly sources: readonly ActiveEffect[];
+}
+
+const byId = new Map(EVENTS.map((e) => [e.id, e] as const));
+
+export function eventById(id: string): EventDef {
+  const e = byId.get(id);
+  if (!e) throw new Error(`unknown event ${id}`);
+  return e;
+}
+
+const randomIds = () => EVENTS.filter((e) => e.kind === 'random').map((e) => e.id);
+
+const scheduledMonth = (e: EventDef) => (e.date ? monthIndex(e.date.year, e.date.month) : -1);
+
+export function newEventState(situation: SituationId, rng: Stream): EventState {
+  const start = monthIndex(SITUATIONS[situation].startYear, 1);
+  return {
+    deck: rng.shuffle(randomIds()),
+    nextRandomMonth: start + EVENT_RULES.firstRandomDelay + rng.between(0, EVENT_RULES.randomGapMax - EVENT_RULES.randomGapMin),
+    pending: [],
+    active: [],
+    news: [],
+    history: [],
+  };
+}
+
+export function modifiersAt(ev: EventState, month: number): MonthModifiers {
+  const live = ev.active.filter((a) => a.fromMonth <= month && month < a.toMonth);
+  const sum = (t: EffectTarget) => live.filter((a) => a.target === t).reduce((s, a) => s + a.amount, 0);
+  return {
+    demandPct: clamp(100 + sum('demandPct'), 0, 400),
+    ingredientCostPct: clamp(100 + sum('ingredientCostPct'), 10, 400),
+    utilityCostPct: clamp(100 + sum('utilityCostPct'), 10, 400),
+    rentCents: sum('rentCents'),
+    cashCents: sum('cashCents'),
+    reputation: sum('reputation'),
+    fame: sum('fame'),
+    sources: live,
+  };
+}
+
+function eligible(e: EventDef, situation: SituationId, month: number): boolean {
+  const year = yearOf(month);
+  return e.situations.includes(situation) && !!e.years && e.years.from <= year && year <= e.years.to;
+}
+
+function activeRandomCount(ev: EventState, month: number): number {
+  const ids = new Set(ev.active.filter((a) => a.toMonth > month && eventById(a.eventId).kind === 'random').map((a) => a.eventId));
+  return ids.size;
+}
+
+/** Runs at the start of `month`: queues scheduled events, posts warnings, draws a random card. */
+export function startMonth(ev: EventState, situation: SituationId, month: number, rng: Stream): EventState {
+  const pending: PendingEvent[] = [...ev.pending];
+  const news: NewsItem[] = [...ev.news];
+  for (const e of EVENTS) {
+    if (e.kind !== 'scheduled' || !e.situations.includes(situation)) continue;
+    const at = scheduledMonth(e);
+    if (at === month) pending.push({ eventId: e.id, textIndex: 0, month });
+    if (e.warningMonths > 0 && at - e.warningMonths === month) news.push({ month, text: e.warning });
+  }
+
+  let deck = ev.deck;
+  let nextRandomMonth = ev.nextRandomMonth;
+  if (month >= nextRandomMonth && activeRandomCount(ev, month) < EVENT_RULES.maxActiveRandom) {
+    let index = deck.findIndex((id) => eligible(eventById(id), situation, month));
+    if (index < 0) {
+      const last = ev.history.length > 0 ? ev.history[ev.history.length - 1]!.eventId : '';
+      const fresh = rng.shuffle(randomIds());
+      deck = fresh[0] === last && fresh.length > 1 ? [...fresh.slice(1), fresh[0]!] : fresh;
+      index = deck.findIndex((id) => eligible(eventById(id), situation, month));
+    }
+    if (index >= 0) {
+      const id = deck[index]!;
+      deck = [...deck.slice(0, index), ...deck.slice(index + 1)];
+      const e = eventById(id);
+      pending.push({ eventId: id, textIndex: rng.below(e.texts.length), month });
+      if (e.warning) news.push({ month, text: e.warning });
+    }
+    nextRandomMonth = month + rng.between(EVENT_RULES.randomGapMin, EVENT_RULES.randomGapMax);
+  }
+
+  return {
+    ...ev,
+    deck,
+    nextRandomMonth,
+    pending,
+    news: news.slice(-EVENT_RULES.newsKept),
+    active: ev.active.filter((a) => a.toMonth > month),
+  };
+}
+
+export type ChooseResult = { readonly ok: true; readonly events: EventState; readonly outcome: EventOutcome } | { readonly ok: false; readonly error: string };
+
+export function choose(ev: EventState, month: number, eventId: string, choiceId: string): ChooseResult {
+  const first = ev.pending[0];
+  if (!first) return { ok: false, error: 'no-decision' };
+  if (first.eventId !== eventId) return { ok: false, error: 'wrong-decision' };
+  const e = eventById(eventId);
+  const choice = e.choices.find((c) => c.id === choiceId);
+  if (!choice) return { ok: false, error: 'bad-choice' };
+  const added: ActiveEffect[] = choice.effects.map((f) => ({
+    eventId,
+    choiceId,
+    target: f.target,
+    amount: f.amount,
+    fromMonth: month + f.startOffset,
+    toMonth: month + f.startOffset + f.months,
+  }));
+  const outcome: EventOutcome = {
+    eventId,
+    choiceId,
+    month,
+    result: choice.result,
+    ...(e.status === 'sourced' && e.historyNote ? { historyNote: e.historyNote } : {}),
+  };
+  return {
+    ok: true,
+    outcome,
+    events: { ...ev, pending: ev.pending.slice(1), active: [...ev.active, ...added], history: [...ev.history, outcome] },
+  };
+}

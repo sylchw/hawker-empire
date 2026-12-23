@@ -1,5 +1,6 @@
 import { COSTS } from '../content/costs';
 import { FINAL_MONTH, yearOf } from './calendar';
+import { choose, modifiersAt, startMonth } from './events';
 import { computeLedger, topReasons } from './ledger';
 import { monthDemand, nextReputation } from './month';
 import type { RewardMoment } from './rewards';
@@ -8,7 +9,8 @@ import type { GameState, MonthReport } from './state';
 
 export type Action =
   | { readonly type: 'endMonth' }
-  | { readonly type: 'setPrice'; readonly priceCents: number };
+  | { readonly type: 'setPrice'; readonly priceCents: number }
+  | { readonly type: 'choose'; readonly eventId: string; readonly choiceId: string };
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -24,25 +26,32 @@ export function applyAction(state: GameState, action: Action): ActionResult {
       if (!Number.isSafeInteger(p) || p < 1 || p > MAX_PRICE_CENTS) return { ok: false, error: 'bad-price' };
       return { ok: true, state: { ...state, priceCents: p }, rewards: [] };
     }
+    case 'choose': {
+      const r = choose(state.events, state.month, action.eventId, action.choiceId);
+      if (!r.ok) return r;
+      return { ok: true, state: { ...state, events: r.events }, rewards: [{ size: 'medium', reason: 'reward.eventResult' }] };
+    }
     case 'endMonth':
+      if (state.events.pending.length > 0) return { ok: false, error: 'decision-pending' };
       return endMonth(state);
   }
 }
 
 function endMonth(state: GameState): ActionResult {
   const customers = new Stream(state.rng.customers);
-  const d = monthDemand(state, customers);
+  const mods = modifiersAt(state.events, state.month);
+  const d = monthDemand(state, customers, mods.demandPct);
   const year = yearOf(state.month);
   const ledger = computeLedger({
     year,
     plates: d ? d.sold : 0,
     priceCents: state.priceCents,
-    rentCents: state.stall ? state.stall.rentCents : 0,
+    rentCents: state.stall ? Math.max(0, state.stall.rentCents + mods.rentCents) : 0,
     staffWagesCents: state.staffWagesCents,
-    ingredientCostPct: 100,
-    utilityCostPct: 100,
+    ingredientCostPct: mods.ingredientCostPct,
+    utilityCostPct: mods.utilityCostPct,
   });
-  const cashAfterCents = state.cashCents + ledger.leftCents;
+  const cashAfterCents = state.cashCents + ledger.leftCents + mods.cashCents;
   const report: MonthReport = {
     month: state.month,
     plates: ledger.plates,
@@ -52,7 +61,7 @@ function endMonth(state: GameState): ActionResult {
     unserved: d ? d.unserved : 0,
     walkedAway: d ? d.walkedAway : 0,
     queueOverPct: d ? d.queueOverPct : 0,
-    reputationChange: d ? d.reputationChange : 0,
+    reputationChange: (d ? d.reputationChange : 0) + mods.reputation,
     revenueCents: ledger.revenueCents,
     costCents: ledger.revenueCents - ledger.profitCents,
     profitCents: ledger.profitCents,
@@ -60,19 +69,25 @@ function endMonth(state: GameState): ActionResult {
     reasons: state.lastReport ? topReasons(state.lastReport.ledger, ledger) : [],
     cashBeforeCents: state.cashCents,
     cashAfterCents,
+    effects: mods.sources,
   };
   const negativeMonths = cashAfterCents < 0 ? state.negativeMonths + 1 : 0;
   const closed = negativeMonths > COSTS.cashWarningMonths;
+  const nextMonth = state.month + 1;
+  const finished = closed || state.month >= FINAL_MONTH;
+  const eventRng = new Stream(state.rng.events);
+  const events = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng);
   const next: GameState = {
     ...state,
-    month: state.month + 1,
+    month: nextMonth,
     cashCents: cashAfterCents,
     reputation: nextReputation(state.reputation, report.reputationChange),
     lastReport: report,
     negativeMonths,
     closed,
-    finished: closed || state.month >= FINAL_MONTH,
-    rng: { ...state.rng, customers: customers.state() },
+    finished,
+    events,
+    rng: { ...state.rng, customers: customers.state(), events: eventRng.state() },
   };
   const rewards: RewardMoment[] = report.profitCents > 0 ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: report.profitCents }] : [];
   return { ok: true, state: next, rewards };

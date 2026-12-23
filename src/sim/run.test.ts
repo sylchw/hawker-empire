@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Action } from './actions';
 import { applyAction } from './actions';
+import { playMonth } from './autoplay';
 import { FINAL_MONTH, monthIndex } from './calendar';
 import { replay, stateHash, type Run } from './run';
 import { newGame, RULES_VERSION, type GameState } from './state';
@@ -13,9 +14,14 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
-function months(n: number, extra: (i: number) => Action[] = () => []): Action[] {
+function months(seed: string, n: number, extra: (i: number) => Action[] = () => []): Action[] {
+  let state = newGame('2015', seed);
   const out: Action[] = [];
-  for (let i = 0; i < n; i++) out.push(...extra(i), { type: 'endMonth' });
+  for (let i = 0; i < n && !state.finished; i++) {
+    const r = playMonth(state, undefined, extra(i));
+    state = r.state;
+    out.push(...r.actions);
+  }
   return out;
 }
 
@@ -23,7 +29,7 @@ const run = (seed: string, actions: Action[]): Run => ({ situation: '2015', seed
 
 describe('simulation core', () => {
   it('gives an identical final state for the same seed and actions', () => {
-    const actions = months(24, (i) => (i % 5 === 0 ? [{ type: 'setPrice', priceCents: 350 + i }] : []));
+    const actions = months('fixed-seed', 24, (i) => (i % 5 === 0 ? [{ type: 'setPrice', priceCents: 350 + i }] : []));
     const a = replay(run('fixed-seed', actions));
     const b = replay(run('fixed-seed', actions));
     expect(a.state).toEqual(b.state);
@@ -32,15 +38,15 @@ describe('simulation core', () => {
   });
 
   it('differs with a different seed or different actions', () => {
-    const base = replay(run('one', months(12))).state;
-    expect(stateHash(replay(run('two', months(12))).state)).not.toBe(stateHash(base));
-    const priced = months(12, (i) => (i === 0 ? [{ type: 'setPrice', priceCents: 400 }] : []));
+    const base = replay(run('one', months('one', 12))).state;
+    expect(stateHash(replay(run('two', months('two', 12))).state)).not.toBe(stateHash(base));
+    const priced = months('one', 12, (i) => (i === 0 ? [{ type: 'setPrice', priceCents: 400 }] : []));
     expect(stateHash(replay(run('one', priced)).state)).not.toBe(stateHash(base));
   });
 
   it('never mutates the input state', () => {
     let state: GameState = deepFreeze(newGame('2015', 'frozen'));
-    for (const action of months(6)) {
+    for (const action of months('frozen', 6)) {
       const r = applyAction(state, action);
       if (!r.ok) throw new Error(r.error);
       state = deepFreeze(r.state);
@@ -49,7 +55,7 @@ describe('simulation core', () => {
   });
 
   it('holds money in whole cents', () => {
-    const { state } = replay(run('cents', months(24, () => [{ type: 'setPrice', priceCents: 377 }])));
+    const { state } = replay(run('cents', months('cents', 24, () => [{ type: 'setPrice', priceCents: 377 }])));
     expect(Number.isSafeInteger(state.cashCents)).toBe(true);
     expect(Number.isSafeInteger(state.lastReport?.revenueCents)).toBe(true);
   });
@@ -62,7 +68,7 @@ describe('simulation core', () => {
 
   it('ends after December 2026', () => {
     const total = FINAL_MONTH - monthIndex(2015, 1) + 1;
-    const { state } = replay(run('end', months(total)));
+    const { state } = replay(run('end', months('end', total)));
     expect(state.finished).toBe(true);
     expect(applyAction(state, { type: 'endMonth' })).toEqual({ ok: false, error: 'run-finished' });
   });

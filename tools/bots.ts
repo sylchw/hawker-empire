@@ -6,11 +6,13 @@ export interface Bot {
   readonly name: string;
   /** Actions to take before the month ends. */
   decide(state: GameState, rng: Stream): Action[];
+  choose(state: GameState, eventId: string, choiceIds: readonly string[], rng: Stream): string;
 }
 
 export const passiveBot: Bot = {
   name: 'passive',
   decide: () => [],
+  choose: (_s, _e, ids) => ids[0]!,
 };
 
 export const randomBot: Bot = {
@@ -21,6 +23,7 @@ export const randomBot: Bot = {
     const next = state.priceCents + (state.priceCents * step - ((state.priceCents * step) % 100)) / 100;
     return [{ type: 'setPrice', priceCents: next < 1 ? 1 : next }];
   },
+  choose: (_s, _e, ids, rng) => ids[rng.below(ids.length)]!,
 };
 
 export const BOTS: Readonly<Record<string, Bot>> = {

@@ -1,5 +1,5 @@
 import type { SituationId } from '../src/content/situations';
-import { applyAction } from '../src/sim/actions';
+import { playMonth } from '../src/sim/autoplay';
 import { seedStream, Stream } from '../src/sim/rng';
 import { newGame, type GameState } from '../src/sim/state';
 import type { Bot } from './bots.ts';
@@ -31,11 +31,7 @@ export function playGame(bot: Bot, situation: SituationId, seed: string, months:
   let lowestCashCents = startCashCents;
   let played = 0;
   for (; played < months && !state.finished; played++) {
-    for (const action of [...bot.decide(state, botRng), { type: 'endMonth' } as const]) {
-      const r = applyAction(state, action);
-      if (!r.ok) throw new Error(`${bot.name} made an illegal ${action.type}: ${r.error}`);
-      state = r.state;
-    }
+    state = playMonth(state, (s, e, ids) => bot.choose(s, e, ids, botRng), bot.decide(state, botRng)).state;
     if (state.cashCents < lowestCashCents) lowestCashCents = state.cashCents;
   }
   return { seed, survived: !state.closed, monthsPlayed: played, startCashCents, endCashCents: state.cashCents, lowestCashCents };

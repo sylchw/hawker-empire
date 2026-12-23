@@ -1,7 +1,7 @@
 import type { SituationId } from '../../src/content/situations';
 import type { Action } from '../../src/sim/actions';
 import { FINAL_MONTH, monthIndex } from '../../src/sim/calendar';
-import { applyAction } from '../../src/sim/actions';
+import { playMonth } from '../../src/sim/autoplay';
 import { replay, stateHash, type Run } from '../../src/sim/run';
 import { newGame } from '../../src/sim/state';
 import { RULES_VERSION } from '../../src/sim/state';
@@ -14,19 +14,17 @@ export interface FixedResult {
   readonly rewards: number;
 }
 
+const byIndex = (i: number) => (_s: unknown, _e: string, ids: readonly string[]) => ids[i % ids.length]!;
+
 /** Plays n months, setting a price every `every` months, and stops early if the run ends. */
 function months(situation: SituationId, seed: string, n: number, every = 0, price = (i: number) => 300 + i): Action[] {
   let state = newGame(situation, seed);
   const out: Action[] = [];
-  const apply = (a: Action) => {
-    const r = applyAction(state, a);
-    if (!r.ok) throw new Error(`fixed game ${seed}: ${r.error}`);
-    state = r.state;
-    out.push(a);
-  };
   for (let i = 0; i < n && !state.finished; i++) {
-    if (every > 0 && i % every === 0) apply({ type: 'setPrice', priceCents: price(i) });
-    apply({ type: 'endMonth' });
+    const before: Action[] = every > 0 && i % every === 0 ? [{ type: 'setPrice', priceCents: price(i) }] : [];
+    const r = playMonth(state, byIndex(i), before);
+    state = r.state;
+    out.push(...r.actions);
   }
   return out;
 }
@@ -34,14 +32,11 @@ function months(situation: SituationId, seed: string, n: number, every = 0, pric
 /** Plays at one price until the business closes or the limit is reached. */
 function untilClosed(situation: SituationId, seed: string, priceCents: number, limit: number): Action[] {
   let state = newGame(situation, seed);
-  const out: Action[] = [{ type: 'setPrice', priceCents }];
-  const first = applyAction(state, out[0]!);
-  if (first.ok) state = first.state;
-  while (!state.finished && out.length <= limit) {
-    const r = applyAction(state, { type: 'endMonth' });
-    if (!r.ok) break;
+  const out: Action[] = [];
+  for (let i = 0; i < limit && !state.finished; i++) {
+    const r = playMonth(state, byIndex(0), i === 0 ? [{ type: 'setPrice', priceCents }] : []);
     state = r.state;
-    out.push({ type: 'endMonth' });
+    out.push(...r.actions);
   }
   return out;
 }

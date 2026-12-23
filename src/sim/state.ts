@@ -2,7 +2,8 @@ import { MARKET } from '../content/market';
 import { SITUATIONS, type SituationId } from '../content/situations';
 import { monthIndex } from './calendar';
 import { rentFor, type Ledger, type Reason } from './ledger';
-import { seedRng, type RngState } from './rng';
+import { newEventState, startMonth, type ActiveEffect, type EventState } from './events';
+import { seedRng, Stream, type RngState } from './rng';
 
 export const RULES_VERSION = 1;
 
@@ -30,6 +31,8 @@ export interface MonthReport {
   readonly reasons: readonly Reason[];
   readonly cashBeforeCents: number;
   readonly cashAfterCents: number;
+  /** Event effects that applied this month. */
+  readonly effects: readonly ActiveEffect[];
 }
 
 export interface GameState {
@@ -47,16 +50,21 @@ export interface GameState {
   readonly negativeMonths: number;
   readonly closed: boolean;
   readonly finished: boolean;
+  readonly events: EventState;
   readonly rng: RngState;
 }
 
 export function newGame(situation: SituationId, seed: string): GameState {
   const s = SITUATIONS[situation];
+  const rng = seedRng(seed);
+  const eventRng = new Stream(rng.events);
+  const month = monthIndex(s.startYear, 1);
+  const events = startMonth(newEventState(situation, eventRng), situation, month, eventRng);
   return {
     rulesVersion: RULES_VERSION,
     situation,
     seed,
-    month: monthIndex(s.startYear, 1),
+    month,
     cashCents: s.startCashCents,
     priceCents: s.startPriceCents,
     reputation: MARKET.startReputation,
@@ -66,6 +74,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     negativeMonths: 0,
     closed: false,
     finished: false,
-    rng: seedRng(seed),
+    events,
+    rng: { ...rng, events: eventRng.state() },
   };
 }

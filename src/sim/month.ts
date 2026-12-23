@@ -23,14 +23,14 @@ export function rivalAppealAt(month: number): number {
   return RIVALS.filter((r) => r.fromYear <= year).reduce((sum, r) => sum + r.appeal, 0);
 }
 
-export function monthDemand(state: GameState, customers: Stream): DemandResult | null {
+export function monthDemand(state: GameState, customers: Stream, eventDemandPct = 100): DemandResult | null {
   if (!state.stall) return null;
   const centre = CENTRES.find((c) => c.id === state.stall?.centre);
   if (!centre) throw new Error(`unknown centre ${state.stall.centre}`);
   return demand({
     footfall: centre.footfall,
     appetitePct: 100,
-    eventDemandPct: 100,
+    eventDemandPct,
     qualityPct: 100,
     reputationPct: reputationPctFor(state.reputation),
     valuePct: valuePctFor(state.priceCents, goingRateCents(state.month)),

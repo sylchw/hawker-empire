@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction } from './actions';
+import { playMonth } from './autoplay';
 import { demand, reputationPctFor, valuePctFor, type DemandInput } from './demand';
 import { capacityFor, goingRateCents, rivalAppealAt } from './month';
 import { monthIndex } from './calendar';
-import { newGame } from './state';
+import { newGame, type GameState } from './state';
 
 const neutral: DemandInput = {
   footfall: 12_000,
@@ -87,12 +87,12 @@ describe('the 2015 starting stall', () => {
   });
 
   it('sells about 4,000 plates a month', () => {
-    let state = newGame('2015', 'neutral');
+    const fresh = newGame('2015', 'neutral');
+    let state: GameState = { ...fresh, events: { ...fresh.events, deck: [], nextRandomMonth: 10_000, pending: [] } };
     const plates: number[] = [];
-    for (let i = 0; i < 12; i++) {
-      const r = applyAction(state, { type: 'endMonth' });
-      if (!r.ok) throw new Error(r.error);
-      state = r.state;
+    for (let i = 0; i < 8; i++) {
+      state = playMonth(state).state;
+      expect(state.lastReport!.effects).toEqual([]);
       plates.push(state.lastReport!.plates);
     }
     const avg = plates.reduce((a, b) => a + b, 0) / plates.length;

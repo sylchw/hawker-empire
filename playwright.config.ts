@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 4173;
+const port = Number(process.env.PW_PORT ?? 4173);
 // Firefox's content sandbox crashes when nested inside another sandbox.
 const firefoxLaunch = { env: { ...process.env, MOZ_DISABLE_CONTENT_SANDBOX: '1' } };
 
@@ -14,7 +14,7 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npx vite preview --host 127.0.0.1 --port ${port} --strictPort`,
     url: `http://127.0.0.1:${port}`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
   projects: [
     { name: 'chromium-phone', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 640 }, hasTouch: true } },

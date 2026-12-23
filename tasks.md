@@ -57,7 +57,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: hiring too early and hiring too late both cost the player.
 - [ ] **T1.13 Two rivals.** Price Fighter and Old Master, reacting a month late. Needs T1.1.
   Done when: starting a price war is a choice with a visible result.
-- [ ] **T1.14 Event engine and six events.** Warning, choice, timed effect and history note, with random events drawn from a shuffled deck. Use the 2015 haze, the 2016 star guide, and four random events. Needs T0.3.
+- [x] **T1.14 Event engine and six events.** Warning, choice, timed effect and history note, with random events drawn from a shuffled deck. Use the 2015 haze, the 2016 star guide, and four random events. Needs T0.3.
   Done when: every effect starts and ends on the right month, only Sourced notes are shown, and no random card repeats before the deck is used up.
 - [ ] **T1.15 Saving.** Autosave each month, three slots, a separate scrapbook, and an export and import code. On return, one line says where the player left off and what is next. Needs T0.2.
   Done when: closing the tab at any point loses at most one month, and deleting a run keeps the scrapbook.
@@ -179,6 +179,10 @@ None.
 - 2026-12-23: The profit change is split exactly: volume at last month's margin per plate, and rate changes at this month's volume. The report shows the top three causes plus one "everything else" line, so the lines always add up to the change.
 - 2026-12-23: A run closes at the fourth month end in a row with cash below zero, which is the three-month warning. The family loan, equipment sales and cost cuts come with the screens that offer them.
 - 2026-12-23: 1965 uses stall costs until the pushcart rules in M5, so a 1965 run currently goes broke. Fixed games stop when their run ends.
+- 2026-12-23: Events: scheduled events are queued on their month and warn `warningMonths` ahead in the news. A random card comes every 4 to 8 months, starting 3 to 7 months in, from a shuffled deck filtered by year and situation. The deck reshuffles only once it is used up, and never deals the same card twice in a row. A pending decision blocks the month end, and answering one is a medium reward.
+- 2026-12-23: An effect lasts from the choice month plus `startOffset` for `months` months. Percentage effects add up, and cash, rent and reputation effects apply every month they are active. Fame effects are stored and wait for the fame system in M2.
+- 2026-12-23: The four M1 random events are R5 angry customer, R6 sick at lunch, R17 oil price spike and R19 festive rush. All four are marked Check because they have no fixed date, so they carry no history note.
+- 2026-12-23: Playwright takes its port from PW_PORT, with no server reuse, so parallel worktrees do not hit each other's servers. Avoid ports near 4190, which WebKit and Firefox block.
 
 ## Done
 
@@ -192,3 +196,4 @@ None.
 - M0 Foundations finished.
 - T1.1 Demand and capacity.
 - T1.2 Costs and monthly report.
+- T1.14 Event engine and six events.
