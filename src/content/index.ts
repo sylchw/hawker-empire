@@ -3,6 +3,7 @@ import { DISHES, INGREDIENTS, SIDES } from './dishes';
 import { ERAS, PRICE_LEVEL } from './eras';
 import { EVENTS } from './events';
 import { CROWD_SHIFT, TASTERS, TWISTS } from './recipe';
+import { FIGHTER_RULES, MASTER_RULES, RIVAL_TEXT_KEYS } from './rivals';
 import { SOURCES } from './sources';
 import { STAFF_CANDIDATES, TRAITS } from './staff';
 import { STRINGS } from './strings';
@@ -20,6 +21,7 @@ export const CONTENT: ContentBundle = {
   staff: { file: 'src/content/staff.ts', name: 'STAFF_CANDIDATES', items: STAFF_CANDIDATES },
   centres: { file: 'src/content/centres.ts', name: 'CENTRES', items: CENTRES },
   rivals: { file: 'src/content/centres.ts', name: 'RIVALS', items: RIVALS },
+  rivalRules: { file: 'src/content/rivals.ts', fighter: FIGHTER_RULES, master: MASTER_RULES, textKeys: RIVAL_TEXT_KEYS },
   sources: { file: 'src/content/sources.ts', name: 'SOURCES', items: SOURCES },
   events: { file: 'src/content/events.ts', name: 'EVENTS', items: EVENTS },
   recipe: { file: 'src/content/recipe.ts', tasters: TASTERS, twists: TWISTS, crowdShift: CROWD_SHIFT },

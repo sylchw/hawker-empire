@@ -15,6 +15,7 @@
     "lint": "tsx tools/lint-sim.ts",
     "balance": "tsx tools/balance.ts",
     "sweep": "tsx tools/offerSweep.ts",
+    "war": "tsx tools/rivalWar.ts",
     "content": "tsx tools/check-content.ts"
   },
   "dependencies": {

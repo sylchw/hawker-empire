@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { playMonth } from './autoplay';
 import { demand, reputationPctFor, valuePctFor, type DemandInput } from './demand';
-import { capacityFor, goingRateCents, rivalAppealAt } from './month';
+import { capacityFor, goingRateCents, rivalAppealOf } from './month';
 import { monthIndex } from './calendar';
 import { newGame, type GameState } from './state';
 
@@ -82,7 +82,7 @@ describe('the 2015 starting stall', () => {
   it('matches the baseline inputs', () => {
     const month = monthIndex(2015, 1);
     expect(goingRateCents(month)).toBe(360);
-    expect(rivalAppealAt(month)).toBe(140);
+    expect(rivalAppealOf(newGame('2015', 'neutral'))).toBe(140);
     expect(capacityFor('chickenRice')).toBeGreaterThan(4_000);
   });
 

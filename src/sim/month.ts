@@ -1,4 +1,4 @@
-import { CENTRES, RIVALS } from '../content/centres';
+import { CENTRES } from '../content/centres';
 import { DISHES } from '../content/dishes';
 import { PRICE_LEVEL } from '../content/eras';
 import { MARKET } from '../content/market';
@@ -7,6 +7,7 @@ import { demand, reputationPctFor, type DemandResult } from './demand';
 import { clamp, divRound, lookup, mulPct } from './intmath';
 import { crowdValuePct, ingredientQualityPct, portionValuePct } from './offer';
 import { recipeQualityPct } from './recipe';
+import { totalAppeal } from './rivals';
 import type { Stream } from './rng';
 import type { GameState } from './state';
 
@@ -20,12 +21,9 @@ export function capacityFor(dishId: string): number {
   return MARKET.cookPlatesPerDay[dish.pace] * MARKET.openDays;
 }
 
-export function rivalAppealAt(month: number): number {
-  const year = yearOf(month);
-  return RIVALS.filter((r) => r.fromYear <= year).reduce((sum, r) => sum + r.appeal, 0);
-}
+export const rivalAppealOf = (state: GameState) => totalAppeal(state.rivals, goingRateCents(state.month));
 
-export function monthDemand(state: GameState, customers: Stream, eventDemandPct = 100): DemandResult | null {
+export function monthDemand(state: GameState, customers: Stream, eventDemandPct = 100, rivalAppeal = rivalAppealOf(state)): DemandResult | null {
   if (!state.stall) return null;
   const centre = CENTRES.find((c) => c.id === state.stall?.centre);
   if (!centre) throw new Error(`unknown centre ${state.stall.centre}`);
@@ -37,7 +35,7 @@ export function monthDemand(state: GameState, customers: Stream, eventDemandPct 
     reputationPct: reputationPctFor(state.reputation),
     valuePct: mulPct(crowdValuePct(centre.crowd, state.priceCents, goingRateCents(state.month)), portionValuePct(centre.crowd, state.offer.portion)),
     hygienePct: 100,
-    rivalAppeal: rivalAppealAt(state.month),
+    rivalAppeal,
     elsewhereAppeal: MARKET.elsewhereAppeal,
     capacityPlates: capacityFor(state.stall.dish),
     queueLimitPct: MARKET.queueLimitPct,

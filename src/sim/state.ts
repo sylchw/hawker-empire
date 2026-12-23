@@ -7,6 +7,8 @@ import { monthIndex, yearOf } from './calendar';
 import { rentFor, type Ledger, type Reason } from './ledger';
 import { newEventState, startMonth, type ActiveEffect, type EventState } from './events';
 import { newRecipeState, type RecipeState } from './recipe';
+import { goingRateCents } from './month';
+import { newRivals, type RivalsState } from './rivals';
 import { seedRng, Stream, type RngState } from './rng';
 
 export const RULES_VERSION = 1;
@@ -40,6 +42,8 @@ export interface MonthReport {
   readonly cashAfterCents: number;
   /** Event effects that applied this month. */
   readonly effects: readonly ActiveEffect[];
+  /** Rival moves that were in effect this month. */
+  readonly rivalNotes: readonly string[];
 }
 
 export interface GameState {
@@ -64,6 +68,7 @@ export interface GameState {
   /** Know-how points toward tricks; every recipe tasting and launch earns some. */
   readonly knowHow: number;
   readonly recipe: RecipeState;
+  readonly rivals: RivalsState;
   readonly rng: RngState;
 }
 
@@ -76,6 +81,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
   const s = SITUATIONS[situation];
   const rng = seedRng(seed);
   const eventRng = new Stream(rng.events);
+  const rivalRng = new Stream(rng.rivals);
   const month = monthIndex(s.startYear, 1);
   const events = startMonth(newEventState(situation, eventRng), situation, month, eventRng);
   return {
@@ -98,6 +104,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     lastBid: null,
     knowHow: 0,
     recipe: newRecipeState(),
-    rng: { ...rng, events: eventRng.state() },
+    rivals: newRivals(s.startYear, goingRateCents(month), rivalRng),
+    rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state() },
   };
 }

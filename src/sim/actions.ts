@@ -7,7 +7,12 @@ import { computeLedger, topReasons } from './ledger';
 import { offerCostPct } from './offer';
 import { monthDemand, nextReputation } from './month';
 import { applyRecipeAction, type RecipeAction } from './recipe';
+import { divRound } from './intmath';
+import { type NewsItem } from './events';
+import { EVENT_RULES } from '../content/eventRules';
+import { goingRateCents, rivalAppealOf } from './month';
 import type { RewardMoment } from './rewards';
+import { stepRivals } from './rivals';
 import { Stream } from './rng';
 import type { GameState, MonthReport } from './state';
 
@@ -66,6 +71,9 @@ function endMonth(state: GameState): ActionResult {
   const customers = new Stream(state.rng.customers);
   const mods = modifiersAt(state.events, state.month);
   const d = monthDemand(state, customers, mods.demandPct);
+  const lastRivals = state.rivals.lastAppeal;
+  const held = d && rivalAppealOf(state) !== lastRivals ? monthDemand(state, new Stream(state.rng.customers), mods.demandPct, lastRivals) : d;
+  const rivalPlates = d && held ? d.sold - held.sold : 0;
   const year = yearOf(state.month);
   const ledger = computeLedger({
     year,
@@ -92,10 +100,11 @@ function endMonth(state: GameState): ActionResult {
     costCents: ledger.revenueCents - ledger.profitCents,
     profitCents: ledger.profitCents,
     ledger,
-    reasons: state.lastReport ? topReasons(state.lastReport.ledger, ledger) : [],
+    reasons: state.lastReport ? topReasons(state.lastReport.ledger, ledger, 3, rivalPlates) : [],
     cashBeforeCents: state.cashCents,
     cashAfterCents,
     effects: mods.sources,
+    rivalNotes: state.rivals.notes,
   };
   const negativeMonths = cashAfterCents < 0 ? state.negativeMonths + 1 : 0;
   const closed = negativeMonths > COSTS.cashWarningMonths;
@@ -103,8 +112,22 @@ function endMonth(state: GameState): ActionResult {
   const lease = renewLease(state.stall, nextMonth);
   const finished = closed || state.month >= FINAL_MONTH;
   const eventRng = new Stream(state.rng.events);
+  const rivalRng = new Stream(state.rng.rivals);
+  const step = stepRivals({
+    rivals: state.rivals,
+    stream: rivalRng,
+    going: goingRateCents(state.month),
+    nextGoing: goingRateCents(nextMonth),
+    nextMonth,
+    playerPriceCents: state.priceCents,
+    interested: d ? d.interested : 0,
+    playerAppeal: d ? d.appeal : 0,
+    sharePm: d && d.interested > 0 ? divRound(d.attracted * 1000, d.interested) : null,
+  });
   const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng);
-  const events = lease.news ? { ...started, news: [...started.news, { month: nextMonth, text: lease.news }].slice(-5) } : started;
+  const news: readonly NewsItem[] = finished ? started.news : [...started.news, ...step.news].slice(-EVENT_RULES.newsKept);
+  const leaseNews: readonly NewsItem[] = lease.news ? [{ month: nextMonth, text: lease.news }] : [];
+  const events = { ...started, news: finished ? news : [...news, ...leaseNews].slice(-EVENT_RULES.newsKept) };
   const next: GameState = {
     ...state,
     month: nextMonth,
@@ -117,7 +140,8 @@ function endMonth(state: GameState): ActionResult {
     closed,
     finished,
     events,
-    rng: { ...state.rng, customers: customers.state(), events: eventRng.state() },
+    rivals: step.rivals,
+    rng: { ...state.rng, customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state() },
   };
   const rewards: RewardMoment[] = report.profitCents > 0 ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: report.profitCents }] : [];
   return { ok: true, state: next, rewards };

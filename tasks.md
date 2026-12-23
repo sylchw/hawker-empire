@@ -55,7 +55,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: overbidding is possible, visibly risky, and lasts for the three-year term.
 - [ ] **T1.12 First hire.** Two candidates with trade-offs, wages, fatigue and quitting. Needs T1.2.
   Done when: hiring too early and hiring too late both cost the player.
-- [ ] **T1.13 Two rivals.** Price Fighter and Old Master, reacting a month late. Needs T1.1.
+- [x] **T1.13 Two rivals.** Price Fighter and Old Master, reacting a month late. Needs T1.1.
   Done when: starting a price war is a choice with a visible result.
 - [x] **T1.14 Event engine and six events.** Warning, choice, timed effect and history note, with random events drawn from a shuffled deck. Use the 2015 haze, the 2016 star guide, and four random events. Needs T0.3.
   Done when: every effect starts and ends on the right month, only Sourced notes are shown, and no random card repeats before the deck is used up.
@@ -196,6 +196,8 @@ None.
 - 2026-12-23: Portion (small, normal, large) and ingredient quality (budget, standard, premium) live in `state.offer`. Price sensitivity by crowd is estate 160, office 100, mixed 130 and tourist 100. The quiet new-town centre is now crowd `mixed`. An `offer` reason splits portion and quality cost changes out of `ingredients`. The sweep (`npm run sweep`) finds a different best setting at each centre, and no setting is within 2% of the best everywhere.
 - 2026-12-23: Recipes: scores are in tenths. The best is 9.0, minus 0.5 for each weighted point away from the ideal split, plus 0.4 for a twist. Refines add 0.4, 0.3, 0.2 and 0.1, with at most one tasting a month. Each refine costs 50% more than the one before. A dish score maps to quality 60 to 125, and quality is 100 until a recipe launches. Crowds shift the ideal split: office +2 speed, estate +2 value, tourist +1 ingredients.
 - 2026-12-23: A perfect pairing is recorded in the run state when tasted, and autosave copies it to the scrapbook. The simulation never reads the scrapbook, so replays stay pure, and the Menu panel shows scrapbook pairings as known. The recipe and ingredient quality factors are multiplied together into demand.
+- 2026-12-23: Rivals live in `state.rivals`, with prices stored as a percentage of the going rate. They decide at the end of the player's month, so their moves land a month later. Lucky Wok's hidden cash is drawn per seed, so a price war is a gamble. A rival who runs out of cash shuts for 3 months and reopens weaker. The report has a `rivals` reason for plates lost or won through rival appeal. Over 200 seeds a price war loses $6,012 at the median, but wins in 74% of games against a thin-tilled Lucky Wok (`npm run war`).
+- 2026-12-23: Follow-up for T1.16: the Empire panel still has its own temporary price stepper, which duplicates the Stall panel's. Remove it once the rivals e2e test uses the Stall control.
 
 ## Done
 
@@ -216,3 +218,4 @@ None.
 - T1.11 Stall bidding.
 - T1.8 Price, portion and ingredient quality.
 - T1.7 Recipe project.
+- T1.13 Two rivals.

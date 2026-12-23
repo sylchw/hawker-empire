@@ -76,6 +76,15 @@ export const UI_TEXT = {
     projectTitle: 'Working on',
     scoreTitle: 'Tasters',
   },
+  empire: {
+    yourPrice: 'Your plate',
+    goingRate: 'Going rate',
+    cut: 'Cut price',
+    raise: 'Raise price',
+    rivals: 'Rivals',
+    priceAria: 'Your plate price',
+    priceStepCents: 20,
+  },
   openDemoSheet: 'Open demo decision',
   eventOutcome: {
     continue: 'Carry on',

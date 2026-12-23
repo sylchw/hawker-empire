@@ -9,6 +9,7 @@ export * from './ledger';
 export * from './month';
 export * from './recipe';
 export * from './rewards';
+export * from './rivals';
 export * from './rng';
 export * from './run';
 export * from './state';
