@@ -3,6 +3,11 @@ export const OPENING = {
   /** The weekend community fair, before the player has a stall. */
   fairCentre: 'quietNewTown',
   fairMonths: 2,
+  /** Demand at the fair, and at weekend markets after it ends while still without a stall. */
+  fairDemandPct: 70,
+  afterFairDemandPct: 35,
+  /** A new stall has no name yet: demand by months since it opened. */
+  nameCurve: [[0, 40], [3, 55], [6, 70], [12, 88], [18, 100]] as readonly (readonly [number, number])[],
   /** Months the M1 run lasts before the summary. */
   runMonths: 24,
   /** Guided hints by months since the start; the tab each one points to. */

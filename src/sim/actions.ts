@@ -37,7 +37,8 @@ export type Action =
   | RecipeAction
   | RushAction
   | TrickAction
-  | OpeningAction;
+  | OpeningAction
+  | { readonly type: 'borrowFamily' };
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -92,6 +93,13 @@ export function applyAction(state: GameState, action: Action): ActionResult {
       return applyTrick(state, action);
     case 'openRun':
       return applyOpening(state, action);
+    case 'borrowFamily':
+      if (state.loan) return { ok: false, error: 'already-borrowed' };
+      return {
+        ok: true,
+        state: { ...state, cashCents: state.cashCents + COSTS.familyLoanCents, loan: { owedCents: COSTS.familyLoanCents, fromMonth: state.month + COSTS.familyLoanGraceMonths } },
+        rewards: [],
+      };
     case 'endMonth':
       if (state.events.pending.length > 0 || state.rush.offer || state.tricks.offer) return { ok: false, error: 'decision-pending' };
       return endMonth(state);
@@ -116,7 +124,9 @@ function endMonth(state: GameState): ActionResult {
     offerCostPct: offerCostPct(state.offer),
     utilityCostPct: mods.utilityCostPct,
   });
-  const cashAfterCents = state.cashCents + ledger.leftCents + mods.cashCents;
+  const repay = state.loan && state.month >= state.loan.fromMonth ? Math.min(state.loan.owedCents, COSTS.familyLoanRepayCents) : 0;
+  const cashAfterCents = state.cashCents + ledger.leftCents + mods.cashCents - repay;
+  const loan = state.loan ? { ...state.loan, owedCents: state.loan.owedCents - repay } : null;
   const report: MonthReport = {
     month: state.month,
     plates: ledger.plates,
@@ -175,6 +185,7 @@ function endMonth(state: GameState): ActionResult {
     lastReport: report,
     bests: best.bests,
     negativeMonths,
+    loan,
     closed,
     finished,
     events,

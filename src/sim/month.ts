@@ -7,6 +7,7 @@ import { demand, reputationPctFor, type DemandResult } from './demand';
 import { clamp, divRound, lookup, mulPct } from './intmath';
 import { crowdValuePct, ingredientQualityPct, portionValuePct } from './offer';
 import { recipeQualityPct } from './recipe';
+import { stallDemandPct } from './opening';
 import { totalAppeal } from './rivals';
 import { trickCapacityPct, trickDemandPct, trickQualityPct, trickQueueLimitPct } from './tricks';
 import type { Stream } from './rng';
@@ -32,7 +33,7 @@ export function monthDemand(state: GameState, customers: Stream, eventDemandPct 
   return demand({
     footfall: centre.footfall,
     appetitePct: 100,
-    eventDemandPct: divRound(divRound(eventDemandPct * crewDemandPct(state.crew), 100) * trickDemandPct(state, centre.crowd), 100),
+    eventDemandPct: mulPct(mulPct(mulPct(eventDemandPct, crewDemandPct(state.crew)), trickDemandPct(state, centre.crowd)), stallDemandPct(state)),
     qualityPct: mulPct(mulPct(ingredientQualityPct(centre.crowd, state.offer.quality), recipeQualityPct(state)), mulPct(crewQualityPct(state.crew), trickQualityPct(state))),
     reputationPct: reputationPctFor(state.reputation),
     valuePct: mulPct(crowdValuePct(centre.crowd, state.priceCents, goingRateCents(state.month)), portionValuePct(centre.crowd, state.offer.portion)),

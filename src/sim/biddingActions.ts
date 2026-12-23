@@ -41,6 +41,7 @@ export function applyBidding(state: GameState, action: BidAction): ActionResult 
         rentCents: bid,
         bidCents: bid,
         leaseEndMonth: state.month + BIDDING.leaseMonths,
+        ...(state.stall?.fair ? { openedMonth: state.month } : {}),
       };
       return {
         ok: true,
