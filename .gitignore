@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project
+node_modules/
+.vite/
+.kiro/settings/
+.DS_Store
+STOP
+test-results/
+playwright-report/
