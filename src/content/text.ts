@@ -201,8 +201,8 @@ export const UI_TEXT = {
     title: 'Choose your family dish',
     body: 'You will cook it at the weekend community fair first, then bid for a stall of your own.',
     dishes: {
-      chickenRice: 'Chicken rice: fast to serve, and everyone loves it.',
-      charKwayTeow: 'Char kway teow: slow and smoky, and it rewards skill.',
+      chickenRice: 'Fast to serve, and everyone loves it.',
+      charKwayTeow: 'Slow and smoky, and it rewards skill.',
     },
   },
   guide: {

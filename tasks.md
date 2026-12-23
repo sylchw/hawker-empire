@@ -1,7 +1,7 @@
 # Tasks
 
 **Current milestone:** M1
-**Next owner gate:** Gate A, after M1
+**Next owner gate:** Gate A, reached. Waiting for the owner (H3). Play guide: `docs/gate_a_guide.md`
 
 ## How to use this file
 
@@ -65,7 +65,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: the first coin lands within 20 seconds of choosing a situation, the first dish score within 90, and a full run from title to summary passes as an automated test at both screen sizes.
 - [x] **T1.17 First balance pass.** Add the Cheapskate, Quality First and Balanced bots, and measure reward gaps. Needs T1.1 to T1.14.
   Done when: all five bots are inside the M1 bands, and Balanced is inside the reward rhythm limits, in `docs/game_design.md`.
-- [ ] **T1.18 Gate A.** Write a one-page play guide for the owner covering how to open the game on a phone and how to check Lunch Rush for late or missed taps, then create the stop file. Needs all of the above.
+- [x] **T1.18 Gate A.** Write a one-page play guide for the owner covering how to open the game on a phone and how to check Lunch Rush for late or missed taps, then create the stop file. Needs all of the above.
   Done when: the guide has been followed from a clean checkout, the build opens at a phone-sized screen, and the stop file exists.
 
 ## M2: The full 2015 situation (outline)
@@ -204,6 +204,7 @@ None.
 - 2026-12-23: Sound is made in code and stays silent while `navigator.webdriver` is set. Browser tests also mute Chromium and Firefox, because headless runs played sound through the owner's speakers.
 - 2026-12-23: Medium and big effects hold the clock while they play, as the reward rhythm table says (`FxController.holdsClock`). The big effect uses fireworks and a cheering crowd instead of a lion dance.
 - 2026-12-23: Lunch Rush: one `rush` action holds the mode and the tap list, and orders come from the rushes stream, so a server can replay it. Points are stored in halves. The pay curve and streak table follow game_design section 3, and simulated players land within 3 points of every row of the expected results table. Offers come every 3 to 5 months for three years, then 5 to 7, then 7 to 11, and block the month end until answered. The offer sheet lists "Let the staff handle it" first, as the safe default. A played rush holds the clock. Taps are read on pointerdown with the event's own time, faster than 80 ms apart are ignored, and a hidden tab pauses the rush and resumes with a countdown. `?rush=normal` opens a rush for testing. Three fixed games carry recorded rush taps.
+- 2026-12-23: Publishing: `feat/pages` holds a GitHub Pages workflow that checks and publishes `develop`. It needs the owner to set Pages to GitHub Actions, then merge it. This counts toward H2 if the owner is happy with GitHub Pages.
 - 2026-12-23: The Stall panel offers the family loan once while cash is below zero, and shows what is still owed.
 - 2026-12-23: Follow-up for the art pass: the six chicken rice and char kway teow plate pictures are rough. Other dishes fall back to the chicken rice plates until M2.
 - 2026-12-23: Order tickets: one quick (1 to 3 months), one medium (6 to 12) and one long (24 to 36) ticket are live at once, drawn on the tricks stream from ten templates whose conditions fit the player's state. Losing players get recovery tickets. Rewards are 8%, 15% and 40% of last month's profit, with a $200 floor. At most one ticket is stamped a month, and over 400 runs no two finished together. A helper card is armed until the next Lunch Rush and counts as a rush upgrade. Coming up draws on tickets, the next rush, lease renewal and event warnings, and always shows at least two items.
@@ -249,3 +250,5 @@ None.
 - T1.10 Tricks of the trade.
 - T1.16 Start, first two minutes and ending.
 - T1.17 First balance pass.
+- T1.18 Gate A play guide. Followed from a clean checkout: the build opens at 360 × 640 in WebKit, the title leads to the dish choice and the fair, and the first coin pops within 3 seconds.
+- M1 First playable finished. Loop halted at Gate A.

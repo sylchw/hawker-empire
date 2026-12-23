@@ -41,4 +41,4 @@ The automated test already sends eight taps a second in Chromium, WebKit and Fir
 
 ## Questions
 
-Answer the seven Gate A questions in `roadmap.md`. Then tick H3 in `tasks.md` and delete the stop file to restart the loop, or tell me what needs another pass.
+Answer the seven Gate A questions in `roadmap.md`. Then tick H3 in `tasks.md` and delete the stop file (`~/.kiro/crew/workspace/.stop-chat-32-1798019731`) to restart the loop, or tell me what needs another pass.
