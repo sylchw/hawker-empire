@@ -4,6 +4,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [preact()],
+  base: process.env.BASE_PATH ?? '/',
   build: {
     target: 'es2022',
     outDir: 'dist',
