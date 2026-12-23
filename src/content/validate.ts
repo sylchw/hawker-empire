@@ -2,6 +2,7 @@ import { CROWDS, OFFER, PORTIONS, QUALITIES } from './offer';
 import { AREAS, DIRECTIONS, reasonKeys, type Crowd, type Taster, type Twist } from './recipe';
 import { FIRST_YEAR, LAST_YEAR, SITUATIONS, type SituationId } from './situations';
 import type { FIGHTER_RULES, MASTER_RULES } from './rivals';
+import type { HelperCard, TicketTemplate } from './tickets';
 import type { Centre, Dish, EffortSplit, Era, EventDef, Ingredient, PriceCurve, Rival, Side, SourceRef, StaffCandidate, Supplier, Trait } from './types';
 
 export interface ContentFile<T> {
@@ -25,6 +26,7 @@ export interface ContentBundle {
   readonly sources: ContentFile<SourceRef>;
   readonly events: ContentFile<EventDef>;
   readonly recipe: { readonly file: string; readonly tasters: readonly Taster[]; readonly twists: readonly Twist[]; readonly crowdShift: Readonly<Record<Crowd, EffortSplit>> };
+  readonly tickets: { readonly file: string; readonly templates: readonly TicketTemplate[]; readonly cards: readonly HelperCard[]; readonly textKeys: readonly string[] };
   readonly strings: { readonly file: string; readonly values: Readonly<Record<string, string>> };
 }
 
@@ -340,6 +342,17 @@ export function validateContent(b: ContentBundle): ContentError[] {
     const sum = AREAS.reduce((s, a) => s + shift[a], 0);
     if (sum !== 0) c.at(rf, `CROWD_SHIFT[${crowd}]`, `shift must add up to 0, got ${sum}`);
   }
+
+  const tf = b.tickets.file;
+  c.ids({ file: tf, name: 'TICKET_TEMPLATES', items: b.tickets.templates });
+  c.ids({ file: tf, name: 'HELPER_CARDS', items: b.tickets.cards });
+  if (b.tickets.templates.length !== 10) c.at(tf, 'TICKET_TEMPLATES', `needs exactly ten templates, got ${b.tickets.templates.length}`);
+  for (const size of ['quick', 'medium', 'long']) {
+    const of = b.tickets.templates.filter((t) => t.size === size);
+    if (of.length === 0) c.at(tf, 'TICKET_TEMPLATES', `no ${size} template`);
+    if (!of.some((t) => t.recovery)) c.at(tf, 'TICKET_TEMPLATES', `no ${size} recovery template`);
+  }
+  b.tickets.textKeys.forEach((k, i) => c.text(tf, `textKeys[${i}]`, k));
 
   return c.errors;
 }

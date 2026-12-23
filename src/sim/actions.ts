@@ -17,6 +17,7 @@ import { dismiss, hire, stepCrew, wagesFor } from './staff';
 import type { RewardMoment } from './rewards';
 import { stepRivals } from './rivals';
 import { Stream } from './rng';
+import { applyTicketAction, spendArmed, stepTickets, type TicketAction } from './tickets';
 import type { GameState, MonthReport } from './state';
 
 export type Action =
@@ -30,6 +31,7 @@ export type Action =
   | { readonly type: 'openTender' }
   | { readonly type: 'placeBid'; readonly centre: string; readonly bidCents: number }
   | { readonly type: 'closeTender' }
+  | TicketAction
   | RecipeAction
   | RushAction;
 
@@ -75,8 +77,13 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'recipeLaunch':
     case 'recipeDrop':
       return applyRecipeAction(state, action);
-    case 'rush':
-      return applyRush(state, action);
+    case 'rush': {
+      const r = applyRush(state, action);
+      return r.ok ? { ...r, state: spendArmed(r.state) } : r;
+    }
+    case 'playCard':
+    case 'swapTicket':
+      return applyTicketAction(state, action);
     case 'endMonth':
       if (state.events.pending.length > 0 || state.rush.offer) return { ok: false, error: 'decision-pending' };
       return endMonth(state);
@@ -166,5 +173,6 @@ function endMonth(state: GameState): ActionResult {
     rng: { ...state.rng, customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
   const rewards: RewardMoment[] = report.profitCents > 0 ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: report.profitCents }] : [];
-  return { ok: true, state: finished ? next : offerRush(next), rewards: [...rewards, ...best.rewards] };
+  const ticketed = finished ? { state: next, rewards: [] } : stepTickets(next, report);
+  return { ok: true, state: finished ? next : offerRush(ticketed.state), rewards: [...rewards, ...best.rewards, ...ticketed.rewards] };
 }

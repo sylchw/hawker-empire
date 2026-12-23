@@ -75,9 +75,11 @@ describe('reasons for the profit change', () => {
 
   it('appear in the monthly report from the second month', () => {
     let state = newGame('2015', 'report');
+    let ticketCents = 0;
     const step = (s: GameState) => {
       const r = applyAction(s, { type: 'endMonth' });
       if (!r.ok) throw new Error(r.error);
+      ticketCents = r.rewards.filter((x) => x.reason.startsWith('reward.ticket')).reduce((n, x) => n + (x.amountCents ?? 0), 0);
       return r.state;
     };
     state = step(state);
@@ -87,7 +89,7 @@ describe('reasons for the profit change', () => {
     const total = state.lastReport!.reasons.reduce((s, r) => s + r.amountCents, 0);
     expect(total).toBe(state.lastReport!.profitCents - prevProfit);
     expect(state.lastReport!.reasons.map((r) => r.key)).toContain('price');
-    expect(state.cashCents).toBe(state.lastReport!.cashBeforeCents + state.lastReport!.ledger.leftCents);
+    expect(state.cashCents).toBe(state.lastReport!.cashBeforeCents + state.lastReport!.ledger.leftCents + ticketCents);
   });
 });
 
