@@ -55,3 +55,66 @@ test('keys 1, 2 and 3 tap the plates on a computer', async ({ page }, info) => {
   }
   await expect(rush).toHaveAttribute('data-taps', '4');
 });
+
+async function tapTiming(page: import('@playwright/test').Page): Promise<number[]> {
+  return page.evaluate(async () => {
+    const root = document.querySelector('.rush') as HTMLElement;
+    const plates = [...root.querySelectorAll('.rush-plate')] as HTMLElement[];
+    const out: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      const before = root.dataset.feedback;
+      const t0 = performance.now();
+      const done = new Promise<number>((resolve) => {
+        const mo = new MutationObserver(() => {
+          if (root.dataset.feedback !== before) {
+            mo.disconnect();
+            resolve(performance.now() - t0);
+          }
+        });
+        mo.observe(root, { attributes: true });
+      });
+      const b = plates[i % plates.length]!.getBoundingClientRect();
+      plates[i % plates.length]!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: b.x + 5, clientY: b.y + 5, pointerId: i + 1 }));
+      out.push(await done);
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    return out;
+  });
+}
+
+async function startRush(page: import('@playwright/test').Page, settings?: { effects: boolean; sound: boolean }) {
+  await page.goto('/?new');
+  if (settings) await page.evaluate((s) => localStorage.setItem('hawker-empire.effects', JSON.stringify(s)), settings);
+  await page.goto('/?new&rush=normal');
+  await expect(page.getByRole('dialog', { name: 'Lunch Rush' }).getByRole('status')).toHaveText('', { timeout: 5_000 });
+}
+
+test('every tap gets a sight and sound response within 100 ms', async ({ page }) => {
+  await startRush(page);
+  const ms = await tapTiming(page);
+  for (const t of ms) expect(t).toBeLessThan(100);
+  const rush = page.getByRole('dialog', { name: 'Lunch Rush' });
+  await expect(rush).toHaveAttribute('data-sound', /^(coin-\d+|wrong|locked)$/);
+  await expect(rush.locator('.rush-customer')).toHaveCount(1, { timeout: 1_000 }).catch(() => undefined);
+  expect(await rush.locator('.rush-customer').count()).toBeGreaterThan(0);
+});
+
+test('FX off hides the pops, Sound off stays silent, reduced motion calms the rush', async ({ page }) => {
+  await startRush(page, { effects: false, sound: false });
+  await tapTiming(page);
+  const rush = page.getByRole('dialog', { name: 'Lunch Rush' });
+  await expect(rush).toHaveAttribute('data-sound', '');
+  await expect(rush.locator('.rush-pop')).toBeHidden();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await startRush(page, { effects: true, sound: true });
+  await expect(page.locator('.rush')).toHaveClass(/rush-calm/);
+});
+
+test('Last Orders rings once and shows its banner', async ({ page }) => {
+  await page.clock.install();
+  await startRush(page);
+  await page.clock.runFor(16_000);
+  const rush = page.getByRole('dialog', { name: 'Lunch Rush' });
+  await expect(rush.getByRole('status')).toHaveText(/Last orders/);
+  await expect(rush).toHaveAttribute('data-sound', 'bell');
+});

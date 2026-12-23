@@ -35,6 +35,8 @@ export interface Sound {
   coin(step: number): void;
   stamp(): void;
   tune(kind: 'medium' | 'big', rollMs: number): void;
+  wrong(): void;
+  bell(): void;
   stop(): void;
   suspend(hidden: boolean): void;
 }
@@ -124,6 +126,15 @@ export function createSound(isOn: () => boolean): Sound {
           thud(c, t + roll * (f * (0.6 + 0.4 * f)), 110 + 30 * f, 0.25 + 0.3 * f);
         }
         for (const n of kind === 'big' ? TUNE_BIG : TUNE_MEDIUM) tone(c, n.freq, t + roll + n.at, n.dur, 'square', 0.28);
+      }),
+    wrong: () =>
+      play((c, t) => {
+        tone(c, hz(52), t, 0.12, 'sawtooth', 0.22);
+        tone(c, hz(49), t + 0.1, 0.16, 'sawtooth', 0.22);
+      }),
+    bell: () =>
+      play((c, t) => {
+        for (const [i, m] of [88, 84, 88].entries()) tone(c, hz(m), t + i * 0.12, 0.35, 'triangle', 0.4);
       }),
     stop() {
       if (!ctx || !master) return;
