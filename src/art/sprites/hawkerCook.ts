@@ -1,0 +1,33 @@
+import type { SpriteDef } from '../types';
+
+export const hawkerCook: SpriteDef = {
+  name: 'hawker-cook',
+  width: 16,
+  height: 24,
+  rows: [
+    '....aeeeeeea....',
+    '...aeeeeeeeea...',
+    '...aeeeeeeeea...',
+    '...agggggggga...',
+    '...ajjjjjjjja...',
+    '...ajjajjajja...',
+    '...ajjjjjjjja...',
+    '...ajjkkkkjja...',
+    '...ajjjjjjjja...',
+    '.aaaajjjjjjaaaa.',
+    'ajjeeeeeeeeeejja',
+    'ajjeeffffffeejja',
+    'ajjeeffffffeejja',
+    'ajjeefxffffeejja',
+    'ajjeeffffffeejja',
+    'ajjeeffffffeejja',
+    '.aaaaffffffaaaa.',
+    '....affffffa....',
+    '....affffffa....',
+    '....affffffa....',
+    '....abbbbbba....',
+    '....abbbbbba....',
+    '...aaaaaaaaaa...',
+    '....aaaaaaaa....',
+  ],
+};

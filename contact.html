@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hawker Empire sprite contact sheet</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #fff4dc; color: #2b1f2e; font: 16px system-ui, sans-serif; }
+      h1 { font-size: 20px; margin: 0 0 16px; }
+      #sheet { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+      figure { margin: 0; padding: 8px; background: #f7f3e8; border: 1px solid #2b1f2e; max-width: 100%; box-sizing: border-box; }
+      .scales { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+      canvas { image-rendering: pixelated; background: #4a3f4f; max-width: 100%; }
+      figcaption { margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>Sprite contact sheet</h1>
+    <main id="sheet"></main>
+    <script type="module" src="/src/scene/contact.ts"></script>
+  </body>
+</html>

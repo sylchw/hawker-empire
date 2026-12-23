@@ -22,7 +22,7 @@
   Done when: 1,000 games of 24 months finish in under 30 seconds.
 - [x] **T0.5 Same result everywhere.** Run ten fixed games in Node, Chromium, WebKit and Firefox and compare final states. Needs T0.2.
   Done when: all ten match in all four, as part of the test run.
-- [ ] **T0.6 Sprite pipeline.** Turn text-grid sprites into a drawn sheet with palette checking and a contact-sheet page. Include one person, one stall and one dish. Needs T0.1.
+- [x] **T0.6 Sprite pipeline.** Turn text-grid sprites into a drawn sheet with palette checking and a contact-sheet page. Include one person, one stall and one dish. Needs T0.1.
   Done when: a sprite with the wrong size or an unknown colour fails the tests, and the contact sheet shows all three.
 - [ ] **T0.7 App shell.** Top bar, scene area, news ticker, bottom tabs and decision sheet, laid out for phone and computer. Needs T0.1.
   Done when: screenshots at 360 × 640 and 1280 × 800 show no overflow, and touch targets are at least 44 px.
@@ -170,6 +170,7 @@ None.
 - 2026-12-23: Content is typed TypeScript data in `src/content`, checked by `validateContent` in `npm run build` and in the unit tests. Errors read `file: FIELD[id].path: problem`. Content text lives in `src/content/strings.ts`.
 - 2026-12-23: Starting numbers for suppliers, staff, centres, rivals and dish effort balances are estimates, to be tuned by the balance runner. Only chicken rice and char kway teow have pairings so far, as M1 needs.
 - 2026-12-23: Content checks also enforce gap-free eras from 1965 to 2026, effort points adding to 10, two text versions for random events, and no pork or lard in a halal dish.
+- 2026-12-23: Sprites are single frames for now. The pure sheet builder in `src/scene/spriteSheet.ts` throws on any invalid sprite, so a bad sprite cannot reach the screen. The contact sheet is at `/contact.html`.
 
 ## Done
 
@@ -178,3 +179,4 @@ None.
 - T0.3 Content format.
 - T0.4 Balance runner.
 - T0.5 Same result everywhere.
+- T0.6 Sprite pipeline.
