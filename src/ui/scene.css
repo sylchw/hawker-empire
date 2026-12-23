@@ -1,0 +1,30 @@
+.scene {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--sky);
+}
+
+.scene canvas {
+  display: block;
+  width: var(--scene-w);
+  height: var(--scene-h);
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+
+.ticker {
+  margin: 0;
+  padding: 8px 12px;
+  min-height: 40px;
+  overflow: hidden;
+  font-size: 1rem;
+  background: var(--ink);
+  color: var(--cream);
+}
+
+@media (min-width: 900px) {
+  .ticker {
+    padding: 8px 16px;
+  }
+}

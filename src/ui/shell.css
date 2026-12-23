@@ -1,0 +1,123 @@
+:root {
+  --ink: #2b1f2e;
+  --charcoal: #4a3f4f;
+  --concrete: #7d7580;
+  --zinc: #aba6ad;
+  --rice: #f7f3e8;
+  --cream: #fff4dc;
+  --kopi: #4b2a20;
+  --wood: #8a5230;
+  --toast: #c98a4b;
+  --skin-light: #efc29a;
+  --lantern-red: #c7352e;
+  --chilli: #ee7a33;
+  --banana-leaf: #3f7d4e;
+  --pandan: #7db35a;
+  --deep-teal: #1f5c66;
+  --tile-teal: #3e9aa0;
+  --pale-tile: #a5d8d0;
+  --night-blue: #27365e;
+  --school-blue: #4f74b8;
+  --plum: #7a3b69;
+  --orchid: #c96ba0;
+  --skin-mid: #c68b62;
+  --yolk: #f6c445;
+  --sky: #9cc7e8;
+  --target: 44px;
+  --scene-w: 360px;
+  --scene-h: 320px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--ink);
+  color: var(--ink);
+  font: 16px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+#app {
+  height: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  min-height: var(--target);
+  min-width: var(--target);
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--yolk);
+  outline-offset: -3px;
+}
+
+.shell {
+  display: grid;
+  height: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: 'top' 'scene' 'panel' 'tabs';
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: var(--cream);
+  overflow: hidden;
+}
+
+.scene-block {
+  grid-area: scene;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--night-blue);
+}
+
+.panel {
+  grid-area: panel;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px;
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.panel p {
+  margin: 0 0 12px;
+}
+
+.dev-button {
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--rice);
+}
+
+@media (min-width: 900px) {
+  :root {
+    --scene-w: 720px;
+    --scene-h: 480px;
+  }
+
+  .shell {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: 'top top' 'tabs tabs' 'scene panel';
+  }
+
+  .scene-block {
+    align-self: start;
+  }
+
+  .panel {
+    padding: 16px 24px;
+  }
+}
