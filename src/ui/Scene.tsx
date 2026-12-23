@@ -6,6 +6,7 @@ import { SCENE_HEIGHT } from '../scene/layout';
 import { sceneModel } from '../scene/sceneModel';
 import { createStallScene } from '../scene/stallScene';
 import type { GameState } from '../sim/state';
+import { Chits } from './panels/Tickets';
 import './scene.css';
 
 const WIDE_QUERY = '(min-width: 900px)';
@@ -61,6 +62,7 @@ export function Scene({ game, ticker, children }: Props) {
 
   return (
     <div class="scene-block">
+      <Chits state={game} />
       <div class="scene">
         <canvas
           ref={canvas}
