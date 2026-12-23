@@ -1,5 +1,6 @@
 import { COSTS } from '../content/costs';
 import { PORTIONS, QUALITIES, type IngredientQuality, type Portion } from '../content/offer';
+import { updateBests } from './bests';
 import { FINAL_MONTH, yearOf } from './calendar';
 import { applyBidding, renewLease } from './biddingActions';
 import { choose, modifiersAt, startMonth } from './events';
@@ -141,6 +142,7 @@ function endMonth(state: GameState): ActionResult {
   const crewStep = stepCrew(state.crew, state.month, d ? d.attracted : 0, d ? d.capacity : 0, staffRng);
   const leaseNews: readonly NewsItem[] = [...(lease.news ? [{ month: nextMonth, text: lease.news }] : []), ...crewStep.news];
   const events = { ...started, news: finished ? news : [...news, ...leaseNews].slice(-EVENT_RULES.newsKept) };
+  const best = updateBests(state.bests, ledger);
   const next: GameState = {
     ...state,
     month: nextMonth,
@@ -151,6 +153,7 @@ function endMonth(state: GameState): ActionResult {
     crew: crewStep.crew,
     staffWagesCents: wagesFor(crewStep.crew, yearOf(nextMonth)),
     lastReport: report,
+    bests: best.bests,
     negativeMonths,
     closed,
     finished,
@@ -159,5 +162,5 @@ function endMonth(state: GameState): ActionResult {
     rng: { ...state.rng, customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
   const rewards: RewardMoment[] = report.profitCents > 0 ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: report.profitCents }] : [];
-  return { ok: true, state: next, rewards };
+  return { ok: true, state: next, rewards: [...rewards, ...best.rewards] };
 }

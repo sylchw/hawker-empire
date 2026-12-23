@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { advance, type Speed } from './clock';
 import type { Decision } from './decision';
-import type { Action } from '../sim';
+import type { Action, RewardMoment } from '../sim';
 import * as game from './game';
 
 const KEY_SPEEDS: Readonly<Record<string, Speed>> = { '1': 1, '2': 2, '3': 4 };
@@ -70,6 +70,11 @@ export function useGame(initial: () => game.GameModel, onCommit?: (prev: game.Ga
 
   return {
     model,
+    takeRewards: (): readonly RewardMoment[] => {
+      const taken = game.takeRewards(ref.current);
+      if (taken.rewards.length > 0) commit(taken.model);
+      return taken.rewards;
+    },
     setSpeed: (s: Speed) => commit(game.setSpeed(ref.current, s)),
     enqueue: (d: readonly Decision[]) => commit(game.enqueue(ref.current, d)),
     answer: (choiceId: string) => commit(game.answer(ref.current, choiceId)),

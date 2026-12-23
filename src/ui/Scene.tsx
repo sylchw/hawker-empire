@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { UI_TEXT } from '../content/text';
 import { demoFromSearch } from '../scene/demo';
@@ -17,9 +18,10 @@ function sceneWidth(): number {
 interface Props {
   readonly game: GameState;
   readonly ticker?: string;
+  readonly children?: ComponentChildren;
 }
 
-export function Scene({ game, ticker }: Props) {
+export function Scene({ game, ticker, children }: Props) {
   const [width, setWidth] = useState(sceneWidth);
   const canvas = useRef<HTMLCanvasElement>(null);
   const demo = useMemo(() => demoFromSearch(window.location.search), []);
@@ -71,6 +73,7 @@ export function Scene({ game, ticker }: Props) {
           data-cook={model.cook}
         />
       </div>
+      {children}
       <p class="ticker" role="status" aria-label={UI_TEXT.tickerLabel}>
         {ticker ?? UI_TEXT.placeholderTicker}
       </p>

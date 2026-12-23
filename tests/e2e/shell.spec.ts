@@ -55,7 +55,7 @@ test('shell fits the viewport with large touch targets', async ({ page }, info) 
 
 test('scene scales by whole numbers', async ({ page }) => {
   await page.goto('/');
-  const ratio = await page.locator('canvas').evaluate((c: HTMLCanvasElement) => {
+  const ratio = await page.locator('.scene canvas').evaluate((c: HTMLCanvasElement) => {
     const r = c.getBoundingClientRect();
     return { x: r.width / c.width, y: r.height / c.height };
   });

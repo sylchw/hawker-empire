@@ -4,6 +4,7 @@ import { SITUATIONS, type SituationId } from '../content/situations';
 import { BIDDING } from '../content/bidding';
 import type { BidResult, Tender } from './bidding';
 import { monthIndex, yearOf } from './calendar';
+import { NO_BESTS, type Bests } from './bests';
 import { rentFor, type Ledger, type Reason } from './ledger';
 import { newEventState, startMonth, type ActiveEffect, type EventState } from './events';
 import { newRecipeState, type RecipeState } from './recipe';
@@ -60,6 +61,7 @@ export interface GameState {
   readonly staffWagesCents: number;
   readonly crew: Crew;
   readonly lastReport: MonthReport | null;
+  readonly bests: Bests;
   /** Month ends in a row with cash below zero. */
   readonly negativeMonths: number;
   readonly closed: boolean;
@@ -100,6 +102,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     staffWagesCents: 0,
     crew: newCrew(staffRng),
     lastReport: null,
+    bests: NO_BESTS,
     negativeMonths: 0,
     closed: false,
     finished: false,

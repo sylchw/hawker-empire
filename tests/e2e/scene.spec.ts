@@ -6,7 +6,7 @@ interface Stats {
 }
 
 async function stats(page: Page): Promise<Stats> {
-  return page.locator('canvas').evaluate((c: HTMLCanvasElement) => {
+  return page.locator('.scene canvas').evaluate((c: HTMLCanvasElement) => {
     const ctx = c.getContext('2d');
     if (!ctx) return { drawn: 0, queue: 0 };
     const all = ctx.getImageData(0, 0, c.width, c.height).data;
@@ -29,7 +29,7 @@ async function shoot(page: Page, info: TestInfo, name: string) {
 
 test('busy stall looks busier than a quiet one', async ({ page }, info) => {
   await page.goto('/?scene=quiet');
-  const quietCanvas = page.locator('canvas');
+  const quietCanvas = page.locator('.scene canvas');
   await expect(quietCanvas).toHaveAttribute('data-cook', 'idle');
   const quietQueue = Number(await quietCanvas.getAttribute('data-queue'));
   await expect.poll(async () => (await stats(page)).drawn).toBeGreaterThan(1000);
@@ -37,7 +37,7 @@ test('busy stall looks busier than a quiet one', async ({ page }, info) => {
   await shoot(page, info, 'quiet');
 
   await page.goto('/?scene=busy');
-  const busyCanvas = page.locator('canvas');
+  const busyCanvas = page.locator('.scene canvas');
   await expect(busyCanvas).toHaveAttribute('data-cook', 'cooking');
   const busyQueue = Number(await busyCanvas.getAttribute('data-queue'));
   await expect.poll(async () => (await stats(page)).drawn).toBeGreaterThan(1000);
@@ -52,15 +52,15 @@ test('busy stall looks busier than a quiet one', async ({ page }, info) => {
 
 test('over-capacity stall shows a tired cook', async ({ page }) => {
   await page.goto('/?scene=over');
-  const canvas = page.locator('canvas');
+  const canvas = page.locator('.scene canvas');
   await expect(canvas).toHaveAttribute('data-cook', 'tired');
   await expect.poll(async () => (await stats(page)).drawn).toBeGreaterThan(1000);
 });
 
 test('scene redraws without creating canvases', async ({ page }) => {
   await page.goto('/?scene=busy');
-  const before = await page.evaluate(() => document.querySelectorAll('canvas').length);
+  const before = await page.evaluate(() => document.querySelectorAll('.scene canvas').length);
   await page.waitForTimeout(1500);
-  const after = await page.evaluate(() => document.querySelectorAll('canvas').length);
+  const after = await page.evaluate(() => document.querySelectorAll('.scene canvas').length);
   expect(after).toBe(before);
 });

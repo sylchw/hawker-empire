@@ -97,3 +97,7 @@
 .sheet-note p {
   margin: 0;
 }
+
+.sheet-backdrop {
+  z-index: 10;
+}

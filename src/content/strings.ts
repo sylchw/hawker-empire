@@ -201,6 +201,8 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'recipe.keep.ingredients': 'Nothing to fault. Keep the ingredients as they are.',
   'recipe.keep.speed': 'Nothing to fault. Keep the speed as it is.',
   'recipe.keep.value': 'Nothing to fault. Keep the value as it is.',
+  'reward.bestProfit': 'Your best month for profit',
+  'reward.bestPlates': 'Your busiest month yet',
 };
 
 /** Looks up content text; unknown keys show as themselves so a gap is visible, and the content check catches it. */

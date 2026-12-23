@@ -1,6 +1,7 @@
 export * from './actions';
 export * from './autoplay';
 export * from './bidding';
+export * from './bests';
 export * from './calendar';
 export * from './demand';
 export * from './events';

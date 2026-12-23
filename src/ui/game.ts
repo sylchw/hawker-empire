@@ -1,4 +1,4 @@
-import { applyAction, newGame, RULES_VERSION, type Action, type GameState, type Run } from '../sim';
+import { applyAction, newGame, RULES_VERSION, type Action, type GameState, type RewardMoment, type Run } from '../sim';
 import { eventDecision, eventDecisionId, outcomeDecision } from './eventDecisions';
 import type { RunSpeed, Speed } from './clock';
 import type { Decision } from './decision';
@@ -12,6 +12,8 @@ export interface GameModel {
   readonly lastRun: RunSpeed;
   /** Speed to return to once every pending decision is answered. */
   readonly resumeSpeed: Speed;
+  /** Rewards from applied actions, waiting for the effects layer. */
+  readonly rewards: readonly RewardMoment[];
 }
 
 export const START_SEED = 'hawker-1';
@@ -21,7 +23,7 @@ export function newModel(seed = START_SEED): GameModel {
 }
 
 export function fromRun(state: GameState, actions: readonly Action[]): GameModel {
-  return syncEvents({ state, actions, pending: [], speed: 'paused', lastRun: 1, resumeSpeed: 'paused' });
+  return syncEvents({ state, actions, pending: [], speed: 'paused', lastRun: 1, resumeSpeed: 'paused', rewards: [] });
 }
 
 export function runOf(model: GameModel): Run {
@@ -38,7 +40,14 @@ export function syncEvents(model: GameModel): GameModel {
 export function dispatch(model: GameModel, action: Action): GameModel {
   const result = applyAction(model.state, action);
   if (!result.ok) return model;
-  return { ...model, state: result.state, actions: [...model.actions, action] };
+  const rewards = result.rewards.length > 0 ? [...model.rewards, ...result.rewards] : model.rewards;
+  return { ...model, state: result.state, actions: [...model.actions, action], rewards };
+}
+
+/** Hands the queued rewards to the effects layer; the game state is untouched. */
+export function takeRewards(model: GameModel): { model: GameModel; rewards: readonly RewardMoment[] } {
+  if (model.rewards.length === 0) return { model, rewards: [] };
+  return { model: { ...model, rewards: [] }, rewards: model.rewards };
 }
 
 export function endMonth(model: GameModel): GameModel {

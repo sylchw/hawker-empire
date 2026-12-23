@@ -39,7 +39,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: a month takes about 20 seconds at 1×, and no decision can be missed.
 - [x] **T1.4 The living stall.** Animated scene with a cook, customers, a queue that matches real demand, and day and night. Needs T0.6, T1.1.
   Done when: a player can see that the stall is busy or quiet without reading a number.
-- [ ] **T1.5 Reward moments and feedback.** The simulation lists each reward with a size and reason. The screen plays the matching effect from `docs/art_guide.md`, including coins, rolling numbers, the month-end tally and personal bests. Needs T1.2, T1.4.
+- [x] **T1.5 Reward moments and feedback.** The simulation lists each reward with a size and reason. The screen plays the matching effect from `docs/art_guide.md`, including coins, rolling numbers, the month-end tally and personal bests. Needs T1.2, T1.4.
   Done when: all four sizes can be triggered from a test page, every effect can be skipped, reduced motion works, and switching effects off changes no result.
 - [ ] **T1.6 Lunch Rush.** The 20-second tapping game as specified, with relaxed mode and the option to let the staff handle it. Follow the input rules in `docs/technical.md`. Needs T1.5.
   Done when: every simulated player lands within 3 points of the expected results table in `docs/game_design.md`, the same taps give the same result in all three browsers, and a test at eight taps a second on a phone-sized screen loses none.
@@ -200,6 +200,9 @@ None.
 - 2026-12-23: Follow-up for T1.16: the Empire panel still has its own temporary price stepper, which duplicates the Stall panel's. Remove it once the rivals e2e test uses the Stall control.
 - 2026-12-23: Phone layout: the scene shows only on the Stall tab below 900 px wide, so the other screens get the full height. Price, portion, quality and recipes are on the Menu tab, as game_design section 19 lists. The Stall tab shows last month's plates, profit, change and top reasons in plain words. The shell checks now allow content below the fold inside the scrolling panel, but nothing sideways and nothing outside the panel.
 - 2026-12-23: First hire: `state.crew` holds the offer, one assistant and the owner's tiredness. A solo cook has 84% of a full crew's capacity. At 90% never hiring won, and at 84% a sensible hire wins clearly. Tiredness lowers stamina, then quality, then loyalty. A warning arrives as news below 38 loyalty, and the assistant quits below 22. Tests of an established stall use `withBaselineAssistant`: skill 50, speed 55, stamina 70, loyalty 70, $3,200 at 2025 prices.
+- 2026-12-23: Effects: tick 350 ms, small 600 ms, medium 3 s, big 5 s, month tally 2 s, and a 1.2 s banner at 2× and 4×. At most 6 effects wait in the queue, including at most 2 ticks. Shake is 3 px at most, with up to 60 particles and 3 flashes a second. Effects only read `GameModel.rewards` and never feed the simulation. A tap skips any effect. Reduced motion uses a stamp and a colour change. Effect and sound settings share the localStorage key `hawker-empire.effects`. `/?effects=test` is the test page. Personal bests fire only when an earlier best above zero is beaten.
+- 2026-12-23: Sound is made in code and stays silent while `navigator.webdriver` is set. Browser tests also mute Chromium and Firefox, because headless runs played sound through the owner's speakers.
+- 2026-12-23: Follow-up: medium and big effects should pause the clock, as the reward rhythm table says. The big effect uses fireworks and a cheering crowd instead of a lion dance.
 
 ## Done
 
@@ -222,3 +225,4 @@ None.
 - T1.7 Recipe project.
 - T1.13 Two rivals.
 - T1.12 First hire.
+- T1.5 Reward moments and feedback.
