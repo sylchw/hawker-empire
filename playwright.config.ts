@@ -2,7 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = Number(process.env.PW_PORT ?? 4173);
 // Firefox's content sandbox crashes when nested inside another sandbox.
-const firefoxLaunch = { env: { ...process.env, MOZ_DISABLE_CONTENT_SANDBOX: '1' } };
+const firefoxLaunch = { env: { ...process.env, MOZ_DISABLE_CONTENT_SANDBOX: '1' }, firefoxUserPrefs: { 'media.volume_scale': '0.0' } };
+const chromiumLaunch = { args: ['--mute-audio'] };
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -17,8 +18,8 @@ export default defineConfig({
     reuseExistingServer: false,
   },
   projects: [
-    { name: 'chromium-phone', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 640 }, hasTouch: true } },
-    { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
+    { name: 'chromium-phone', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 640 }, hasTouch: true, launchOptions: chromiumLaunch } },
+    { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, launchOptions: chromiumLaunch } },
     { name: 'webkit-phone', use: { ...devices['Desktop Safari'], viewport: { width: 360, height: 640 }, hasTouch: true } },
     { name: 'webkit-desktop', use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 800 } } },
     { name: 'firefox-phone', use: { ...devices['Desktop Firefox'], viewport: { width: 360, height: 640 }, launchOptions: firefoxLaunch } },
