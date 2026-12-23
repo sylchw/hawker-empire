@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { UI_TEXT, type TabId } from '../content/text';
+import { newGame } from '../sim/state';
 import { DecisionSheet } from './DecisionSheet';
 import { Scene } from './Scene';
 import { Tabs } from './Tabs';
@@ -23,7 +24,7 @@ export function App() {
       <div class="shell" ref={shell}>
         <TopBar />
         <Tabs active={tab} onSelect={setTab} />
-        <Scene />
+        <Scene game={newGame('2015', 'scene')} />
         <main class="panel" tabIndex={0} aria-label={UI_TEXT.panelTitles[tab]}>
           <h2>{UI_TEXT.panelTitles[tab]}</h2>
           <p>{UI_TEXT.panelPlaceholder}</p>
