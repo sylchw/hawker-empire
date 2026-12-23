@@ -12,7 +12,7 @@
 
 ## M0: Foundations
 
-- [ ] **T0.1 Project setup.** Start a git repository. Set up strict TypeScript, Vite, Preact, Vitest and Playwright as described in `docs/technical.md`. Write a README with the run, test and build commands.
+- [x] **T0.1 Project setup.** Start a git repository. Set up strict TypeScript, Vite, Preact, Vitest and Playwright as described in `docs/technical.md`. Write a README with the run, test and build commands.
   Done when: install, build and test all pass from a clean checkout.
 - [ ] **T0.2 Simulation core.** State, actions, month step, and seeded random numbers with separate named streams. Money is held in whole cents. Needs T0.1.
   Done when: tests show that the same seed and actions give an identical final state, and a lint rule blocks the banned functions listed in `docs/technical.md`.
@@ -157,7 +157,10 @@ None.
 - 2026-12-23: Owner asked for quicker, more frequent rewards. Added the reward rhythm, Lunch Rush, order tickets, tricks, regulars, returning choices, a lasting scrapbook and the Daily Rush.
 - 2026-12-23: Owner chose a fast tapping game for Lunch Rush, replacing the push-your-luck version. Pay is capped so that speed never decides a run.
 - 2026-12-23: Hygiene moved from M1 to M2 so the first playable stays small.
+- 2026-12-23: Work happens on the `develop` branch of sylchw/hawker-empire, committed as sylchw.
+- 2026-12-23: Firefox tests set MOZ_DISABLE_CONTENT_SANDBOX=1, because Firefox's content sandbox crashes inside the agent's own sandbox. Other browsers are unchanged.
+- 2026-12-23: Browser tests run against the production build served by `vite preview`, so they test what ships.
 
 ## Done
 
-Nothing yet.
+- T0.1 Project setup.
