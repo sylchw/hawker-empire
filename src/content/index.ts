@@ -1,0 +1,25 @@
+import { CENTRES, RIVALS } from './centres';
+import { DISHES, INGREDIENTS, SIDES } from './dishes';
+import { ERAS, PRICE_LEVEL } from './eras';
+import { EVENTS } from './events';
+import { SOURCES } from './sources';
+import { STAFF_CANDIDATES, TRAITS } from './staff';
+import { STRINGS } from './strings';
+import { SUPPLIERS } from './suppliers';
+import type { ContentBundle } from './validate';
+
+export const CONTENT: ContentBundle = {
+  eras: { file: 'src/content/eras.ts', name: 'ERAS', items: ERAS },
+  priceLevel: { file: 'src/content/eras.ts', name: 'PRICE_LEVEL', curve: PRICE_LEVEL },
+  ingredients: { file: 'src/content/dishes.ts', name: 'INGREDIENTS', items: INGREDIENTS },
+  sides: { file: 'src/content/dishes.ts', name: 'SIDES', items: SIDES },
+  dishes: { file: 'src/content/dishes.ts', name: 'DISHES', items: DISHES },
+  suppliers: { file: 'src/content/suppliers.ts', name: 'SUPPLIERS', items: SUPPLIERS },
+  traits: { file: 'src/content/staff.ts', name: 'TRAITS', items: TRAITS },
+  staff: { file: 'src/content/staff.ts', name: 'STAFF_CANDIDATES', items: STAFF_CANDIDATES },
+  centres: { file: 'src/content/centres.ts', name: 'CENTRES', items: CENTRES },
+  rivals: { file: 'src/content/centres.ts', name: 'RIVALS', items: RIVALS },
+  sources: { file: 'src/content/sources.ts', name: 'SOURCES', items: SOURCES },
+  events: { file: 'src/content/events.ts', name: 'EVENTS', items: EVENTS },
+  strings: { file: 'src/content/strings.ts', values: STRINGS },
+};

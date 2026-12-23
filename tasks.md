@@ -16,7 +16,7 @@
   Done when: install, build and test all pass from a clean checkout.
 - [x] **T0.2 Simulation core.** State, actions, month step, and seeded random numbers with separate named streams. Money is held in whole cents. Needs T0.1.
   Done when: tests show that the same seed and actions give an identical final state, and a lint rule blocks the banned functions listed in `docs/technical.md`.
-- [ ] **T0.3 Content format.** Define and validate the data for eras, dishes, suppliers, staff, centres, rivals and events. Needs T0.2.
+- [x] **T0.3 Content format.** Define and validate the data for eras, dishes, suppliers, staff, centres, rivals and events. Needs T0.2.
   Done when: an invalid content file fails the build with a message naming the file and field.
 - [x] **T0.4 Balance runner.** A headless script that plays many seeded games with a chosen bot and prints survival, cash and growth. Start with the Passive and Random bots. Needs T0.2.
   Done when: 1,000 games of 24 months finish in under 30 seconds.
@@ -167,10 +167,14 @@ None.
 - 2026-12-23: Tools run through `tsx`, because Node's own type stripping cannot resolve extensionless imports. `npm run balance -- --bot random --games 200`. The 30-second test stays in the unit suite, so it fails if the simulation gets slow.
 - 2026-12-23: Bots draw from their own seeded stream, so a balance run repeats exactly.
 - 2026-12-23: The ten fixed games live in `tests/determinism`. Node results are pinned by a Vitest snapshot, and each browser project runs the same games from a test-only bundle and must match Node exactly. Lunch Rush taps join the fixed games in T1.6.
+- 2026-12-23: Content is typed TypeScript data in `src/content`, checked by `validateContent` in `npm run build` and in the unit tests. Errors read `file: FIELD[id].path: problem`. Content text lives in `src/content/strings.ts`.
+- 2026-12-23: Starting numbers for suppliers, staff, centres, rivals and dish effort balances are estimates, to be tuned by the balance runner. Only chicken rice and char kway teow have pairings so far, as M1 needs.
+- 2026-12-23: Content checks also enforce gap-free eras from 1965 to 2026, effort points adding to 10, two text versions for random events, and no pork or lard in a halal dish.
 
 ## Done
 
 - T0.1 Project setup.
 - T0.2 Simulation core.
+- T0.3 Content format.
 - T0.4 Balance runner.
 - T0.5 Same result everywhere.

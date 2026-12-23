@@ -6,14 +6,15 @@
   "description": "Pixel-art Singapore hawker business simulation.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && tsx tools/check-content.ts && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "lint": "tsx tools/lint-sim.ts",
-    "balance": "tsx tools/balance.ts"
+    "balance": "tsx tools/balance.ts",
+    "content": "tsx tools/check-content.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"
