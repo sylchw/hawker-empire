@@ -1,0 +1,76 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ten fixed games match their recorded results in Node 1`] = `
+[
+  {
+    "cashCents": 3125200,
+    "hash": "bb146fe9",
+    "month": 624,
+    "name": "2015-passive-24",
+    "rewards": 21,
+  },
+  {
+    "cashCents": 8046896,
+    "hash": "91dcd9b6",
+    "month": 624,
+    "name": "2015-pricing-24",
+    "rewards": 21,
+  },
+  {
+    "cashCents": 53186692,
+    "hash": "199af1b3",
+    "month": 744,
+    "name": "2015-full",
+    "rewards": 140,
+  },
+  {
+    "cashCents": 2219250,
+    "hash": "d798b947",
+    "month": 408,
+    "name": "1997-passive-24",
+    "rewards": 18,
+  },
+  {
+    "cashCents": 32790395,
+    "hash": "05eacdc1",
+    "month": 744,
+    "name": "1997-full",
+    "rewards": 310,
+  },
+  {
+    "cashCents": 1431350,
+    "hash": "d740919b",
+    "month": 120,
+    "name": "1965-passive-120",
+    "rewards": 120,
+  },
+  {
+    "cashCents": 10632337,
+    "hash": "434c5d43",
+    "month": 744,
+    "name": "1965-full",
+    "rewards": 657,
+  },
+  {
+    "cashCents": -2074200,
+    "hash": "9e209195",
+    "month": 636,
+    "name": "2015-unicode-seed",
+    "rewards": 8,
+  },
+  {
+    "cashCents": -31363731,
+    "hash": "d0de0efa",
+    "month": 624,
+    "name": "2015-cheap",
+    "rewards": 0,
+  },
+  {
+    "cashCents": 1867660922,
+    "hash": "9363116b",
+    "month": 432,
+    "name": "1997-empty-seed",
+    "rewards": 48,
+  },
+]
+`;

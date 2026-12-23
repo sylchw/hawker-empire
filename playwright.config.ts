@@ -6,6 +6,7 @@ const firefoxLaunch = { env: { ...process.env, MOZ_DISABLE_CONTENT_SANDBOX: '1' 
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  globalSetup: './tests/e2e/global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: 'list',

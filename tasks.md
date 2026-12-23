@@ -20,7 +20,7 @@
   Done when: an invalid content file fails the build with a message naming the file and field.
 - [x] **T0.4 Balance runner.** A headless script that plays many seeded games with a chosen bot and prints survival, cash and growth. Start with the Passive and Random bots. Needs T0.2.
   Done when: 1,000 games of 24 months finish in under 30 seconds.
-- [ ] **T0.5 Same result everywhere.** Run ten fixed games in Node, Chromium, WebKit and Firefox and compare final states. Needs T0.2.
+- [x] **T0.5 Same result everywhere.** Run ten fixed games in Node, Chromium, WebKit and Firefox and compare final states. Needs T0.2.
   Done when: all ten match in all four, as part of the test run.
 - [ ] **T0.6 Sprite pipeline.** Turn text-grid sprites into a drawn sheet with palette checking and a contact-sheet page. Include one person, one stall and one dish. Needs T0.1.
   Done when: a sprite with the wrong size or an unknown colour fails the tests, and the contact sheet shows all three.
@@ -166,9 +166,11 @@ None.
 - 2026-12-23: Month 0 is January 1965 for every situation. Month-end costs are a placeholder until T1.2.
 - 2026-12-23: Tools run through `tsx`, because Node's own type stripping cannot resolve extensionless imports. `npm run balance -- --bot random --games 200`. The 30-second test stays in the unit suite, so it fails if the simulation gets slow.
 - 2026-12-23: Bots draw from their own seeded stream, so a balance run repeats exactly.
+- 2026-12-23: The ten fixed games live in `tests/determinism`. Node results are pinned by a Vitest snapshot, and each browser project runs the same games from a test-only bundle and must match Node exactly. Lunch Rush taps join the fixed games in T1.6.
 
 ## Done
 
 - T0.1 Project setup.
 - T0.2 Simulation core.
 - T0.4 Balance runner.
+- T0.5 Same result everywhere.
