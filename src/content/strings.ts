@@ -124,6 +124,11 @@ export const STRINGS: Readonly<Record<string, string>> = {
 
   'reward.profitableMonth': 'A profitable month',
   'reward.eventResult': 'You made the call',
+  'reward.wonStall': 'You won the stall',
+
+  'news.leaseRenewed': 'Your three-year lease has been renewed at the same rent.',
+  'news.leaseRenewedLower': 'Your three-year lease has been renewed, and the rent has come down.',
+  'news.leaseRenewedHigher': 'Your three-year lease has been renewed at a higher rent.',
 };
 
 /** Looks up content text; unknown keys show as themselves so a gap is visible, and the content check catches it. */

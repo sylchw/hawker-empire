@@ -1,0 +1,116 @@
+.bid-sheet {
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+
+.bid-centres {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+@media (min-width: 900px) {
+  .bid-centres {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.bid-centre {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: 10px 12px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--paper, #f7f2e7);
+  border: 2px solid var(--ink, #2b1d2e);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.bid-centre[aria-checked='true'] {
+  background: var(--gold, #f2c14e);
+}
+
+.bid-centre:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.bid-stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 8px;
+}
+
+.bid-stepper button {
+  min-width: 48px;
+  min-height: 48px;
+  font-size: 1.4rem;
+  border: 2px solid var(--ink, #2b1d2e);
+  border-radius: 8px;
+  background: var(--paper, #f7f2e7);
+  color: inherit;
+}
+
+.bid-stepper output {
+  min-width: 7ch;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.bid-label {
+  font-weight: 700;
+}
+
+.bid-risk-high {
+  font-weight: 700;
+}
+
+.bid-risk-wild {
+  font-weight: 700;
+  color: var(--red, #b3261e);
+}
+
+.bid-envelopes ol {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.bid-envelopes li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border: 2px solid var(--ink, #2b1d2e);
+  border-radius: 6px;
+  background: var(--cream, #fff4dc);
+  animation: envelope-open 0.25s ease-out;
+}
+
+.bid-envelopes li.mine {
+  background: var(--gold, #f2c14e);
+}
+
+.bid-outcome {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+@keyframes envelope-open {
+  from {
+    transform: scaleY(0.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bid-envelopes li {
+    animation: none;
+  }
+}

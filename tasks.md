@@ -51,7 +51,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: tickets fit the player's state even while losing money, and Coming up is never empty.
 - [ ] **T1.10 Tricks of the trade.** The know-how bar, pick one of three, eight tricks, three slots and three levels. Needs T1.5, T1.6.
   Done when: the runner shows at least two different sets that each clearly beat having none.
-- [ ] **T1.11 Stall bidding.** Choose from three centres, see the assessed rent and footfall, place a sealed bid, win or lose, then try again. Envelopes open from lowest to highest. Needs T1.2, T1.5.
+- [x] **T1.11 Stall bidding.** Choose from three centres, see the assessed rent and footfall, place a sealed bid, win or lose, then try again. Envelopes open from lowest to highest. Needs T1.2, T1.5.
   Done when: overbidding is possible, visibly risky, and lasts for the three-year term.
 - [ ] **T1.12 First hire.** Two candidates with trade-offs, wages, fatigue and quitting. Needs T1.2.
   Done when: hiring too early and hiring too late both cost the player.
@@ -191,6 +191,8 @@ None.
 - 2026-12-23: Safari's tracking prevention clears script-written storage after 7 days of Safari use with no tap, click or typing on the site. Home-screen web apps are exempt. The game suggests a backup code or adding it to the home screen after one hour of play.
 - 2026-12-23: The app autosaves slot 1 after every applied action, so a closed tab loses at most part of a month. On return the ticker shows the resume line until the next month ends. `?new` starts a fresh run. The "Next:" part of the resume line waits for Coming up in T1.9.
 - 2026-12-23: Each simulation event appears as a decision sheet. After the choice comes an outcome sheet, and Sourced events add a "What really happened" note. The ticker shows the latest news warning.
+- 2026-12-23: Bidding: a tender lists every open centre with its assessed rent, footfall and last winning bid. Two to five rival envelopes come from the rivals stream at 55% to 125% of the last winning bid, and a tie goes to the rival. The winning bid is the rent for 36 months. Renewal drops to the assessed rent before November 2024, and by half the gap from then on. Set-up for a new stall is $10,400 at the 2025 price level, which is $7,488 in 2015. Bids range from 20% to 1,000% of the assessed rent.
+- 2026-12-23: The bid screen shows the break-even plates a day for the bid and a risk line (careful, high or very high). Envelopes open lowest first, with a pause before the last, and the result states the real gap ("You lost the bid by $40"). An open tender pauses the clock. `?bid` opens a tender for testing. Runs still start with a stall until the opening in T1.16.
 
 ## Done
 
@@ -208,3 +210,4 @@ None.
 - T1.3 Clock and controls.
 - T1.4 The living stall.
 - T1.15 Saving.
+- T1.11 Stall bidding.

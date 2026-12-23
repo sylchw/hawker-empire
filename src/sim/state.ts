@@ -1,6 +1,8 @@
 import { MARKET } from '../content/market';
 import { SITUATIONS, type SituationId } from '../content/situations';
-import { monthIndex } from './calendar';
+import { BIDDING } from '../content/bidding';
+import type { BidResult, Tender } from './bidding';
+import { monthIndex, yearOf } from './calendar';
 import { rentFor, type Ledger, type Reason } from './ledger';
 import { newEventState, startMonth, type ActiveEffect, type EventState } from './events';
 import { seedRng, Stream, type RngState } from './rng';
@@ -11,6 +13,9 @@ export interface Stall {
   readonly centre: string;
   readonly dish: string;
   readonly rentCents: number;
+  /** The rent bid that won the stall, or the renewed rent. */
+  readonly bidCents: number;
+  readonly leaseEndMonth: number;
 }
 
 export interface MonthReport {
@@ -51,7 +56,14 @@ export interface GameState {
   readonly closed: boolean;
   readonly finished: boolean;
   readonly events: EventState;
+  readonly tender: Tender | null;
+  readonly lastBid: BidResult | null;
   readonly rng: RngState;
+}
+
+function startStall(centre: string, dish: string, month: number): Stall {
+  const rentCents = rentFor(centre, yearOf(month));
+  return { centre, dish, rentCents, bidCents: rentCents, leaseEndMonth: month + BIDDING.leaseMonths };
 }
 
 export function newGame(situation: SituationId, seed: string): GameState {
@@ -68,13 +80,15 @@ export function newGame(situation: SituationId, seed: string): GameState {
     cashCents: s.startCashCents,
     priceCents: s.startPriceCents,
     reputation: MARKET.startReputation,
-    stall: { centre: s.startCentre, dish: s.startDish, rentCents: rentFor(s.startCentre, s.startYear) },
+    stall: startStall(s.startCentre, s.startDish, month),
     staffWagesCents: 0,
     lastReport: null,
     negativeMonths: 0,
     closed: false,
     finished: false,
     events,
+    tender: null,
+    lastBid: null,
     rng: { ...rng, events: eventRng.state() },
   };
 }
