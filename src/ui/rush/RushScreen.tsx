@@ -32,13 +32,18 @@ function Picture({ name, scale }: { name: string; scale: number }) {
 interface Props {
   readonly state: GameState;
   readonly mode: 'normal' | 'relaxed';
-  readonly onDone: (taps: readonly RushTap[]) => void;
+  readonly onDone: (taps: readonly RushTap[], run: RushRun) => void;
+  /** Shorter practice rush; nothing is sent to the simulation. */
+  readonly practiceMs?: number;
 }
 
 type Phase = { kind: 'count'; step: number } | { kind: 'play' } | { kind: 'paused' } | { kind: 'over' };
 
-export function RushScreen({ state, mode, onDone }: Props) {
-  const setup = useMemo(() => setupFor(mode, rushPrep(state)), [state, mode]);
+export function RushScreen({ state, mode, onDone, practiceMs }: Props) {
+  const setup = useMemo(() => {
+    const base = setupFor(mode, rushPrep(state));
+    return practiceMs ? { ...base, durationMs: practiceMs } : base;
+  }, [state, mode, practiceMs]);
   const orders = useMemo(() => rushOrders(state, mode).orders, [state, mode]);
   const dish = state.stall?.dish ?? FALLBACK_DISH;
   const [phase, setPhase] = useState<Phase>({ kind: 'count', step: 0 });
@@ -76,7 +81,7 @@ export function RushScreen({ state, mode, onDone }: Props) {
       setNow(ms);
       if (ms >= setup.durationMs) {
         setPhase({ kind: 'over' });
-        onDone(taps.current);
+        onDone(taps.current, runRef.current);
         return;
       }
       id = requestAnimationFrame(frame);

@@ -3,6 +3,8 @@ export const OPENING = {
   /** The weekend community fair, before the player has a stall. */
   fairCentre: 'quietNewTown',
   fairMonths: 2,
+  /** Practice Lunch Rush at the end of the first month; pays nothing. */
+  practiceMs: 10_000,
   /** Demand at the fair, and at weekend markets after it ends while still without a stall. */
   fairDemandPct: 60,
   afterFairDemandPct: 15,

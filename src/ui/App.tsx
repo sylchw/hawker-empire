@@ -7,6 +7,7 @@ import type { BidResult } from '../sim/bidding';
 import { BidScreen } from './bidding/BidScreen';
 import { RushResult } from './rush/RushResult';
 import { RushScreen } from './rush/RushScreen';
+import { PracticeResult, PRACTICE_ID, practiceDecision } from './rush/practice';
 import { PANELS } from './panels';
 import { OPENING } from '../content/opening';
 import { runOver, startMonthOf } from '../sim/opening';
@@ -25,10 +26,12 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
   const fx = useMemo(() => createFxController(), []);
   const [keepGoing, setKeepGoing] = useState(false);
   const overRef = useRef(false);
+  const practiceRef = useRef(false);
+  const [practice, setPractice] = useState<'offered' | 'playing' | { served: number; streak: number } | 'done' | null>(null);
   const { model, setSpeed, enqueue: queueDecisions, answer, dispatch, takeRewards, finishRush } = useGame(
     () => start.model,
     autosave,
-    () => fx.holdsClock() || overRef.current,
+    () => fx.holdsClock() || overRef.current || practiceRef.current,
   );
   const over = runOver(model.state) && !keepGoing;
   overRef.current = over;
@@ -48,11 +51,18 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
   const bidding = model.state.tender !== null || (lastBid !== null && lastBid.won && lastBid !== seenWin && lastBid.month === model.state.month);
   const shell = useRef<HTMLDivElement>(null);
   const current = model.pending[0];
+  practiceRef.current = practice === 'playing' || (typeof practice === 'object' && practice !== null);
+
+  useEffect(() => {
+    if (practice !== null || !model.state.stall?.fair || monthsIn !== 1 || !start.model.state.stall?.fair) return;
+    setPractice('offered');
+    queueDecisions([practiceDecision()]);
+  }, [monthsIn, practice]);
 
   // Background is inert while a decision is open.
   useEffect(() => {
-    shell.current?.toggleAttribute('inert', current !== undefined || bidding || rushing || over);
-  }, [current, bidding, rushing, over]);
+    shell.current?.toggleAttribute('inert', current !== undefined || bidding || rushing || over || practiceRef.current);
+  }, [current, bidding, rushing, over, practice]);
 
   useEffect(() => {
     if (model.rewards.length === 0 && report === seenReport.current) return;
@@ -94,6 +104,15 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
       </div>
       <EffectsLayer controller={fx} />
       {over && <Summary state={model.state} onRestart={onRestart} onKeepGoing={() => setKeepGoing(true)} />}
+      {practice === 'playing' && (
+        <RushScreen
+          state={model.state}
+          mode="normal"
+          practiceMs={OPENING.practiceMs}
+          onDone={(_taps, run) => setPractice({ served: run.served, streak: run.bestStreak })}
+        />
+      )}
+      {typeof practice === 'object' && practice !== null && <PracticeResult served={practice.served} streak={practice.streak} onClose={() => setPractice('done')} />}
       {model.playing !== null && (
         <RushScreen
           key={model.state.month}
@@ -106,12 +125,13 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
         />
       )}
       {rushResult && model.playing === null && model.state.rush.last && <RushResult summary={model.state.rush.last} onClose={() => setRushResult(false)} />}
-      {!over && !rushing && current && (
+      {!over && !rushing && !practiceRef.current && current && (
         <DecisionSheet
           key={current.id}
           decision={current}
           onChoose={(id) => {
             if (current.rush && id === 'delegate') setRushResult(true);
+            if (current.id === PRACTICE_ID) setPractice(id === 'try' ? 'playing' : 'done');
             answer(id);
           }}
         />

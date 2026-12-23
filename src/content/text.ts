@@ -160,6 +160,15 @@ export const UI_TEXT = {
     replaces: (name: string) => `Replaces ${name}`,
     skip: 'Not now',
   },
+  practice: {
+    title: 'Try a Lunch Rush',
+    body: 'The lunch crowd is coming. Tap the plate each customer wants. This one is 10 seconds and just for practice.',
+    try: 'Try it now',
+    skip: 'Skip practice',
+    resultTitle: 'Practice over',
+    result: 'You served {served}, best streak {streak}. Real rushes come every few months and earn money.',
+    done: 'Back to the fair',
+  },
   rush: {
     offerTitle: 'Lunch Rush!',
     offerBody: 'The office crowd is coming. Serve them yourself for up to {top} of your usual pay, or let the staff handle it for half.',

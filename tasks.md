@@ -82,7 +82,7 @@ If a task changes the simulation, raise the rules version, keep existing saves l
   Done when: over 1,000 games, Balanced finishes its first quick ticket by month 4 in at least 80%, and counting ignores tickets that were replaced.
 - [x] **T1.22 Never lose a run by accident.** `startOpening` in `src/ui/persist.ts` deletes slot 1 without asking. Ask first, naming the run's date and cash, with "Keep my run" as the main choice.
   Done when: a browser test cancels and still has the old run, then confirms and gets a new one, and the scrapbook survives both.
-- [ ] **T1.23 Practice Lunch Rush in the opening.** The first rush offer comes 3 to 5 months in, but `docs/game_design.md` section 2 promises a 10-second practice at 0:30. It pays nothing, so balance does not move.
+- [x] **T1.23 Practice Lunch Rush in the opening.** The first rush offer comes 3 to 5 months in, but `docs/game_design.md` section 2 promises a 10-second practice at 0:30. It pays nothing, so balance does not move.
   Done when: a new player can tap in a rush within 45 seconds of choosing a situation, it can be skipped, and the fixed games and balance runs are unchanged.
 - [ ] **T1.24 Make Lunch Rush feel good.** `RushScreen.tsx` has no sound, vibration, customers or streak effects. Add a serve sound that rises with the streak, a wrong-plate sound, a short buzz where the phone allows it, a customer who steps up and leaves happy, flames when on fire, and a clear Last Orders moment.
   Done when: every tap gets a sight and sound response within 100 ms, the FX, Sound and reduced motion settings all work, and the test at eight taps a second still loses none.
@@ -185,6 +185,7 @@ None.
 
 ## Decisions
 
+- 2026-12-24: T1.23: at the end of the first fair month the game offers a 10-second practice Lunch Rush ("Try it now" first, "Skip practice"). It runs only in the screen and sends nothing to the simulation, so it pays nothing and fixed games, saves and balance are unchanged. In the browser test the first tap lands well inside 45 seconds of choosing a situation.
 - 2026-12-24: T1.22: choosing a dish while a run is saved asks first, naming the run's date and cash. "Keep my run" is the first, focused choice and returns to the title with Continue; "Start a new run" replaces slot 1. The scrapbook is untouched either way.
 - 2026-12-24: T1.21: the first plate target is 1,600, what the fair sells in a typical month (best of months 1 to 4 was 1,652 at p10 for Balanced). At 1,700 Balanced finished its first quick ticket by month 4 in only 81% of games; at 1,600 it is 97% over 1,000 games, counting only the opening ticket and never a replacement. Tickets with a number show progress ("1,450 of 1,600"), and an overdue ticket says "due now" in Coming up. Rules version 2: older saves are migrated by filling new fields from a fresh game, and the run then replays from that migrated state (`Run.base`).
 - 2026-12-24: T1.20: a tasting scrolls the tasters block to the top of the panel, then brings each new score and the final score into view as it appears, so a short phone screen follows the reveal.
