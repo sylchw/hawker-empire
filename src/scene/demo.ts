@@ -26,6 +26,7 @@ function report(attracted: number, unserved: number, walkedAway: number): MonthR
     cashBeforeCents: 1_000_000,
     cashAfterCents: 1_000_000 + ledger.leftCents,
     effects: [],
+    rivalNotes: [],
   };
 }
 

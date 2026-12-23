@@ -7,6 +7,7 @@ export * from './intmath';
 export * from './ledger';
 export * from './month';
 export * from './rewards';
+export * from './rivals';
 export * from './rng';
 export * from './run';
 export * from './state';

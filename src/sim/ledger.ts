@@ -33,6 +33,7 @@ export interface Ledger {
 
 export type ReasonKey =
   | 'customers'
+  | 'rivals'
   | 'price'
   | 'ingredients'
   | 'staff'
@@ -90,14 +91,16 @@ export function computeLedger(i: LedgerInput): Ledger {
 
 /**
  * Splits the profit change into causes that add up exactly.
+ * `rivalPlates` is the part of the plate change caused by rivals' appeal changing.
  * Volume is valued at last month's margin per plate; rate changes at this month's volume.
  */
-export function profitReasons(prev: Ledger, next: Ledger): Reason[] {
-  const dPlates = next.plates - prev.plates;
+export function profitReasons(prev: Ledger, next: Ledger, rivalPlates = 0): Reason[] {
+  const dPlates = next.plates - prev.plates - rivalPlates;
   const oldMargin = prev.priceCents - prev.ingredientPerPlateCents - prev.utilityPerPlateCents;
   const fixedUtilityChange = next.utilitiesCents - next.plates * next.utilityPerPlateCents - (prev.utilitiesCents - prev.plates * prev.utilityPerPlateCents);
   const all: Reason[] = [
     { key: 'customers', amountCents: dPlates * oldMargin },
+    { key: 'rivals', amountCents: rivalPlates * oldMargin },
     { key: 'price', amountCents: next.plates * (next.priceCents - prev.priceCents) },
     { key: 'ingredients', amountCents: -next.plates * (next.ingredientPerPlateCents - prev.ingredientPerPlateCents) },
     { key: 'utilities', amountCents: -(next.plates * (next.utilityPerPlateCents - prev.utilityPerPlateCents) + fixedUtilityChange) },
@@ -110,9 +113,9 @@ export function profitReasons(prev: Ledger, next: Ledger): Reason[] {
 }
 
 /** The three largest causes, plus one line for the rest so the total matches. */
-export function topReasons(prev: Ledger, next: Ledger, count = 3): Reason[] {
-  const order = ['customers', 'price', 'ingredients', 'utilities', 'staff', 'rent', 'service', 'other'];
-  const sorted = profitReasons(prev, next).sort((a, b) => {
+export function topReasons(prev: Ledger, next: Ledger, count = 3, rivalPlates = 0): Reason[] {
+  const order = ['customers', 'rivals', 'price', 'ingredients', 'utilities', 'staff', 'rent', 'service', 'other'];
+  const sorted = profitReasons(prev, next, rivalPlates).sort((a, b) => {
     const d = Math.abs(b.amountCents) - Math.abs(a.amountCents);
     return d !== 0 ? d : order.indexOf(a.key) - order.indexOf(b.key);
   });

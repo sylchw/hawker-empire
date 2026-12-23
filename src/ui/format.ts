@@ -11,3 +11,7 @@ export function formatCash(cents: number): string {
   const d = Math.round(Math.abs(cents) / 100);
   return `${cents < 0 ? '-' : ''}$${dollars.format(d)}`;
 }
+
+export function formatPrice(cents: number): string {
+  return `$${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, '0')}`;
+}

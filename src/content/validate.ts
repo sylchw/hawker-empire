@@ -1,4 +1,5 @@
 import { FIRST_YEAR, LAST_YEAR, SITUATIONS, type SituationId } from './situations';
+import type { FIGHTER_RULES, MASTER_RULES } from './rivals';
 import type { Centre, Dish, Era, EventDef, Ingredient, PriceCurve, Rival, Side, SourceRef, StaffCandidate, Supplier, Trait } from './types';
 
 export interface ContentFile<T> {
@@ -18,6 +19,7 @@ export interface ContentBundle {
   readonly staff: ContentFile<StaffCandidate>;
   readonly centres: ContentFile<Centre>;
   readonly rivals: ContentFile<Rival>;
+  readonly rivalRules: { readonly file: string; readonly fighter: typeof FIGHTER_RULES; readonly master: typeof MASTER_RULES; readonly textKeys: readonly string[] };
   readonly sources: ContentFile<SourceRef>;
   readonly events: ContentFile<EventDef>;
   readonly strings: { readonly file: string; readonly values: Readonly<Record<string, string>> };
@@ -184,6 +186,22 @@ export function validateContent(b: ContentBundle): ContentError[] {
     c.int(f, `${at}.pricePct`, r.pricePct, 1, 300);
     year(f, `${at}.fromYear`, r.fromYear);
   });
+
+  const rr = b.rivalRules;
+  const f = rr.fighter;
+  const m = rr.master;
+  for (const [k, v] of Object.entries({ ...f, startCashLow: f.startCashPlates[0], startCashHigh: f.startCashPlates[1] })) {
+    if (typeof v === 'number') c.int(rr.file, `FIGHTER_RULES.${k}`, v, 0, 100_000);
+  }
+  if (f.startCashPlates[0] > f.startCashPlates[1]) c.at(rr.file, 'FIGHTER_RULES.startCashPlates', 'low end is above high end');
+  if (f.floorPct >= f.warTriggerPct) c.at(rr.file, 'FIGHTER_RULES.floorPct', 'must be below warTriggerPct');
+  if (f.warTriggerPct >= f.ceaseFirePct) c.at(rr.file, 'FIGHTER_RULES.ceaseFirePct', 'must be above warTriggerPct');
+  for (const [k, v] of Object.entries(m)) if (typeof v === 'number') c.int(rr.file, `MASTER_RULES.${k}`, v, 0, 100_000);
+  m.staminaQuality.forEach(([x, y], i) => {
+    c.int(rr.file, `MASTER_RULES.staminaQuality[${i}]`, x, 0, 100);
+    c.int(rr.file, `MASTER_RULES.staminaQuality[${i}]`, y, 0, 200);
+  });
+  for (const key of rr.textKeys) c.text(rr.file, 'RIVAL_TEXT_KEYS', key);
 
   const sourceKeys = new Set<string>();
   b.sources.items.forEach((s, i) => {
