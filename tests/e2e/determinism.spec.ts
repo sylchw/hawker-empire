@@ -4,7 +4,7 @@ import { DETERMINISM_BUNDLE } from './global-setup';
 
 test('ten fixed games match Node exactly', async ({ page }) => {
   const expected = runFixedGames();
-  await page.goto('/');
+  await page.goto('/?new');
   await page.addScriptTag({ path: DETERMINISM_BUNDLE });
   const actual = await page.evaluate(() => (globalThis as unknown as { hawkerDeterminism: () => FixedResult[] }).hawkerDeterminism());
   expect(actual).toHaveLength(10);

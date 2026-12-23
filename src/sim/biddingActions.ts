@@ -27,7 +27,7 @@ export function applyBidding(state: GameState, action: BidAction): ActionResult 
       const { min, max } = bidLimits(offer);
       const bid = action.bidCents;
       if (!Number.isSafeInteger(bid) || bid < min || bid > max) return { ok: false, error: 'bad-bid' };
-      const setup = state.stall ? 0 : setupCostCents(state.month);
+      const setup = state.stall && !state.stall.fair ? 0 : setupCostCents(state.month);
       if (state.cashCents < setup) return { ok: false, error: 'cannot-afford-setup' };
       const rng = new Stream(state.rng.rivals);
       const result = resolveBid(offer, state.month, bid, rng);
@@ -53,7 +53,7 @@ export function applyBidding(state: GameState, action: BidAction): ActionResult 
 
 /** At the end of a three-year term the rent resets by the renewal rule in force that month. */
 export function renewLease(stall: Stall | null, month: number): { stall: Stall | null; news: string | null } {
-  if (!stall || month < stall.leaseEndMonth) return { stall, news: null };
+  if (!stall || stall.fair || month < stall.leaseEndMonth) return { stall, news: null };
   const assessed = rentFor(stall.centre, yearOf(month));
   const rentCents = renewalRentCents(stall.rentCents, assessed, month);
   return {

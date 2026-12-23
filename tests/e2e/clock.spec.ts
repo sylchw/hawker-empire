@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('1x takes about 20 seconds per month', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?new');
   await expect(date(page)).toHaveText('Jan 2015');
   await speed(page, '1×').click();
   await expect(speed(page, '1×')).toHaveAttribute('aria-pressed', 'true');
@@ -19,13 +19,13 @@ test('1x takes about 20 seconds per month', async ({ page }) => {
 });
 
 test('the clock does not run until a speed is picked', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?new');
   await page.clock.runFor(60_000);
   await expect(date(page)).toHaveText('Jan 2015');
 });
 
 test('4x takes about 5 seconds per month', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?new');
   await speed(page, '4×').click();
   await page.clock.runFor(4_500);
   await expect(date(page)).toHaveText('Jan 2015');
@@ -34,7 +34,7 @@ test('4x takes about 5 seconds per month', async ({ page }) => {
 });
 
 test('pause stops the month timer', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?new');
   await speed(page, '1×').click();
   await page.clock.runFor(10_000);
   await speed(page, 'Pause').click();
@@ -47,7 +47,7 @@ test('pause stops the month timer', async ({ page }) => {
 });
 
 test('keyboard shortcuts pick the speed', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?new');
   await page.clock.runFor(100);
   await page.keyboard.press('3');
   await expect(speed(page, '4×')).toHaveAttribute('aria-pressed', 'true');
@@ -60,7 +60,7 @@ test('keyboard shortcuts pick the speed', async ({ page }) => {
 });
 
 test('a decision pauses the clock and answering resumes the same speed', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?new');
   await speed(page, '4×').click();
   await page.clock.runFor(2_000);
   await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'Supplies' }).click();

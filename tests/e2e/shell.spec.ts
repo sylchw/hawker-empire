@@ -45,7 +45,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('shell fits the viewport with large touch targets', async ({ page }, info) => {
-  await page.goto('/');
+  await page.goto('/?new');
   await expect(page.getByRole('heading', { name: 'Hawker Empire' })).toBeAttached();
   await expect(page.getByRole('navigation', { name: 'Screens' }).getByRole('button')).toHaveCount(5);
   await expectNoOverflow(page);
@@ -54,7 +54,7 @@ test('shell fits the viewport with large touch targets', async ({ page }, info) 
 });
 
 test('scene scales by whole numbers', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?new');
   const ratio = await page.locator('.scene canvas').evaluate((c: HTMLCanvasElement) => {
     const r = c.getBoundingClientRect();
     return { x: r.width / c.width, y: r.height / c.height };
@@ -88,7 +88,7 @@ test('decision sheet traps focus and cannot be dismissed by accident', async ({ 
 });
 
 test('dev button opens the sheet', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?new');
   await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'Supplies' }).click();
   await page.getByRole('button', { name: 'Open demo decision' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();

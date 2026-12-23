@@ -61,7 +61,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: every effect starts and ends on the right month, only Sourced notes are shown, and no random card repeats before the deck is used up.
 - [x] **T1.15 Saving.** Autosave each month, three slots, a separate scrapbook, and an export and import code. On return, one line says where the player left off and what is next. Needs T0.2.
   Done when: closing the tab at any point loses at most one month, and deleting a run keeps the scrapbook.
-- [ ] **T1.16 Start, first two minutes and ending.** Title screen, situation choice with 1997 and 1965 marked as coming, the opening from the design (with the two M1 dishes to choose from), a guided first three months, failure, and a 24-month summary with a one-tap restart. Needs T1.6, T1.7, T1.9, T1.11, T1.14.
+- [x] **T1.16 Start, first two minutes and ending.** Title screen, situation choice with 1997 and 1965 marked as coming, the opening from the design (with the two M1 dishes to choose from), a guided first three months, failure, and a 24-month summary with a one-tap restart. Needs T1.6, T1.7, T1.9, T1.11, T1.14.
   Done when: the first coin lands within 20 seconds of choosing a situation, the first dish score within 90, and a full run from title to summary passes as an automated test at both screen sizes.
 - [ ] **T1.17 First balance pass.** Add the Cheapskate, Quality First and Balanced bots, and measure reward gaps. Needs T1.1 to T1.14.
   Done when: all five bots are inside the M1 bands, and Balanced is inside the reward rhythm limits, in `docs/game_design.md`.
@@ -208,6 +208,8 @@ None.
 - 2026-12-23: Order tickets: one quick (1 to 3 months), one medium (6 to 12) and one long (24 to 36) ticket are live at once, drawn on the tricks stream from ten templates whose conditions fit the player's state. Losing players get recovery tickets. Rewards are 8%, 15% and 40% of last month's profit, with a $200 floor. At most one ticket is stamped a month, and over 400 runs no two finished together. A helper card is armed until the next Lunch Rush and counts as a rush upgrade. Coming up draws on tickets, the next rush, lease renewal and event warnings, and always shows at least two items.
 - 2026-12-23: Tricks: the know-how bar is `state.knowHow`. When it fills, a pick of three arrives every 2 to 3 months, and it must be answered before the month ends. There are 3 slots, 3 levels and 8 tricks: Secret chilli, Second wok, Quick hands, Kopi for the queue, Early market run, Handwritten sign, Night owl and Nothing wasted. Tricks that need goodwill, news timing, rival delay or buzz come in M2. Handwritten sign gives customers for now, because there is no heritage stat yet. Second wok and Quick hands feed Lunch Rush. Over 200 runs, set A (Second wok, Quick hands, Kopi for the queue) beats no tricks by 33% median cash, and set B (Night owl, Early market run, Nothing wasted) beats it by 40% (`tools/trickSets.ts`). The balance runner and the neutral-stall test decline tricks so they measure one system at a time.
 - 2026-12-23: The ticket test now counts tickets finished, not tickets that left the list, because a recovery ticket can replace a live one in the same month.
+- 2026-12-23: Opening: `/` shows the title, with 2015 playable and 1997 and 1965 marked as coming. Choosing a dish sends an `openRun` action, which puts the run at the community fair: the quiet new-town centre, no rent, for 2 months. The clock starts at 1×. When the fair ends, a tender opens every month until a stall is won, and set-up is paid on winning. Before the first report, coins pop at an expected 3,000 plates a month, so the first coin lands in about 2 seconds. Tips for the first three months sit at the top of the panel, with Show me and Skip tips. After 24 months, or on closing, a summary shows cash, best month, tickets, tricks and a true near miss (the next round $10,000, or the gap to breaking even), with Play again and Keep playing. Links with `?new`, `?bid`, `?rush`, `?sheet` or `?scene` skip the title for testing.
+- 2026-12-23: Not yet in the opening: the 10-second practice Lunch Rush at 0:30 and a third family dish. The first rush offer arrives after 3 to 5 months instead.
 
 ## Done
 
@@ -234,3 +236,4 @@ None.
 - T1.6 Lunch Rush.
 - T1.9 Order tickets and Coming up.
 - T1.10 Tricks of the trade.
+- T1.16 Start, first two minutes and ending.

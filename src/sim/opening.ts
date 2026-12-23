@@ -1,0 +1,33 @@
+import { OPENING } from '../content/opening';
+import { SITUATIONS } from '../content/situations';
+import type { ActionResult } from './actions';
+import { openTender } from './bidding';
+import { monthIndex } from './calendar';
+import type { GameState } from './state';
+
+export type OpeningAction = { readonly type: 'openRun'; readonly dish: string };
+
+export const startMonthOf = (state: GameState): number => monthIndex(SITUATIONS[state.situation].startYear, 1);
+
+/** Starts the run at the fair with the chosen family dish. Only allowed before the first month ends. */
+export function applyOpening(state: GameState, action: OpeningAction): ActionResult {
+  if (state.month !== startMonthOf(state) || state.lastReport) return { ok: false, error: 'run-started' };
+  if (!(OPENING.dishes as readonly string[]).includes(action.dish)) return { ok: false, error: 'bad-dish' };
+  return {
+    ok: true,
+    state: {
+      ...state,
+      stall: { centre: OPENING.fairCentre, dish: action.dish, rentCents: 0, bidCents: 0, leaseEndMonth: state.month + OPENING.fairMonths, fair: true },
+    },
+    rewards: [],
+  };
+}
+
+/** At the start of a month: once the fair has run its course, a tender opens until a stall is won. */
+export function fairTender(state: GameState): GameState {
+  const s = state.stall;
+  if (!s?.fair || state.month < s.leaseEndMonth || state.tender) return state;
+  return { ...state, tender: openTender(state.month), lastBid: null };
+}
+
+export const runOver = (state: GameState): boolean => state.closed || state.month - startMonthOf(state) >= OPENING.runMonths;

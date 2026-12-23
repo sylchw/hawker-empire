@@ -1,0 +1,98 @@
+.title {
+  min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 24px);
+  background: var(--night-blue);
+  color: var(--cream);
+  overflow-y: auto;
+}
+
+.title h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  color: var(--yolk);
+}
+
+.title h2 {
+  margin: 24px 0 8px;
+  font-size: 1.1rem;
+}
+
+.title-cards {
+  display: grid;
+  gap: 12px;
+  max-width: 900px;
+}
+
+@media (min-width: 900px) {
+  .title {
+    padding: 48px;
+  }
+
+  .title-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.title-card {
+  display: grid;
+  gap: 6px;
+  min-height: 88px;
+  padding: 14px;
+  text-align: left;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.title-card:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.title-card em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--plum);
+}
+
+.title-continue {
+  margin-top: 12px;
+  padding: 12px 24px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--yolk);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.title-scrapbook {
+  margin-top: 24px;
+  opacity: 0.85;
+}
+
+.guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--yolk);
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.guide p {
+  flex: 1 1 200px;
+  margin: 0;
+}
+
+.guide button,
+.summary-list + p + .sheet-choices button {
+  padding: 0 12px;
+}
+
+.summary-list {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}

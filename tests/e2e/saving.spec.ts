@@ -24,6 +24,7 @@ test('closing the tab at any point loses at most one month', async ({ page }) =>
     await playFor(page, stop);
     const before = toIndex((await date(page).textContent()) ?? '');
     await page.goto('/');
+    await page.getByRole('button', { name: 'Continue' }).click();
     await expect(date(page)).not.toHaveText('');
     const after = toIndex((await date(page).textContent()) ?? '');
     expect(before - after).toBeLessThanOrEqual(1);

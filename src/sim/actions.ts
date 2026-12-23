@@ -5,6 +5,7 @@ import { FINAL_MONTH, yearOf } from './calendar';
 import { applyBidding, renewLease } from './biddingActions';
 import { choose, modifiersAt, startMonth } from './events';
 import { computeLedger, topReasons } from './ledger';
+import { applyOpening, fairTender, type OpeningAction } from './opening';
 import { applyRush, offerRush, type RushAction } from './lunchRush';
 import { offerCostPct } from './offer';
 import { monthDemand, nextReputation } from './month';
@@ -35,7 +36,8 @@ export type Action =
   | TicketAction
   | RecipeAction
   | RushAction
-  | TrickAction;
+  | TrickAction
+  | OpeningAction;
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -88,6 +90,8 @@ export function applyAction(state: GameState, action: Action): ActionResult {
       return applyTicketAction(state, action);
     case 'pickTrick':
       return applyTrick(state, action);
+    case 'openRun':
+      return applyOpening(state, action);
     case 'endMonth':
       if (state.events.pending.length > 0 || state.rush.offer || state.tricks.offer) return { ok: false, error: 'decision-pending' };
       return endMonth(state);
@@ -181,5 +185,5 @@ function endMonth(state: GameState): ActionResult {
   };
   const rewards: RewardMoment[] = report.profitCents > 0 ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: report.profitCents }] : [];
   const ticketed = finished ? { state: next, rewards: [] } : stepTickets(next, report);
-  return { ok: true, state: finished ? next : offerRush(ticketed.state), rewards: [...rewards, ...best.rewards, ...ticketed.rewards] };
+  return { ok: true, state: finished ? next : fairTender(offerRush(ticketed.state)), rewards: [...rewards, ...best.rewards, ...ticketed.rewards] };
 }

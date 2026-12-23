@@ -25,6 +25,8 @@ export interface Stall {
   /** The rent bid that won the stall, or the renewed rent. */
   readonly bidCents: number;
   readonly leaseEndMonth: number;
+  /** Set while selling at the opening fair, before a stall is won. */
+  readonly fair?: true;
 }
 
 export interface MonthReport {

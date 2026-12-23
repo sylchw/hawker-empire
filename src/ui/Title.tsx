@@ -1,0 +1,62 @@
+import { useState } from 'preact/hooks';
+import { OPENING } from '../content/opening';
+import { text } from '../content/strings';
+import { GAME_TITLE, UI_TEXT } from '../content/text';
+import { DISHES } from '../content/dishes';
+import './title.css';
+
+const T = UI_TEXT.title;
+const D = UI_TEXT.dishChoice;
+
+interface Props {
+  readonly canContinue: boolean;
+  readonly pairings: number;
+  readonly onContinue: () => void;
+  readonly onStart: (dish: string) => void;
+}
+
+export function Title({ canContinue, pairings, onContinue, onStart }: Props) {
+  const [choosing, setChoosing] = useState(false);
+  if (choosing) {
+    return (
+      <main class="title">
+        <h1>{D.title}</h1>
+        <p>{D.body}</p>
+        <div class="title-cards">
+          {OPENING.dishes.map((id) => (
+            <button type="button" class="title-card" key={id} onClick={() => onStart(id)}>
+              <strong>{text(DISHES.find((d) => d.id === id)!.name)}</strong>
+              <span>{D.dishes[id]}</span>
+            </button>
+          ))}
+        </div>
+      </main>
+    );
+  }
+  return (
+    <main class="title">
+      <h1>{GAME_TITLE}</h1>
+      <p>{T.tagline}</p>
+      {canContinue && (
+        <button type="button" class="title-continue" onClick={onContinue}>
+          {T.continue}
+        </button>
+      )}
+      <h2>{T.choose}</h2>
+      <div class="title-cards">
+        <button type="button" class="title-card" onClick={() => setChoosing(true)}>
+          <strong>{T.situations.s2015.name}</strong>
+          <span>{T.situations.s2015.blurb}</span>
+        </button>
+        {(['s1997', 's1965'] as const).map((k) => (
+          <button type="button" class="title-card" key={k} disabled aria-disabled="true">
+            <strong>{T.situations[k].name}</strong>
+            <span>{T.situations[k].blurb}</span>
+            <em>{T.coming}</em>
+          </button>
+        ))}
+      </div>
+      <p class="title-scrapbook">{T.scrapbook.replace('{n}', String(pairings))}</p>
+    </main>
+  );
+}
