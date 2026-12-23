@@ -34,7 +34,7 @@ export function ReportPanel(props: PanelProps) {
   );
 }
 
-function Report({ model }: PanelProps) {
+function Report({ model, dispatch }: PanelProps) {
   const { state } = model;
   const r = state.lastReport;
   if (!r) return <p>{T.none}</p>;
@@ -65,6 +65,12 @@ function Report({ model }: PanelProps) {
       )}
       {events.length > 0 && <p>{fill(T.events, { list: events.join(', ') })}</p>}
       {state.negativeMonths > 0 && <p class="report-warning">{fill(T.warning, { months: String(state.negativeMonths) })}</p>}
+      {state.cashCents < 0 && !state.loan && (
+        <button type="button" class="report-loan" onClick={() => dispatch({ type: 'borrowFamily' })}>
+          {T.loan}
+        </button>
+      )}
+      {state.loan && state.loan.owedCents > 0 && <p>{fill(T.owed, { owed: formatCash(state.loan.owedCents) })}</p>}
     </div>
   );
 }

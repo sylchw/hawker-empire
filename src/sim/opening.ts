@@ -1,6 +1,7 @@
 import { OPENING } from '../content/opening';
 import { SITUATIONS } from '../content/situations';
 import type { ActionResult } from './actions';
+import { lookup } from './intmath';
 import { openTender } from './bidding';
 import { monthIndex } from './calendar';
 import type { GameState } from './state';
@@ -31,3 +32,11 @@ export function fairTender(state: GameState): GameState {
 }
 
 export const runOver = (state: GameState): boolean => state.closed || state.month - startMonthOf(state) >= OPENING.runMonths;
+
+/** Demand factor for the fair, the weeks after it, and a stall still building its name. */
+export function stallDemandPct(state: GameState): number {
+  const s = state.stall;
+  if (!s) return 100;
+  if (s.fair) return state.month < s.leaseEndMonth ? OPENING.fairDemandPct : OPENING.afterFairDemandPct;
+  return s.openedMonth === undefined ? 100 : lookup(OPENING.nameCurve, state.month - s.openedMonth);
+}

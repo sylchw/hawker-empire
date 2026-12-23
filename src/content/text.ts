@@ -128,6 +128,8 @@ export const UI_TEXT = {
     },
     events: 'Events this month: {list}',
     warning: 'Cash is below zero. {months} of 3 warning months used.',
+    loan: 'Borrow $5,000 from family (once)',
+    owed: 'Still owed to family: {owed}. You repay $250 a month.',
   },
   people: {
     heading: 'Who will work the second wok?',

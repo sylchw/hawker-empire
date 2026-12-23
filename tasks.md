@@ -63,7 +63,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: closing the tab at any point loses at most one month, and deleting a run keeps the scrapbook.
 - [x] **T1.16 Start, first two minutes and ending.** Title screen, situation choice with 1997 and 1965 marked as coming, the opening from the design (with the two M1 dishes to choose from), a guided first three months, failure, and a 24-month summary with a one-tap restart. Needs T1.6, T1.7, T1.9, T1.11, T1.14.
   Done when: the first coin lands within 20 seconds of choosing a situation, the first dish score within 90, and a full run from title to summary passes as an automated test at both screen sizes.
-- [ ] **T1.17 First balance pass.** Add the Cheapskate, Quality First and Balanced bots, and measure reward gaps. Needs T1.1 to T1.14.
+- [x] **T1.17 First balance pass.** Add the Cheapskate, Quality First and Balanced bots, and measure reward gaps. Needs T1.1 to T1.14.
   Done when: all five bots are inside the M1 bands, and Balanced is inside the reward rhythm limits, in `docs/game_design.md`.
 - [ ] **T1.18 Gate A.** Write a one-page play guide for the owner covering how to open the game on a phone and how to check Lunch Rush for late or missed taps, then create the stop file. Needs all of the above.
   Done when: the guide has been followed from a clean checkout, the build opens at a phone-sized screen, and the stop file exists.
@@ -204,12 +204,23 @@ None.
 - 2026-12-23: Sound is made in code and stays silent while `navigator.webdriver` is set. Browser tests also mute Chromium and Firefox, because headless runs played sound through the owner's speakers.
 - 2026-12-23: Medium and big effects hold the clock while they play, as the reward rhythm table says (`FxController.holdsClock`). The big effect uses fireworks and a cheering crowd instead of a lion dance.
 - 2026-12-23: Lunch Rush: one `rush` action holds the mode and the tap list, and orders come from the rushes stream, so a server can replay it. Points are stored in halves. The pay curve and streak table follow game_design section 3, and simulated players land within 3 points of every row of the expected results table. Offers come every 3 to 5 months for three years, then 5 to 7, then 7 to 11, and block the month end until answered. The offer sheet lists "Let the staff handle it" first, as the safe default. A played rush holds the clock. Taps are read on pointerdown with the event's own time, faster than 80 ms apart are ignored, and a hidden tab pauses the rush and resumes with a countdown. `?rush=normal` opens a rush for testing. Three fixed games carry recorded rush taps.
+- 2026-12-23: The Stall panel offers the family loan once while cash is below zero, and shows what is still owed.
 - 2026-12-23: Follow-up for the art pass: the six chicken rice and char kway teow plate pictures are rough. Other dishes fall back to the chicken rice plates until M2.
 - 2026-12-23: Order tickets: one quick (1 to 3 months), one medium (6 to 12) and one long (24 to 36) ticket are live at once, drawn on the tricks stream from ten templates whose conditions fit the player's state. Losing players get recovery tickets. Rewards are 8%, 15% and 40% of last month's profit, with a $200 floor. At most one ticket is stamped a month, and over 400 runs no two finished together. A helper card is armed until the next Lunch Rush and counts as a rush upgrade. Coming up draws on tickets, the next rush, lease renewal and event warnings, and always shows at least two items.
 - 2026-12-23: Tricks: the know-how bar is `state.knowHow`. When it fills, a pick of three arrives every 2 to 3 months, and it must be answered before the month ends. There are 3 slots, 3 levels and 8 tricks: Secret chilli, Second wok, Quick hands, Kopi for the queue, Early market run, Handwritten sign, Night owl and Nothing wasted. Tricks that need goodwill, news timing, rival delay or buzz come in M2. Handwritten sign gives customers for now, because there is no heritage stat yet. Second wok and Quick hands feed Lunch Rush. Over 200 runs, set A (Second wok, Quick hands, Kopi for the queue) beats no tricks by 33% median cash, and set B (Night owl, Early market run, Nothing wasted) beats it by 40% (`tools/trickSets.ts`). The balance runner and the neutral-stall test decline tricks so they measure one system at a time.
 - 2026-12-23: The ticket test now counts tickets finished, not tickets that left the list, because a recovery ticket can replace a live one in the same month.
 - 2026-12-23: Opening: `/` shows the title, with 2015 playable and 1997 and 1965 marked as coming. Choosing a dish sends an `openRun` action, which puts the run at the community fair: the quiet new-town centre, no rent, for 2 months. The clock starts at 1×. When the fair ends, a tender opens every month until a stall is won, and set-up is paid on winning. Before the first report, coins pop at an expected 3,000 plates a month, so the first coin lands in about 2 seconds. Tips for the first three months sit at the top of the panel, with Show me and Skip tips. After 24 months, or on closing, a summary shows cash, best month, tickets, tricks and a true near miss (the next round $10,000, or the gap to breaking even), with Play again and Keep playing. Links with `?new`, `?bid`, `?rush`, `?sheet` or `?scene` skip the title for testing.
 - 2026-12-23: Not yet in the opening: the 10-second practice Lunch Rush at 0:30 and a third family dish. The first rush offer arrives after 3 to 5 months instead.
+- 2026-12-23: M1 balance (`npm run balance:m1`, `tools/m1Bots.ts`): the bots play the real start (fair, bid, business), with typical-player taps in Lunch Rush. Tuning: fair demand 60%. Weekend markets after the fair 15%. A new stall's name curve runs from 35% at opening to 100% at 18 months. Premium ingredients cost 125% (was 135). Set-up stays $10,400 at 2025 prices. Cash below zero lets bots take the $5,000 family loan once (game_design section 6), repaid at $250 a month after six months; Passive never borrows. A month that loses money but beats the month before is a small reward ("Reward bad months too"), which brought Balanced's reward rhythm from 95% to 99%. 1,000 games each, "Reward rhythm ok" = no gap over 3 months (small), 6 (medium) or 36 (big):
+
+| Bot | Survives | Band | Median cash | Reward rhythm ok | Stall by month 4 |
+|---|---|---|---|---|---|
+| passive | 26% | 10–40% in | $-8011 | 97% | 33% |
+| random | 8% | 5–25% in | $-8712 | 100% | 95% |
+| cheapskate | 47% | 40–65% in | $-6343 | 98% | 47% |
+| qualityFirst | 67% | 45–70% in | $13631 | 100% | 84% |
+| balanced | 84% | 75–92% in | $37831 | 99% | 84% |
+
 
 ## Done
 
@@ -237,3 +248,4 @@ None.
 - T1.9 Order tickets and Coming up.
 - T1.10 Tricks of the trade.
 - T1.16 Start, first two minutes and ending.
+- T1.17 First balance pass.

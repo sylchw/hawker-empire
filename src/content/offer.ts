@@ -19,7 +19,7 @@ type ByCrowd<K extends string> = Readonly<Record<Crowd, Readonly<Record<K, numbe
 export const OFFER = {
   /** Ingredient cost per plate as a percentage of normal. */
   portionCostPct: { small: 82, normal: 100, large: 118 } satisfies Record<Portion, number>,
-  qualityCostPct: { budget: 78, standard: 100, premium: 135 } satisfies Record<IngredientQuality, number>,
+  qualityCostPct: { budget: 78, standard: 100, premium: 125 } satisfies Record<IngredientQuality, number>,
   /** How each crowd judges value for money by portion, 100 = normal. */
   portionValuePct: {
     estate: { small: 82, normal: 100, large: 120 },

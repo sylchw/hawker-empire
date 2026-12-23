@@ -17,7 +17,8 @@
     "sweep": "tsx tools/offerSweep.ts",
     "war": "tsx tools/rivalWar.ts",
     "content": "tsx tools/check-content.ts",
-    "balance:hiring": "tsx tools/hiringCompare.ts"
+    "balance:hiring": "tsx tools/hiringCompare.ts",
+    "balance:m1": "tsx tools/m1Balance.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"

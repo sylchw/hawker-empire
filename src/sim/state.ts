@@ -27,6 +27,8 @@ export interface Stall {
   readonly leaseEndMonth: number;
   /** Set while selling at the opening fair, before a stall is won. */
   readonly fair?: true;
+  /** Month a won stall opened; unset for a stall that is already known. */
+  readonly openedMonth?: number;
 }
 
 export interface MonthReport {
@@ -67,6 +69,8 @@ export interface GameState {
   readonly crew: Crew;
   readonly lastReport: MonthReport | null;
   readonly bests: Bests;
+  /** Family loan still owed, and the month repayments start; null before borrowing. */
+  readonly loan: { readonly owedCents: number; readonly fromMonth: number } | null;
   readonly rush: RushState;
   /** Month ends in a row with cash below zero. */
   readonly negativeMonths: number;
@@ -112,6 +116,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     crew: newCrew(staffRng),
     lastReport: null,
     bests: NO_BESTS,
+    loan: null,
     negativeMonths: 0,
     closed: false,
     finished: false,

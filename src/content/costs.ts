@@ -10,6 +10,10 @@ export const COSTS = {
   assistantWageCents: 320_000,
   /** Months cash may stay below zero before the business closes. */
   cashWarningMonths: 3,
+  /** One family loan per run, repaid monthly after a grace period. */
+  familyLoanCents: 500_000,
+  familyLoanGraceMonths: 6,
+  familyLoanRepayCents: 25_000,
 } as const;
 
 /** Baseline stall rent by year, in cents. Rent follows its own curve, not the price level. */

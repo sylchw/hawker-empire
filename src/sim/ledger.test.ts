@@ -137,3 +137,18 @@ describe('portion and ingredient quality', () => {
     expect(topReasons(prev, next, 8).map((r) => r.key)).toContain('offer');
   });
 });
+
+describe('family loan', () => {
+  it('can be taken once and is repaid after the grace months', () => {
+    let s: GameState = { ...newGame('2015', 'loan'), cashCents: -100 };
+    const r = applyAction(s, { type: 'borrowFamily' });
+    if (!r.ok) throw new Error(r.error);
+    s = r.state;
+    expect(s.cashCents).toBe(499_900);
+    expect(applyAction(s, { type: 'borrowFamily' })).toEqual({ ok: false, error: 'already-borrowed' });
+    const due = { ...s, month: s.loan!.fromMonth, events: { ...s.events, pending: [] }, rush: { ...s.rush, offer: null }, tricks: { ...s.tricks, offer: null } };
+    const after = applyAction(due, { type: 'endMonth' });
+    if (!after.ok) throw new Error(after.error);
+    expect(after.state.loan!.owedCents).toBe(475_000);
+  });
+});

@@ -205,6 +205,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'recipe.keep.speed': 'Nothing to fault. Keep the speed as it is.',
   'recipe.keep.value': 'Nothing to fault. Keep the value as it is.',
   'reward.lunchRush': 'Lunch Rush pay',
+  'reward.betterMonth': 'Better than last month',
   'rush.plate.chickenRice.0': 'Steamed',
   'rush.plate.chickenRice.1': 'Roasted drumstick',
   'rush.plate.chickenRice.2': 'Extra chilli',

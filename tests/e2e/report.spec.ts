@@ -16,3 +16,9 @@ test('the Stall tab explains last month in plain words', async ({ page }, info) 
   expect(await panel.locator('.report-reasons li').count()).toBeGreaterThan(0);
   if (info.project.name.startsWith('chromium')) await page.screenshot({ path: `docs/screenshots/report-${info.project.name.replace('chromium-', '')}.png` });
 });
+
+test('the family loan is not offered while cash is positive', async ({ page }) => {
+  await page.goto('/?new');
+  await page.getByRole('group', { name: 'Game speed' }).getByRole('button', { name: '4×', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Borrow \$5,000 from family/ })).toHaveCount(0);
+});
