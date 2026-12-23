@@ -49,7 +49,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: no single setting is best in every centre, checked with the runner.
 - [x] **T1.9 Order tickets and Coming up.** Three overlapping goals from ten templates, helper cards, and a line showing what is next. Needs T1.2, T1.6.
   Done when: tickets fit the player's state even while losing money, and Coming up is never empty.
-- [ ] **T1.10 Tricks of the trade.** The know-how bar, pick one of three, eight tricks, three slots and three levels. Needs T1.5, T1.6.
+- [x] **T1.10 Tricks of the trade.** The know-how bar, pick one of three, eight tricks, three slots and three levels. Needs T1.5, T1.6.
   Done when: the runner shows at least two different sets that each clearly beat having none.
 - [x] **T1.11 Stall bidding.** Choose from three centres, see the assessed rent and footfall, place a sealed bid, win or lose, then try again. Envelopes open from lowest to highest. Needs T1.2, T1.5.
   Done when: overbidding is possible, visibly risky, and lasts for the three-year term.
@@ -206,6 +206,8 @@ None.
 - 2026-12-23: Lunch Rush: one `rush` action holds the mode and the tap list, and orders come from the rushes stream, so a server can replay it. Points are stored in halves. The pay curve and streak table follow game_design section 3, and simulated players land within 3 points of every row of the expected results table. Offers come every 3 to 5 months for three years, then 5 to 7, then 7 to 11, and block the month end until answered. The offer sheet lists "Let the staff handle it" first, as the safe default. A played rush holds the clock. Taps are read on pointerdown with the event's own time, faster than 80 ms apart are ignored, and a hidden tab pauses the rush and resumes with a countdown. `?rush=normal` opens a rush for testing. Three fixed games carry recorded rush taps.
 - 2026-12-23: Follow-up for the art pass: the six chicken rice and char kway teow plate pictures are rough. Other dishes fall back to the chicken rice plates until M2.
 - 2026-12-23: Order tickets: one quick (1 to 3 months), one medium (6 to 12) and one long (24 to 36) ticket are live at once, drawn on the tricks stream from ten templates whose conditions fit the player's state. Losing players get recovery tickets. Rewards are 8%, 15% and 40% of last month's profit, with a $200 floor. At most one ticket is stamped a month, and over 400 runs no two finished together. A helper card is armed until the next Lunch Rush and counts as a rush upgrade. Coming up draws on tickets, the next rush, lease renewal and event warnings, and always shows at least two items.
+- 2026-12-23: Tricks: the know-how bar is `state.knowHow`. When it fills, a pick of three arrives every 2 to 3 months, and it must be answered before the month ends. There are 3 slots, 3 levels and 8 tricks: Secret chilli, Second wok, Quick hands, Kopi for the queue, Early market run, Handwritten sign, Night owl and Nothing wasted. Tricks that need goodwill, news timing, rival delay or buzz come in M2. Handwritten sign gives customers for now, because there is no heritage stat yet. Second wok and Quick hands feed Lunch Rush. Over 200 runs, set A (Second wok, Quick hands, Kopi for the queue) beats no tricks by 33% median cash, and set B (Night owl, Early market run, Nothing wasted) beats it by 40% (`tools/trickSets.ts`). The balance runner and the neutral-stall test decline tricks so they measure one system at a time.
+- 2026-12-23: The ticket test now counts tickets finished, not tickets that left the list, because a recovery ticket can replace a live one in the same month.
 
 ## Done
 
@@ -231,3 +233,4 @@ None.
 - T1.5 Reward moments and feedback.
 - T1.6 Lunch Rush.
 - T1.9 Order tickets and Coming up.
+- T1.10 Tricks of the trade.

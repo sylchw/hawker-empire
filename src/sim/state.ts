@@ -14,6 +14,7 @@ import { newRivals, type RivalsState } from './rivals';
 import { seedRng, Stream, type RngState } from './rng';
 import { newCrew, type Crew } from './staff';
 import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
+import { newTricks, type TricksState } from './tricks';
 
 export const RULES_VERSION = 1;
 
@@ -74,6 +75,7 @@ export interface GameState {
   readonly lastBid: BidResult | null;
   /** Know-how points toward tricks; every recipe tasting and launch earns some. */
   readonly knowHow: number;
+  readonly tricks: TricksState;
   readonly recipe: RecipeState;
   readonly rivals: RivalsState;
   readonly tickets: TicketState;
@@ -115,6 +117,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     tender: null,
     lastBid: null,
     knowHow: 0,
+    tricks: newTricks(),
     recipe: newRecipeState(),
     rivals: newRivals(s.startYear, goingRateCents(month), rivalRng),
     rush: newRushState(situation, rushRng),

@@ -92,7 +92,7 @@ describe('the 2015 starting stall', () => {
     let state: GameState = { ...fresh, events: { ...fresh.events, deck: [], nextRandomMonth: 10_000, pending: [] } };
     const plates: number[] = [];
     for (let i = 0; i < 8; i++) {
-      state = playMonth(state).state;
+      state = playMonth(state, undefined, [], undefined, () => ({ type: 'pickTrick', id: null })).state;
       expect(state.lastReport!.effects).toEqual([]);
       plates.push(state.lastReport!.plates);
     }

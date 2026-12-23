@@ -85,10 +85,9 @@ describe('order tickets', () => {
         let doubles = 0;
         for (const r of runs(name, pick)) {
           for (let i = 1; i < r.length; i++) {
-            const was = new Set(r[i - 1]!.state.tickets.live.map((t) => t.id));
-            const gone = [...was].filter((id) => !r[i]!.state.tickets.live.some((t) => t.id === id)).length;
+            const finished = r[i]!.state.tickets.finished - r[i - 1]!.state.tickets.finished;
             months += 1;
-            if (gone > 1) doubles += 1;
+            if (finished > 1) doubles += 1;
           }
         }
         expect(months).toBeGreaterThan(0);

@@ -7,7 +7,7 @@ import { autosave, startGame } from './persist';
 /** Leaves every rush offer to the staff. */
 function skipRushes(m: GameModel): GameModel {
   let model = m;
-  while (model.pending[0]?.rush) model = answer(model, 'delegate');
+  while (model.pending[0]?.rush || model.pending[0]?.trick) model = answer(model, model.pending[0].rush ? 'delegate' : 'skip');
   return model;
 }
 
@@ -29,7 +29,7 @@ describe('simulation events in the UI', () => {
     expect(m.actions.length).toBe(before + 1);
     expect(m.actions[m.actions.length - 1]).toEqual({ type: 'choose', eventId: d.eventId, choiceId: d.choices[0]!.id });
     expect(m.pending[0]?.id.startsWith('outcome:')).toBe(true);
-    m = answer(m, 'continue');
+    m = skipRushes(answer(m, 'continue'));
     expect(m.pending).toEqual([]);
   });
 

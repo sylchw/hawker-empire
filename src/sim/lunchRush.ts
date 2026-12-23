@@ -7,6 +7,7 @@ import type { RewardMoment } from './rewards';
 import { Stream } from './rng';
 import type { GameState } from './state';
 import { armedPrep } from './tickets';
+import { rushTricks } from './tricks';
 
 export type RushMode = 'normal' | 'relaxed' | 'delegate';
 
@@ -28,7 +29,9 @@ export const FULL_PREP: RushPrep = { fastRecipe: true, secondWok: true, helper: 
 
 /** What the business has built for the rush. Tricks and staff plug in here. */
 export function rushPrep(state: GameState): RushPrep {
-  return armedPrep(state);
+  const t = rushTricks(state);
+  const a = armedPrep(state);
+  return { ...a, secondWok: t.secondWok, quickHands: t.quickHands };
 }
 
 export function prepCount(prep: RushPrep): number {

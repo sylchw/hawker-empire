@@ -131,10 +131,10 @@ export interface CrewStep {
 }
 
 /** Month end: tiredness follows the load, loyalty follows tiredness, and a worn-out assistant quits. */
-export function stepCrew(crew: Crew, month: number, attracted: number, capacity: number, staffRng: Stream): CrewStep {
+export function stepCrew(crew: Crew, month: number, attracted: number, capacity: number, staffRng: Stream, tirePct = 100): CrewStep {
   const load = capacity > 0 ? divRound(attracted * 100, capacity) : attracted > 0 ? 200 : 0;
   const delta = lookup(HIRING.fatigueByLoad, load);
-  const gain = (stamina: number, gainPct: number) => (delta > 0 ? divRound(divRound(delta * (130 - stamina), 70) * gainPct, 100) : delta);
+  const gain = (stamina: number, gainPct: number) => (delta > 0 ? divRound(divRound(divRound(delta * (130 - stamina), 70) * gainPct, 100) * tirePct, 100) : delta);
   const news: NewsItem[] = [];
   const ownerFatigue = clamp(crew.ownerFatigue + gain(HIRING.owner.stamina, 100), 0, 100);
   const ownerWarned = crew.assistant ? false : ownerFatigue >= 60 ? true : ownerFatigue < 30 ? false : crew.ownerWarned;

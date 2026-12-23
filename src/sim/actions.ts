@@ -18,6 +18,7 @@ import type { RewardMoment } from './rewards';
 import { stepRivals } from './rivals';
 import { Stream } from './rng';
 import { applyTicketAction, spendArmed, stepTickets, type TicketAction } from './tickets';
+import { applyTrick, isQuiet, stepTricks, trickIngredientPct, trickTirePct, type TrickAction } from './tricks';
 import type { GameState, MonthReport } from './state';
 
 export type Action =
@@ -33,7 +34,8 @@ export type Action =
   | { readonly type: 'closeTender' }
   | TicketAction
   | RecipeAction
-  | RushAction;
+  | RushAction
+  | TrickAction;
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -84,8 +86,10 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'playCard':
     case 'swapTicket':
       return applyTicketAction(state, action);
+    case 'pickTrick':
+      return applyTrick(state, action);
     case 'endMonth':
-      if (state.events.pending.length > 0 || state.rush.offer) return { ok: false, error: 'decision-pending' };
+      if (state.events.pending.length > 0 || state.rush.offer || state.tricks.offer) return { ok: false, error: 'decision-pending' };
       return endMonth(state);
   }
 }
@@ -104,7 +108,7 @@ function endMonth(state: GameState): ActionResult {
     priceCents: state.priceCents,
     rentCents: state.stall ? Math.max(0, state.stall.rentCents + mods.rentCents) : 0,
     staffWagesCents: state.staffWagesCents,
-    ingredientCostPct: mods.ingredientCostPct,
+    ingredientCostPct: divRound(mods.ingredientCostPct * trickIngredientPct(state, d ? isQuiet(d.sold, d.capacity) : false), 100),
     offerCostPct: offerCostPct(state.offer),
     utilityCostPct: mods.utilityCostPct,
   });
@@ -150,7 +154,8 @@ function endMonth(state: GameState): ActionResult {
   const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng);
   const news: readonly NewsItem[] = finished ? started.news : [...started.news, ...step.news].slice(-EVENT_RULES.newsKept);
   const staffRng = new Stream(state.rng.staff);
-  const crewStep = stepCrew(state.crew, state.month, d ? d.attracted : 0, d ? d.capacity : 0, staffRng);
+  const crewStep = stepCrew(state.crew, state.month, d ? d.attracted : 0, d ? d.capacity : 0, staffRng, trickTirePct(state));
+  const trickStep = stepTricks(state, ledger.plates);
   const leaseNews: readonly NewsItem[] = [...(lease.news ? [{ month: nextMonth, text: lease.news }] : []), ...crewStep.news];
   const events = { ...started, news: finished ? news : [...news, ...leaseNews].slice(-EVENT_RULES.newsKept) };
   const best = updateBests(state.bests, ledger);
@@ -170,7 +175,9 @@ function endMonth(state: GameState): ActionResult {
     finished,
     events,
     rivals: step.rivals,
-    rng: { ...state.rng, customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
+    knowHow: trickStep.knowHow,
+    tricks: trickStep.tricks,
+    rng: { ...state.rng, tricks: trickStep.tricksRng.state(), customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
   const rewards: RewardMoment[] = report.profitCents > 0 ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: report.profitCents }] : [];
   const ticketed = finished ? { state: next, rewards: [] } : stepTickets(next, report);
