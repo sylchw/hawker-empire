@@ -20,7 +20,7 @@ async function expectFits(page: Page) {
       .map((el) => `${el.tagName}.${el.className}`);
     const small = [...document.querySelectorAll('button, a[href], [role="button"], [role="tab"]')]
       .map((el) => ({ name: (el.textContent ?? '').trim(), r: el.getBoundingClientRect() }))
-      .filter(({ r }) => r.width < min - 0.5 || r.height < min - 0.5)
+      .filter(({ r }) => r.width > 0 && r.height > 0 && (r.width < min - 0.5 || r.height < min - 0.5))
       .map(({ name, r }) => `${name}: ${r.width}x${r.height}`);
     return { scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth, panelWidth: panel ? panel.scrollWidth - panel.clientWidth : 0, sideways, small };
   }, MIN_TARGET);

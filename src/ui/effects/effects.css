@@ -45,7 +45,8 @@
   font: bold 1rem/1.3 ui-monospace, Menlo, monospace;
 }
 
-.fx-rows:empty {
+.fx-rows:empty,
+.fx-rows[hidden] {
   display: none;
 }
 
@@ -152,4 +153,11 @@
   flex-wrap: wrap;
   gap: 8px;
   padding: 12px;
+}
+
+/* On phones the toggles sit with the scene, so other tabs keep their controls clear. */
+@media (max-width: 899px) {
+  .shell:not([data-tab='stall']) .fx-toggles {
+    display: none;
+  }
 }

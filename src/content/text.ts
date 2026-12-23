@@ -247,6 +247,7 @@ export const UI_TEXT = {
     keepGoing: 'Keep playing',
   },
   openDemoSheet: 'Open demo decision',
+  suppliesSoon: 'Supplies will hold your suppliers, contracts and stock risk. They arrive in the next update.',
   eventOutcome: {
     continue: 'Carry on',
     historyHeading: 'What really happened',

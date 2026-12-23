@@ -60,7 +60,7 @@ test('keyboard shortcuts pick the speed', async ({ page }) => {
 });
 
 test('a decision pauses the clock and answering resumes the same speed', async ({ page }) => {
-  await page.goto('/?new');
+  await page.goto('/?new&sheet=later');
   await speed(page, '4×').click();
   await page.clock.runFor(2_000);
   await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'Supplies' }).click();

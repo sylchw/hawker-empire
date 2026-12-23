@@ -29,7 +29,7 @@ async function expectTouchTargets(page: Page) {
   const small = await page.evaluate((min) => {
     return [...document.querySelectorAll('button, a[href], [role="button"], [role="tab"]')]
       .map((el) => ({ name: (el.textContent ?? '').trim(), r: el.getBoundingClientRect() }))
-      .filter(({ r }) => r.width < min - 0.5 || r.height < min - 0.5)
+      .filter(({ r }) => r.width > 0 && r.height > 0 && (r.width < min - 0.5 || r.height < min - 0.5))
       .map(({ name, r }) => `${name}: ${r.width}x${r.height}`);
   }, MIN_TARGET);
   expect(small).toEqual([]);

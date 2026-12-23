@@ -51,15 +51,23 @@ function Stepper({ area, split, onChange }: { area: Area; split: EffortSplit; on
   );
 }
 
+/** Unfinished choices survive a tab change within the same tasting. */
+let draft: { key: string; dish: string; twist: string | null; split: EffortSplit; side: string | null } | null = null;
+
 export function RecipePanel({ model, dispatch }: PanelProps) {
   const state = model.state;
   const { project, launched, pairingsFound } = state.recipe;
   const crowd = crowdAt(state);
   const dishes = recipeDishes();
-  const [dishId, setDishId] = useState(() => (launched && dishes.includes(launched.dish) ? launched.dish : (dishes[0] ?? '')));
-  const [twist, setTwist] = useState<string | null>(null);
-  const [split, setSplit] = useState<EffortSplit>(project ? project.split : DEFAULT_SPLIT);
-  const [side, setSide] = useState<string | null>(project ? project.side : null);
+  const draftKey = `${state.seed}/${project ? project.tastings : 0}/${launched ? 1 : 0}`;
+  const saved = draft?.key === draftKey ? draft : null;
+  const [dishId, setDishId] = useState(() => saved?.dish ?? (launched && dishes.includes(launched.dish) ? launched.dish : (dishes[0] ?? '')));
+  const [twist, setTwist] = useState<string | null>(saved ? saved.twist : null);
+  const [split, setSplit] = useState<EffortSplit>(saved?.split ?? (project ? project.split : DEFAULT_SPLIT));
+  const [side, setSide] = useState<string | null>(saved ? saved.side : project ? project.side : null);
+  useEffect(() => {
+    draft = { key: draftKey, dish: dishId, twist, split, side };
+  }, [draftKey, dishId, twist, split, side]);
   const [step, setStep] = useState<number>(REVEAL_STEPS);
   const [known] = useState(knownPairings);
   const activeDish = project ? project.dish : dishId;

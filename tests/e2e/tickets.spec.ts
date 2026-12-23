@@ -15,7 +15,7 @@ async function expectFits(page: Page) {
       .map((el) => `${el.tagName}.${el.className}`);
     const small = [...document.querySelectorAll('button')]
       .map((el) => ({ name: (el.textContent ?? '').trim(), b: el.getBoundingClientRect() }))
-      .filter(({ b }) => b.width < min - 0.5 || b.height < min - 0.5)
+      .filter(({ b }) => b.width > 0 && b.height > 0 && (b.width < min - 0.5 || b.height < min - 0.5))
       .map(({ name, b }) => `${name}: ${b.width}x${b.height}`);
     return { outside, small, over: document.documentElement.scrollWidth > document.documentElement.clientWidth };
   }, MIN_TARGET);
