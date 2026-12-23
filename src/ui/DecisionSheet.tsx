@@ -1,14 +1,13 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { UI_TEXT } from '../content/text';
+import type { Decision } from './decision';
 import './sheet.css';
 
 interface DecisionSheetProps {
-  onChoose: (index: number) => void;
+  decision: Decision;
+  onChoose: (choiceId: string) => void;
 }
 
-const { demoSheet } = UI_TEXT;
-
-export function DecisionSheet({ onChoose }: DecisionSheetProps) {
+export function DecisionSheet({ decision, onChoose }: DecisionSheetProps) {
   const sheet = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,17 +43,17 @@ export function DecisionSheet({ onChoose }: DecisionSheetProps) {
         aria-describedby="sheet-body"
         onKeyDown={onKeyDown}
       >
-        <h2 id="sheet-title">{demoSheet.title}</h2>
-        <p id="sheet-body">{demoSheet.body}</p>
+        <h2 id="sheet-title">{decision.title}</h2>
+        <p id="sheet-body">{decision.body}</p>
         <div class="sheet-choices">
-          {demoSheet.choices.map((label, i) => (
+          {decision.choices.map((choice) => (
             <button
               type="button"
-              key={label}
+              key={choice.id}
               class="sheet-choice"
-              onClick={() => onChoose(i)}
+              onClick={() => onChoose(choice.id)}
             >
-              {label}
+              {choice.label}
             </button>
           ))}
         </div>

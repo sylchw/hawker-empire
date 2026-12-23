@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { UI_TEXT } from '../content/text';
+import type { GameState } from '../sim';
 import './scene.css';
 
 const SCENE_HEIGHT = 160;
@@ -9,7 +10,11 @@ function sceneWidth(): number {
   return window.matchMedia(WIDE_QUERY).matches ? 240 : 180;
 }
 
-export function Scene() {
+interface SceneProps {
+  game: GameState;
+}
+
+export function Scene(_props: SceneProps) {
   const [width, setWidth] = useState(sceneWidth);
 
   useEffect(() => {
