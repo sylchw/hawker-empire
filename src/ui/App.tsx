@@ -16,8 +16,8 @@ import './shell.css';
 export function App() {
   const [tab, setTab] = useState<TabId>('stall');
   const [start] = useState(() => startGame(window.location.search));
-  const { model, setSpeed, enqueue: queueDecisions, answer, dispatch, takeRewards } = useGame(() => start.model, autosave);
   const fx = useMemo(() => createFxController(), []);
+  const { model, setSpeed, enqueue: queueDecisions, answer, dispatch, takeRewards } = useGame(() => start.model, autosave, fx.holdsClock);
   const seenReport = useRef(model.state.lastReport);
   const report = model.state.lastReport;
   const latestNews = model.state.events.news[model.state.events.news.length - 1];

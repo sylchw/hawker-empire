@@ -10,7 +10,11 @@ function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 }
 
-export function useGame(initial: () => game.GameModel, onCommit?: (prev: game.GameModel, next: game.GameModel) => void) {
+export function useGame(
+  initial: () => game.GameModel,
+  onCommit?: (prev: game.GameModel, next: game.GameModel) => void,
+  holdsClock: () => boolean = () => false,
+) {
   const [model, setModel] = useState(initial);
   const ref = useRef(model);
   const elapsed = useRef(0);
@@ -29,7 +33,7 @@ export function useGame(initial: () => game.GameModel, onCommit?: (prev: game.Ga
     const frame = () => {
       const now = performance.now();
       const m = ref.current;
-      const step = advance(elapsed.current, m.speed, now - last, m.pending.length > 0 || m.state.tender !== null);
+      const step = advance(elapsed.current, m.speed, now - last, m.pending.length > 0 || m.state.tender !== null || holdsClock());
       last = now;
       elapsed.current = step.elapsedMs;
       if (step.months) commit(game.endMonth(m));

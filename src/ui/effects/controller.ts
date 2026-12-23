@@ -26,6 +26,8 @@ export interface FxController {
   settings(): FxSettings;
   setSettings(next: FxSettings): void;
   subscribe(fn: (s: FxSettings) => void): () => void;
+  /** Medium and big rewards pause the clock while they play. */
+  holdsClock(): boolean;
 }
 
 const MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -309,6 +311,7 @@ export function createFxController(store: KeyValueStore = localStorageStore()): 
   const onHidden = () => sound.suspend(document.hidden);
 
   return {
+    holdsClock: () => queue.active?.item.kind === 'medium' || queue.active?.item.kind === 'big',
     attach(elements) {
       el = elements;
       lastFrame = 0;

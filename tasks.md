@@ -202,7 +202,7 @@ None.
 - 2026-12-23: First hire: `state.crew` holds the offer, one assistant and the owner's tiredness. A solo cook has 84% of a full crew's capacity. At 90% never hiring won, and at 84% a sensible hire wins clearly. Tiredness lowers stamina, then quality, then loyalty. A warning arrives as news below 38 loyalty, and the assistant quits below 22. Tests of an established stall use `withBaselineAssistant`: skill 50, speed 55, stamina 70, loyalty 70, $3,200 at 2025 prices.
 - 2026-12-23: Effects: tick 350 ms, small 600 ms, medium 3 s, big 5 s, month tally 2 s, and a 1.2 s banner at 2× and 4×. At most 6 effects wait in the queue, including at most 2 ticks. Shake is 3 px at most, with up to 60 particles and 3 flashes a second. Effects only read `GameModel.rewards` and never feed the simulation. A tap skips any effect. Reduced motion uses a stamp and a colour change. Effect and sound settings share the localStorage key `hawker-empire.effects`. `/?effects=test` is the test page. Personal bests fire only when an earlier best above zero is beaten.
 - 2026-12-23: Sound is made in code and stays silent while `navigator.webdriver` is set. Browser tests also mute Chromium and Firefox, because headless runs played sound through the owner's speakers.
-- 2026-12-23: Follow-up: medium and big effects should pause the clock, as the reward rhythm table says. The big effect uses fireworks and a cheering crowd instead of a lion dance.
+- 2026-12-23: Medium and big effects hold the clock while they play, as the reward rhythm table says (`FxController.holdsClock`). The big effect uses fireworks and a cheering crowd instead of a lion dance.
 
 ## Done
 

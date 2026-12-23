@@ -171,3 +171,16 @@ test('the game screen has the switches and a month end plays the tally', async (
   }
   await expect(layer(page)).toHaveAttribute('data-played', /tally/);
 });
+
+test('a medium reward holds the clock until it finishes or is skipped', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/?new');
+  const date = page.getByLabel('Business summary').locator('div').first().locator('dd');
+  await page.getByRole('group', { name: 'Game speed' }).getByRole('button', { name: '4×', exact: true }).click();
+  const sheet = page.getByRole('dialog');
+  for (let i = 0; i < 80 && !(await sheet.isVisible()); i++) await page.clock.runFor(500);
+  await sheet.getByRole('button').first().click();
+  const held = await date.textContent();
+  await page.clock.runFor(1_000);
+  await expect(date).toHaveText(held ?? '');
+});
