@@ -40,7 +40,7 @@ test('an event pauses the game and explains what happened', async ({ page }) => 
   await page.goto('/?new');
   await speed(page, '4×').click();
   const sheet = page.getByRole('dialog');
-  const isRush = async () => ['Lunch Rush!', 'Rush over'].includes((await sheet.getByRole('heading').first().textContent()) ?? '');
+  const isRush = async () => ['Lunch Rush!', 'Rush over', 'Pick a trick of the trade'].includes((await sheet.getByRole('heading').first().textContent()) ?? '');
   for (let i = 0; i < 120; i++) {
     if (await sheet.isVisible()) {
       if (!(await isRush())) break;
