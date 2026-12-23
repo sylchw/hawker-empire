@@ -1,1 +1,43 @@
 export const GAME_TITLE = 'Hawker Empire';
+
+export const TABS = [
+  { id: 'stall', label: 'Stall' },
+  { id: 'menu', label: 'Menu' },
+  { id: 'people', label: 'People' },
+  { id: 'supplies', label: 'Supplies' },
+  { id: 'empire', label: 'Empire' },
+] as const;
+
+export type TabId = (typeof TABS)[number]['id'];
+
+export const UI_TEXT = {
+  tabsLabel: 'Screens',
+  statsLabel: 'Business summary',
+  stats: {
+    date: 'Date',
+    cash: 'Cash',
+    reputation: 'Reputation',
+  },
+  placeholderStats: {
+    date: 'Jan 2015',
+    cash: '$2,000',
+    reputation: '50',
+  },
+  sceneLabel: 'Your stall',
+  tickerLabel: 'News',
+  placeholderTicker: 'Quiet morning at the centre. The first customers are arriving.',
+  panelPlaceholder: 'Coming soon.',
+  panelTitles: {
+    stall: 'Stall',
+    menu: 'Menu',
+    people: 'People',
+    supplies: 'Supplies',
+    empire: 'Empire',
+  },
+  openDemoSheet: 'Open demo decision',
+  demoSheet: {
+    title: 'A supplier wants more money',
+    body: 'Your chicken supplier is raising prices. The clock is paused until you choose.',
+    choices: ['Accept the new price', 'Look for another supplier'],
+  },
+} as const;

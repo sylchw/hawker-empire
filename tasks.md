@@ -1,6 +1,6 @@
 # Tasks
 
-**Current milestone:** M0
+**Current milestone:** M1
 **Next owner gate:** Gate A, after M1
 
 ## How to use this file
@@ -24,7 +24,7 @@
   Done when: all ten match in all four, as part of the test run.
 - [x] **T0.6 Sprite pipeline.** Turn text-grid sprites into a drawn sheet with palette checking and a contact-sheet page. Include one person, one stall and one dish. Needs T0.1.
   Done when: a sprite with the wrong size or an unknown colour fails the tests, and the contact sheet shows all three.
-- [ ] **T0.7 App shell.** Top bar, scene area, news ticker, bottom tabs and decision sheet, laid out for phone and computer. Needs T0.1.
+- [x] **T0.7 App shell.** Top bar, scene area, news ticker, bottom tabs and decision sheet, laid out for phone and computer. Needs T0.1.
   Done when: screenshots at 360 × 640 and 1280 × 800 show no overflow, and touch targets are at least 44 px.
 
 ## M1: First playable (2015, one stall, 24 months)
@@ -171,6 +171,8 @@ None.
 - 2026-12-23: Starting numbers for suppliers, staff, centres, rivals and dish effort balances are estimates, to be tuned by the balance runner. Only chicken rice and char kway teow have pairings so far, as M1 needs.
 - 2026-12-23: Content checks also enforce gap-free eras from 1965 to 2026, effort points adding to 10, two text versions for random events, and no pork or lard in a halal dish.
 - 2026-12-23: Sprites are single frames for now. The pure sheet builder in `src/scene/spriteSheet.ts` throws on any invalid sprite, so a bad sprite cannot reach the screen. The contact sheet is at `/contact.html`.
+- 2026-12-23: A decision sheet cannot be closed with Escape or the backdrop. A choice is required, because decisions pause the clock.
+- 2026-12-23: The scene is 180 × 160 at 2× on phone and 240 × 160 at 3× on computer. Tabs sit along the top from 900 px wide and along the bottom below that. The ticker is a static line, so it works with reduced motion. A pixel font is still to do.
 
 ## Done
 
@@ -180,3 +182,5 @@ None.
 - T0.4 Balance runner.
 - T0.5 Same result everywhere.
 - T0.6 Sprite pipeline.
+- T0.7 App shell.
+- M0 Foundations finished.
