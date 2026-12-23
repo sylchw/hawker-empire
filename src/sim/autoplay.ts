@@ -2,12 +2,21 @@ import { applyAction, type Action } from './actions';
 import { eventById } from './events';
 import type { GameState } from './state';
 
+export type RushAnswer = (state: GameState) => Action;
+
+export const delegateRush: RushAnswer = () => ({ type: 'rush', mode: 'delegate', taps: [] });
+
 export type Chooser = (state: GameState, eventId: string, choiceIds: readonly string[]) => string;
 
 export const firstChoice: Chooser = (_s, _e, ids) => ids[0]!;
 
 /** Answers every pending decision, then ends the month. Returns the actions taken. */
-export function playMonth(state: GameState, chooser: Chooser = firstChoice, before: readonly Action[] = []): { state: GameState; actions: Action[] } {
+export function playMonth(
+  state: GameState,
+  chooser: Chooser = firstChoice,
+  before: readonly Action[] = [],
+  rush: RushAnswer = delegateRush,
+): { state: GameState; actions: Action[] } {
   let s = state;
   const actions: Action[] = [];
   const apply = (a: Action) => {
@@ -24,6 +33,7 @@ export function playMonth(state: GameState, chooser: Chooser = firstChoice, befo
     }
   };
   answer();
+  if (s.rush.offer) apply(rush(s));
   for (const a of before) apply(a);
   apply({ type: 'endMonth' });
   return { state: s, actions };

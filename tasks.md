@@ -41,7 +41,7 @@ The fast rewards come early, because Gate A has to judge the fun.
   Done when: a player can see that the stall is busy or quiet without reading a number.
 - [x] **T1.5 Reward moments and feedback.** The simulation lists each reward with a size and reason. The screen plays the matching effect from `docs/art_guide.md`, including coins, rolling numbers, the month-end tally and personal bests. Needs T1.2, T1.4.
   Done when: all four sizes can be triggered from a test page, every effect can be skipped, reduced motion works, and switching effects off changes no result.
-- [ ] **T1.6 Lunch Rush.** The 20-second tapping game as specified, with relaxed mode and the option to let the staff handle it. Follow the input rules in `docs/technical.md`. Needs T1.5.
+- [x] **T1.6 Lunch Rush.** The 20-second tapping game as specified, with relaxed mode and the option to let the staff handle it. Follow the input rules in `docs/technical.md`. Needs T1.5.
   Done when: every simulated player lands within 3 points of the expected results table in `docs/game_design.md`, the same taps give the same result in all three browsers, and a test at eight taps a second on a phone-sized screen loses none.
 - [x] **T1.7 Recipe project.** The signature loop: choose a dish, split effort across four areas, add a side, get a score with reasons, then refine. Tasters reveal one at a time. Two dishes, chicken rice and char kway teow, each with three perfect pairings. Needs T1.5.
   Done when: the feedback names which area to change, the two dishes need different balances, and a pairing found in one run is known in the next.
@@ -203,6 +203,8 @@ None.
 - 2026-12-23: Effects: tick 350 ms, small 600 ms, medium 3 s, big 5 s, month tally 2 s, and a 1.2 s banner at 2× and 4×. At most 6 effects wait in the queue, including at most 2 ticks. Shake is 3 px at most, with up to 60 particles and 3 flashes a second. Effects only read `GameModel.rewards` and never feed the simulation. A tap skips any effect. Reduced motion uses a stamp and a colour change. Effect and sound settings share the localStorage key `hawker-empire.effects`. `/?effects=test` is the test page. Personal bests fire only when an earlier best above zero is beaten.
 - 2026-12-23: Sound is made in code and stays silent while `navigator.webdriver` is set. Browser tests also mute Chromium and Firefox, because headless runs played sound through the owner's speakers.
 - 2026-12-23: Medium and big effects hold the clock while they play, as the reward rhythm table says (`FxController.holdsClock`). The big effect uses fireworks and a cheering crowd instead of a lion dance.
+- 2026-12-23: Lunch Rush: one `rush` action holds the mode and the tap list, and orders come from the rushes stream, so a server can replay it. Points are stored in halves. The pay curve and streak table follow game_design section 3, and simulated players land within 3 points of every row of the expected results table. Offers come every 3 to 5 months for three years, then 5 to 7, then 7 to 11, and block the month end until answered. The offer sheet lists "Let the staff handle it" first, as the safe default. A played rush holds the clock. Taps are read on pointerdown with the event's own time, faster than 80 ms apart are ignored, and a hidden tab pauses the rush and resumes with a countdown. `?rush=normal` opens a rush for testing. Three fixed games carry recorded rush taps.
+- 2026-12-23: Follow-up for the art pass: the six chicken rice and char kway teow plate pictures are rough. Other dishes fall back to the chicken rice plates until M2.
 
 ## Done
 
@@ -226,3 +228,4 @@ None.
 - T1.13 Two rivals.
 - T1.12 First hire.
 - T1.5 Reward moments and feedback.
+- T1.6 Lunch Rush.

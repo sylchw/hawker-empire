@@ -18,6 +18,11 @@ export function startGame(search: string, store: KeyValueStore = localStorageSto
   }
   const fresh = enqueue(newModel(), decisionsFromQuery(search));
   if (params.has('bid')) return { model: dispatch(fresh, { type: 'openTender' }), resume: null };
+  const rush = params.get('rush');
+  if (rush === 'normal' || rush === 'relaxed') {
+    const state = { ...fresh.state, rush: { ...fresh.state.rush, offer: { month: fresh.state.month } } };
+    return { model: { ...fresh, state, playing: rush }, resume: null };
+  }
   return { model: fresh, resume: null };
 }
 

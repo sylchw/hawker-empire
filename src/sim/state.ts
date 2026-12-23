@@ -5,6 +5,7 @@ import { BIDDING } from '../content/bidding';
 import type { BidResult, Tender } from './bidding';
 import { monthIndex, yearOf } from './calendar';
 import { NO_BESTS, type Bests } from './bests';
+import { newRushState, type RushState } from './lunchRush';
 import { rentFor, type Ledger, type Reason } from './ledger';
 import { newEventState, startMonth, type ActiveEffect, type EventState } from './events';
 import { newRecipeState, type RecipeState } from './recipe';
@@ -62,6 +63,7 @@ export interface GameState {
   readonly crew: Crew;
   readonly lastReport: MonthReport | null;
   readonly bests: Bests;
+  readonly rush: RushState;
   /** Month ends in a row with cash below zero. */
   readonly negativeMonths: number;
   readonly closed: boolean;
@@ -87,6 +89,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
   const eventRng = new Stream(rng.events);
   const rivalRng = new Stream(rng.rivals);
   const staffRng = new Stream(rng.staff);
+  const rushRng = new Stream(rng.rushes);
   const month = monthIndex(s.startYear, 1);
   const events = startMonth(newEventState(situation, eventRng), situation, month, eventRng);
   return {
@@ -112,6 +115,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     knowHow: 0,
     recipe: newRecipeState(),
     rivals: newRivals(s.startYear, goingRateCents(month), rivalRng),
-    rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
+    rush: newRushState(situation, rushRng),
+    rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state(), rushes: rushRng.state() },
   };
 }

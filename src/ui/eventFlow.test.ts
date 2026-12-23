@@ -4,9 +4,16 @@ import { monthIndex } from '../sim/calendar';
 import { answer, endMonth, fromRun, newModel, type GameModel } from './game';
 import { autosave, startGame } from './persist';
 
+/** Leaves every rush offer to the staff. */
+function skipRushes(m: GameModel): GameModel {
+  let model = m;
+  while (model.pending[0]?.rush) model = answer(model, 'delegate');
+  return model;
+}
+
 function untilDecision(m: GameModel, limit = 40): GameModel {
   let model = m;
-  for (let i = 0; i < limit && model.pending.length === 0; i++) model = endMonth(model);
+  for (let i = 0; i < limit && model.pending.length === 0; i++) model = skipRushes(endMonth(model));
   return model;
 }
 

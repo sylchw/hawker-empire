@@ -26,6 +26,7 @@ function act(state: GameState, a: Action): { state: GameState; taken: Action[] }
       const p = s.events.pending[0]!;
       apply({ type: 'choose', eventId: p.eventId, choiceId: eventById(p.eventId).choices[0]!.id });
     }
+    if (s.rush.offer) apply({ type: 'rush', mode: 'delegate', taps: [] });
   }
   apply(a);
   return { state: s, taken };

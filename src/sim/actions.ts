@@ -5,6 +5,7 @@ import { FINAL_MONTH, yearOf } from './calendar';
 import { applyBidding, renewLease } from './biddingActions';
 import { choose, modifiersAt, startMonth } from './events';
 import { computeLedger, topReasons } from './ledger';
+import { applyRush, offerRush, type RushAction } from './lunchRush';
 import { offerCostPct } from './offer';
 import { monthDemand, nextReputation } from './month';
 import { applyRecipeAction, type RecipeAction } from './recipe';
@@ -29,7 +30,8 @@ export type Action =
   | { readonly type: 'openTender' }
   | { readonly type: 'placeBid'; readonly centre: string; readonly bidCents: number }
   | { readonly type: 'closeTender' }
-  | RecipeAction;
+  | RecipeAction
+  | RushAction;
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -73,8 +75,10 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'recipeLaunch':
     case 'recipeDrop':
       return applyRecipeAction(state, action);
+    case 'rush':
+      return applyRush(state, action);
     case 'endMonth':
-      if (state.events.pending.length > 0) return { ok: false, error: 'decision-pending' };
+      if (state.events.pending.length > 0 || state.rush.offer) return { ok: false, error: 'decision-pending' };
       return endMonth(state);
   }
 }
@@ -162,5 +166,5 @@ function endMonth(state: GameState): ActionResult {
     rng: { ...state.rng, customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
   const rewards: RewardMoment[] = report.profitCents > 0 ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: report.profitCents }] : [];
-  return { ok: true, state: next, rewards: [...rewards, ...best.rewards] };
+  return { ok: true, state: finished ? next : offerRush(next), rewards: [...rewards, ...best.rewards] };
 }

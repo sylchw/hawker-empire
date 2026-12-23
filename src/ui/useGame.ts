@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { advance, type Speed } from './clock';
 import type { Decision } from './decision';
-import type { Action, RewardMoment } from '../sim';
+import type { Action, RewardMoment, RushTap } from '../sim';
 import * as game from './game';
 
 const KEY_SPEEDS: Readonly<Record<string, Speed>> = { '1': 1, '2': 2, '3': 4 };
@@ -33,7 +33,7 @@ export function useGame(
     const frame = () => {
       const now = performance.now();
       const m = ref.current;
-      const step = advance(elapsed.current, m.speed, now - last, m.pending.length > 0 || m.state.tender !== null || holdsClock());
+      const step = advance(elapsed.current, m.speed, now - last, m.pending.length > 0 || m.state.tender !== null || m.playing !== null || holdsClock());
       last = now;
       elapsed.current = step.elapsedMs;
       if (step.months) commit(game.endMonth(m));
@@ -82,6 +82,7 @@ export function useGame(
     setSpeed: (s: Speed) => commit(game.setSpeed(ref.current, s)),
     enqueue: (d: readonly Decision[]) => commit(game.enqueue(ref.current, d)),
     answer: (choiceId: string) => commit(game.answer(ref.current, choiceId)),
+    finishRush: (taps: readonly RushTap[]) => commit(game.syncEvents(game.finishRush(ref.current, taps))),
     dispatch: (action: Action): boolean => {
       const applied = game.dispatch(ref.current, action);
       if (applied === ref.current) return false;

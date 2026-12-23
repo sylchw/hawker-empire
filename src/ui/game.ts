@@ -1,4 +1,5 @@
-import { applyAction, newGame, RULES_VERSION, type Action, type GameState, type RewardMoment, type Run } from '../sim';
+import { applyAction, newGame, RULES_VERSION, type Action, type GameState, type RewardMoment, type Run, type RushTap } from '../sim';
+import { rushDecision, rushDecisionId } from './rushDecision';
 import { eventDecision, eventDecisionId, outcomeDecision } from './eventDecisions';
 import type { RunSpeed, Speed } from './clock';
 import type { Decision } from './decision';
@@ -14,6 +15,8 @@ export interface GameModel {
   readonly resumeSpeed: Speed;
   /** Rewards from applied actions, waiting for the effects layer. */
   readonly rewards: readonly RewardMoment[];
+  /** A Lunch Rush being played; the clock is held. */
+  readonly playing: 'normal' | 'relaxed' | null;
 }
 
 export const START_SEED = 'hawker-1';
@@ -23,7 +26,7 @@ export function newModel(seed = START_SEED): GameModel {
 }
 
 export function fromRun(state: GameState, actions: readonly Action[]): GameModel {
-  return syncEvents({ state, actions, pending: [], speed: 'paused', lastRun: 1, resumeSpeed: 'paused', rewards: [] });
+  return syncEvents({ state, actions, pending: [], speed: 'paused', lastRun: 1, resumeSpeed: 'paused', rewards: [], playing: null });
 }
 
 export function runOf(model: GameModel): Run {
@@ -34,7 +37,9 @@ export function runOf(model: GameModel): Run {
 export function syncEvents(model: GameModel): GameModel {
   const shown = new Set(model.pending.map((d) => d.id));
   const fresh = model.state.events.pending.filter((p) => !shown.has(eventDecisionId(p))).map(eventDecision);
-  return enqueue(model, fresh);
+  const offer = model.state.rush.offer;
+  const rush = offer && model.playing === null && !shown.has(rushDecisionId(offer.month)) ? [rushDecision(offer.month)] : [];
+  return enqueue(model, [...fresh, ...rush]);
 }
 
 export function dispatch(model: GameModel, action: Action): GameModel {
@@ -82,7 +87,16 @@ export function answer(model: GameModel, choiceId?: string): GameModel {
   if (!current) return model;
   let next = model;
   let follow: GameModel['pending'] = [];
-  if (current.eventId) {
+  if (current.rush) {
+    if (choiceId === 'delegate') {
+      next = dispatch(model, { type: 'rush', mode: 'delegate', taps: [] });
+      if (next === model) return model;
+    } else if (choiceId === 'normal' || choiceId === 'relaxed') {
+      return { ...model, pending: model.pending.slice(1), playing: choiceId };
+    } else {
+      return model;
+    }
+  } else if (current.eventId) {
     if (choiceId === undefined) return model;
     next = dispatch(model, { type: 'choose', eventId: current.eventId, choiceId });
     if (next === model) return model;
@@ -91,4 +105,13 @@ export function answer(model: GameModel, choiceId?: string): GameModel {
   }
   const pending = [...follow, ...next.pending.slice(1)];
   return pending.length > 0 ? { ...next, pending } : { ...next, pending, speed: next.resumeSpeed };
+}
+
+/** Finishes a played rush with its taps; the clock resumes once nothing else is waiting. */
+export function finishRush(model: GameModel, taps: readonly RushTap[]): GameModel {
+  if (model.playing === null) return model;
+  const next = dispatch(model, { type: 'rush', mode: model.playing, taps });
+  if (next === model) return model;
+  const done = { ...next, playing: null };
+  return done.pending.length > 0 ? done : { ...done, speed: done.resumeSpeed };
 }

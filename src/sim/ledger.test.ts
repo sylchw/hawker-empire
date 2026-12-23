@@ -96,6 +96,11 @@ describe('running out of money', () => {
     let state: GameState = { ...newGame('2015', 'broke'), cashCents: -1_000_000, priceCents: 1 };
     const seen: boolean[] = [];
     for (let i = 0; i < 6 && !state.finished; i++) {
+      if (state.rush.offer) {
+        const d = applyAction(state, { type: 'rush', mode: 'delegate', taps: [] });
+        if (!d.ok) throw new Error(d.error);
+        state = d.state;
+      }
       const r = applyAction(state, { type: 'endMonth' });
       if (!r.ok) throw new Error(r.error);
       state = r.state;
