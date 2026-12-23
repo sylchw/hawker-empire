@@ -1,0 +1,64 @@
+.price-box {
+  margin-top: 8px;
+}
+
+.price-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 0 6px;
+}
+
+.price-line .muted {
+  color: var(--charcoal);
+}
+
+.price-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.price-buttons button {
+  flex: 1 1 0;
+  padding: 4px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--rice);
+}
+
+.panel h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.rivals {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rival {
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--rice);
+}
+
+.rival p {
+  margin: 0;
+}
+
+.rival-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rival-mood {
+  color: var(--charcoal);
+  font-size: 0.9rem;
+  line-height: 1.3;
+}

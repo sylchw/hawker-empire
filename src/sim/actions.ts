@@ -1,0 +1,170 @@
+import { COSTS } from '../content/costs';
+import { PORTIONS, QUALITIES, type IngredientQuality, type Portion } from '../content/offer';
+import { updateBests } from './bests';
+import { FINAL_MONTH, yearOf } from './calendar';
+import { applyBidding, renewLease } from './biddingActions';
+import { choose, modifiersAt, startMonth } from './events';
+import { computeLedger, topReasons } from './ledger';
+import { applyRush, offerRush, type RushAction } from './lunchRush';
+import { offerCostPct } from './offer';
+import { monthDemand, nextReputation } from './month';
+import { applyRecipeAction, type RecipeAction } from './recipe';
+import { divRound } from './intmath';
+import { type NewsItem } from './events';
+import { EVENT_RULES } from '../content/eventRules';
+import { goingRateCents, rivalAppealOf } from './month';
+import { dismiss, hire, stepCrew, wagesFor } from './staff';
+import type { RewardMoment } from './rewards';
+import { stepRivals } from './rivals';
+import { Stream } from './rng';
+import type { GameState, MonthReport } from './state';
+
+export type Action =
+  | { readonly type: 'endMonth' }
+  | { readonly type: 'setPrice'; readonly priceCents: number }
+  | { readonly type: 'setPortion'; readonly portion: Portion }
+  | { readonly type: 'setQuality'; readonly quality: IngredientQuality }
+  | { readonly type: 'hire'; readonly candidateId: string }
+  | { readonly type: 'dismiss' }
+  | { readonly type: 'choose'; readonly eventId: string; readonly choiceId: string }
+  | { readonly type: 'openTender' }
+  | { readonly type: 'placeBid'; readonly centre: string; readonly bidCents: number }
+  | { readonly type: 'closeTender' }
+  | RecipeAction
+  | RushAction;
+
+export type ActionResult =
+  | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
+  | { readonly ok: false; readonly error: string };
+
+const MAX_PRICE_CENTS = 100_000;
+
+export function applyAction(state: GameState, action: Action): ActionResult {
+  if (state.finished) return { ok: false, error: 'run-finished' };
+  switch (action.type) {
+    case 'setPrice': {
+      const p = action.priceCents;
+      if (!Number.isSafeInteger(p) || p < 1 || p > MAX_PRICE_CENTS) return { ok: false, error: 'bad-price' };
+      return { ok: true, state: { ...state, priceCents: p }, rewards: [] };
+    }
+    case 'setPortion':
+      if (!PORTIONS.includes(action.portion)) return { ok: false, error: 'bad-portion' };
+      return { ok: true, state: { ...state, offer: { ...state.offer, portion: action.portion } }, rewards: [] };
+    case 'setQuality':
+      if (!QUALITIES.includes(action.quality)) return { ok: false, error: 'bad-quality' };
+      return { ok: true, state: { ...state, offer: { ...state.offer, quality: action.quality } }, rewards: [] };
+    case 'hire': {
+      const r = hire(state, action.candidateId);
+      return r.ok ? { ok: true, state: r.state, rewards: [{ size: 'small', reason: 'reward.hired' }] } : r;
+    }
+    case 'dismiss': {
+      const r = dismiss(state);
+      return r.ok ? { ok: true, state: r.state, rewards: [] } : r;
+    }
+    case 'choose': {
+      const r = choose(state.events, state.month, action.eventId, action.choiceId);
+      if (!r.ok) return r;
+      return { ok: true, state: { ...state, events: r.events }, rewards: [{ size: 'medium', reason: 'reward.eventResult' }] };
+    }
+    case 'openTender':
+    case 'placeBid':
+    case 'closeTender':
+      return applyBidding(state, action);
+    case 'recipeStart':
+    case 'recipeRefine':
+    case 'recipeLaunch':
+    case 'recipeDrop':
+      return applyRecipeAction(state, action);
+    case 'rush':
+      return applyRush(state, action);
+    case 'endMonth':
+      if (state.events.pending.length > 0 || state.rush.offer) return { ok: false, error: 'decision-pending' };
+      return endMonth(state);
+  }
+}
+
+function endMonth(state: GameState): ActionResult {
+  const customers = new Stream(state.rng.customers);
+  const mods = modifiersAt(state.events, state.month);
+  const d = monthDemand(state, customers, mods.demandPct);
+  const lastRivals = state.rivals.lastAppeal;
+  const held = d && rivalAppealOf(state) !== lastRivals ? monthDemand(state, new Stream(state.rng.customers), mods.demandPct, lastRivals) : d;
+  const rivalPlates = d && held ? d.sold - held.sold : 0;
+  const year = yearOf(state.month);
+  const ledger = computeLedger({
+    year,
+    plates: d ? d.sold : 0,
+    priceCents: state.priceCents,
+    rentCents: state.stall ? Math.max(0, state.stall.rentCents + mods.rentCents) : 0,
+    staffWagesCents: state.staffWagesCents,
+    ingredientCostPct: mods.ingredientCostPct,
+    offerCostPct: offerCostPct(state.offer),
+    utilityCostPct: mods.utilityCostPct,
+  });
+  const cashAfterCents = state.cashCents + ledger.leftCents + mods.cashCents;
+  const report: MonthReport = {
+    month: state.month,
+    plates: ledger.plates,
+    interested: d ? d.interested : 0,
+    attracted: d ? d.attracted : 0,
+    capacity: d ? d.capacity : 0,
+    unserved: d ? d.unserved : 0,
+    walkedAway: d ? d.walkedAway : 0,
+    queueOverPct: d ? d.queueOverPct : 0,
+    reputationChange: (d ? d.reputationChange : 0) + mods.reputation,
+    revenueCents: ledger.revenueCents,
+    costCents: ledger.revenueCents - ledger.profitCents,
+    profitCents: ledger.profitCents,
+    ledger,
+    reasons: state.lastReport ? topReasons(state.lastReport.ledger, ledger, 3, rivalPlates) : [],
+    cashBeforeCents: state.cashCents,
+    cashAfterCents,
+    effects: mods.sources,
+    rivalNotes: state.rivals.notes,
+  };
+  const negativeMonths = cashAfterCents < 0 ? state.negativeMonths + 1 : 0;
+  const closed = negativeMonths > COSTS.cashWarningMonths;
+  const nextMonth = state.month + 1;
+  const lease = renewLease(state.stall, nextMonth);
+  const finished = closed || state.month >= FINAL_MONTH;
+  const eventRng = new Stream(state.rng.events);
+  const rivalRng = new Stream(state.rng.rivals);
+  const step = stepRivals({
+    rivals: state.rivals,
+    stream: rivalRng,
+    going: goingRateCents(state.month),
+    nextGoing: goingRateCents(nextMonth),
+    nextMonth,
+    playerPriceCents: state.priceCents,
+    interested: d ? d.interested : 0,
+    playerAppeal: d ? d.appeal : 0,
+    sharePm: d && d.interested > 0 ? divRound(d.attracted * 1000, d.interested) : null,
+  });
+  const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng);
+  const news: readonly NewsItem[] = finished ? started.news : [...started.news, ...step.news].slice(-EVENT_RULES.newsKept);
+  const staffRng = new Stream(state.rng.staff);
+  const crewStep = stepCrew(state.crew, state.month, d ? d.attracted : 0, d ? d.capacity : 0, staffRng);
+  const leaseNews: readonly NewsItem[] = [...(lease.news ? [{ month: nextMonth, text: lease.news }] : []), ...crewStep.news];
+  const events = { ...started, news: finished ? news : [...news, ...leaseNews].slice(-EVENT_RULES.newsKept) };
+  const best = updateBests(state.bests, ledger);
+  const next: GameState = {
+    ...state,
+    month: nextMonth,
+    cashCents: cashAfterCents,
+    stall: lease.stall,
+    tender: state.tender ? { ...state.tender, month: nextMonth, triedCentres: [] } : null,
+    reputation: nextReputation(state.reputation, report.reputationChange),
+    crew: crewStep.crew,
+    staffWagesCents: wagesFor(crewStep.crew, yearOf(nextMonth)),
+    lastReport: report,
+    bests: best.bests,
+    negativeMonths,
+    closed,
+    finished,
+    events,
+    rivals: step.rivals,
+    rng: { ...state.rng, customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
+  };
+  const rewards: RewardMoment[] = report.profitCents > 0 ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: report.profitCents }] : [];
+  return { ok: true, state: finished ? next : offerRush(next), rewards: [...rewards, ...best.rewards] };
+}

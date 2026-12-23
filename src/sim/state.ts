@@ -1,0 +1,121 @@
+import { MARKET } from '../content/market';
+import { DEFAULT_OFFER, type Offer } from '../content/offer';
+import { SITUATIONS, type SituationId } from '../content/situations';
+import { BIDDING } from '../content/bidding';
+import type { BidResult, Tender } from './bidding';
+import { monthIndex, yearOf } from './calendar';
+import { NO_BESTS, type Bests } from './bests';
+import { newRushState, type RushState } from './lunchRush';
+import { rentFor, type Ledger, type Reason } from './ledger';
+import { newEventState, startMonth, type ActiveEffect, type EventState } from './events';
+import { newRecipeState, type RecipeState } from './recipe';
+import { goingRateCents } from './month';
+import { newRivals, type RivalsState } from './rivals';
+import { seedRng, Stream, type RngState } from './rng';
+import { newCrew, type Crew } from './staff';
+
+export const RULES_VERSION = 1;
+
+export interface Stall {
+  readonly centre: string;
+  readonly dish: string;
+  readonly rentCents: number;
+  /** The rent bid that won the stall, or the renewed rent. */
+  readonly bidCents: number;
+  readonly leaseEndMonth: number;
+}
+
+export interface MonthReport {
+  readonly month: number;
+  readonly plates: number;
+  readonly interested: number;
+  readonly attracted: number;
+  readonly capacity: number;
+  readonly unserved: number;
+  readonly walkedAway: number;
+  readonly queueOverPct: number;
+  readonly reputationChange: number;
+  readonly revenueCents: number;
+  readonly costCents: number;
+  readonly profitCents: number;
+  readonly ledger: Ledger;
+  /** Why profit changed since last month; adds up to the change. */
+  readonly reasons: readonly Reason[];
+  readonly cashBeforeCents: number;
+  readonly cashAfterCents: number;
+  /** Event effects that applied this month. */
+  readonly effects: readonly ActiveEffect[];
+  /** Rival moves that were in effect this month. */
+  readonly rivalNotes: readonly string[];
+}
+
+export interface GameState {
+  readonly rulesVersion: number;
+  readonly situation: SituationId;
+  readonly seed: string;
+  readonly month: number;
+  readonly cashCents: number;
+  readonly priceCents: number;
+  readonly offer: Offer;
+  readonly reputation: number;
+  readonly stall: Stall | null;
+  readonly staffWagesCents: number;
+  readonly crew: Crew;
+  readonly lastReport: MonthReport | null;
+  readonly bests: Bests;
+  readonly rush: RushState;
+  /** Month ends in a row with cash below zero. */
+  readonly negativeMonths: number;
+  readonly closed: boolean;
+  readonly finished: boolean;
+  readonly events: EventState;
+  readonly tender: Tender | null;
+  readonly lastBid: BidResult | null;
+  /** Know-how points toward tricks; every recipe tasting and launch earns some. */
+  readonly knowHow: number;
+  readonly recipe: RecipeState;
+  readonly rivals: RivalsState;
+  readonly rng: RngState;
+}
+
+function startStall(centre: string, dish: string, month: number): Stall {
+  const rentCents = rentFor(centre, yearOf(month));
+  return { centre, dish, rentCents, bidCents: rentCents, leaseEndMonth: month + BIDDING.leaseMonths };
+}
+
+export function newGame(situation: SituationId, seed: string): GameState {
+  const s = SITUATIONS[situation];
+  const rng = seedRng(seed);
+  const eventRng = new Stream(rng.events);
+  const rivalRng = new Stream(rng.rivals);
+  const staffRng = new Stream(rng.staff);
+  const rushRng = new Stream(rng.rushes);
+  const month = monthIndex(s.startYear, 1);
+  const events = startMonth(newEventState(situation, eventRng), situation, month, eventRng);
+  return {
+    rulesVersion: RULES_VERSION,
+    situation,
+    seed,
+    month,
+    cashCents: s.startCashCents,
+    priceCents: s.startPriceCents,
+    offer: DEFAULT_OFFER,
+    reputation: MARKET.startReputation,
+    stall: startStall(s.startCentre, s.startDish, month),
+    staffWagesCents: 0,
+    crew: newCrew(staffRng),
+    lastReport: null,
+    bests: NO_BESTS,
+    negativeMonths: 0,
+    closed: false,
+    finished: false,
+    events,
+    tender: null,
+    lastBid: null,
+    knowHow: 0,
+    recipe: newRecipeState(),
+    rivals: newRivals(s.startYear, goingRateCents(month), rivalRng),
+    rush: newRushState(situation, rushRng),
+    rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state(), rushes: rushRng.state() },
+  };
+}

@@ -1,0 +1,44 @@
+.report-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+}
+
+.report h3 {
+  margin: 8px 0 4px;
+  font-size: 1rem;
+}
+
+.report-reasons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.report-reasons li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.report .gain {
+  color: var(--banana-leaf);
+  font-weight: 700;
+}
+
+.report .loss {
+  color: var(--lantern-red);
+  font-weight: 700;
+}
+
+.report-change {
+  margin: 0;
+}
+
+.report-warning {
+  font-weight: 700;
+  color: var(--lantern-red);
+}

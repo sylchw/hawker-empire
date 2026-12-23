@@ -1,0 +1,35 @@
+{
+  "name": "hawker-empire",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pixel-art Singapore hawker business simulation.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && tsx tools/check-content.ts && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "lint": "tsx tools/lint-sim.ts",
+    "balance": "tsx tools/balance.ts",
+    "sweep": "tsx tools/offerSweep.ts",
+    "war": "tsx tools/rivalWar.ts",
+    "content": "tsx tools/check-content.ts",
+    "balance:hiring": "tsx tools/hiringCompare.ts"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "oxc-parser": "^0.164.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,231 @@
+# Tasks
+
+**Current milestone:** M1
+**Next owner gate:** Gate A, after M1
+
+## How to use this file
+
+- One task per loop. Mark it `[x]` only when its "Done when" line is true, then commit.
+- Order is a suggestion. "Needs" lines are not.
+- M0 and M1 are broken down below. Later milestones are outlines. When a milestone becomes current, the first task is to break it into tasks of this size.
+- Log choices under Decisions in one line each. Post a blocker once and move on.
+
+## M0: Foundations
+
+- [x] **T0.1 Project setup.** Start a git repository. Set up strict TypeScript, Vite, Preact, Vitest and Playwright as described in `docs/technical.md`. Write a README with the run, test and build commands.
+  Done when: install, build and test all pass from a clean checkout.
+- [x] **T0.2 Simulation core.** State, actions, month step, and seeded random numbers with separate named streams. Money is held in whole cents. Needs T0.1.
+  Done when: tests show that the same seed and actions give an identical final state, and a lint rule blocks the banned functions listed in `docs/technical.md`.
+- [x] **T0.3 Content format.** Define and validate the data for eras, dishes, suppliers, staff, centres, rivals and events. Needs T0.2.
+  Done when: an invalid content file fails the build with a message naming the file and field.
+- [x] **T0.4 Balance runner.** A headless script that plays many seeded games with a chosen bot and prints survival, cash and growth. Start with the Passive and Random bots. Needs T0.2.
+  Done when: 1,000 games of 24 months finish in under 30 seconds.
+- [x] **T0.5 Same result everywhere.** Run ten fixed games in Node, Chromium, WebKit and Firefox and compare final states. Needs T0.2.
+  Done when: all ten match in all four, as part of the test run.
+- [x] **T0.6 Sprite pipeline.** Turn text-grid sprites into a drawn sheet with palette checking and a contact-sheet page. Include one person, one stall and one dish. Needs T0.1.
+  Done when: a sprite with the wrong size or an unknown colour fails the tests, and the contact sheet shows all three.
+- [x] **T0.7 App shell.** Top bar, scene area, news ticker, bottom tabs and decision sheet, laid out for phone and computer. Needs T0.1.
+  Done when: screenshots at 360 × 640 and 1280 × 800 show no overflow, and touch targets are at least 44 px.
+
+## M1: First playable (2015, one stall, 24 months)
+
+The fast rewards come early, because Gate A has to judge the fun.
+
+- [x] **T1.1 Demand and capacity.** Customers, rivals' share, queues and unserved customers. Needs T0.3.
+  Done when: tests cover each factor, and a neutral stall sells about 4,000 plates a month as in the baseline table.
+- [x] **T1.2 Costs and monthly report.** Full ledger, plus the top three reasons profit changed since last month. Needs T1.1.
+  Done when: the 2025 baseline ledger matches the table in `docs/game_design.md` within 2%, and the reasons add up to the actual change.
+- [x] **T1.3 Clock and controls.** Pause, 1×, 2×, 4×, and auto-pause on every decision. Needs T0.7.
+  Done when: a month takes about 20 seconds at 1×, and no decision can be missed.
+- [x] **T1.4 The living stall.** Animated scene with a cook, customers, a queue that matches real demand, and day and night. Needs T0.6, T1.1.
+  Done when: a player can see that the stall is busy or quiet without reading a number.
+- [x] **T1.5 Reward moments and feedback.** The simulation lists each reward with a size and reason. The screen plays the matching effect from `docs/art_guide.md`, including coins, rolling numbers, the month-end tally and personal bests. Needs T1.2, T1.4.
+  Done when: all four sizes can be triggered from a test page, every effect can be skipped, reduced motion works, and switching effects off changes no result.
+- [x] **T1.6 Lunch Rush.** The 20-second tapping game as specified, with relaxed mode and the option to let the staff handle it. Follow the input rules in `docs/technical.md`. Needs T1.5.
+  Done when: every simulated player lands within 3 points of the expected results table in `docs/game_design.md`, the same taps give the same result in all three browsers, and a test at eight taps a second on a phone-sized screen loses none.
+- [x] **T1.7 Recipe project.** The signature loop: choose a dish, split effort across four areas, add a side, get a score with reasons, then refine. Tasters reveal one at a time. Two dishes, chicken rice and char kway teow, each with three perfect pairings. Needs T1.5.
+  Done when: the feedback names which area to change, the two dishes need different balances, and a pairing found in one run is known in the next.
+- [x] **T1.8 Price, portion and ingredient quality.** Needs T1.2.
+  Done when: no single setting is best in every centre, checked with the runner.
+- [ ] **T1.9 Order tickets and Coming up.** Three overlapping goals from ten templates, helper cards, and a line showing what is next. Needs T1.2, T1.6.
+  Done when: tickets fit the player's state even while losing money, and Coming up is never empty.
+- [ ] **T1.10 Tricks of the trade.** The know-how bar, pick one of three, eight tricks, three slots and three levels. Needs T1.5, T1.6.
+  Done when: the runner shows at least two different sets that each clearly beat having none.
+- [x] **T1.11 Stall bidding.** Choose from three centres, see the assessed rent and footfall, place a sealed bid, win or lose, then try again. Envelopes open from lowest to highest. Needs T1.2, T1.5.
+  Done when: overbidding is possible, visibly risky, and lasts for the three-year term.
+- [x] **T1.12 First hire.** Two candidates with trade-offs, wages, fatigue and quitting. Needs T1.2.
+  Done when: hiring too early and hiring too late both cost the player.
+- [x] **T1.13 Two rivals.** Price Fighter and Old Master, reacting a month late. Needs T1.1.
+  Done when: starting a price war is a choice with a visible result.
+- [x] **T1.14 Event engine and six events.** Warning, choice, timed effect and history note, with random events drawn from a shuffled deck. Use the 2015 haze, the 2016 star guide, and four random events. Needs T0.3.
+  Done when: every effect starts and ends on the right month, only Sourced notes are shown, and no random card repeats before the deck is used up.
+- [x] **T1.15 Saving.** Autosave each month, three slots, a separate scrapbook, and an export and import code. On return, one line says where the player left off and what is next. Needs T0.2.
+  Done when: closing the tab at any point loses at most one month, and deleting a run keeps the scrapbook.
+- [ ] **T1.16 Start, first two minutes and ending.** Title screen, situation choice with 1997 and 1965 marked as coming, the opening from the design (with the two M1 dishes to choose from), a guided first three months, failure, and a 24-month summary with a one-tap restart. Needs T1.6, T1.7, T1.9, T1.11, T1.14.
+  Done when: the first coin lands within 20 seconds of choosing a situation, the first dish score within 90, and a full run from title to summary passes as an automated test at both screen sizes.
+- [ ] **T1.17 First balance pass.** Add the Cheapskate, Quality First and Balanced bots, and measure reward gaps. Needs T1.1 to T1.14.
+  Done when: all five bots are inside the M1 bands, and Balanced is inside the reward rhythm limits, in `docs/game_design.md`.
+- [ ] **T1.18 Gate A.** Write a one-page play guide for the owner covering how to open the game on a phone and how to check Lunch Rush for late or missed taps, then create the stop file. Needs all of the above.
+  Done when: the guide has been followed from a clean checkout, the build opens at a phone-sized screen, and the stop file exists.
+
+## M2: The full 2015 situation (outline)
+
+- Remaining 2015 to 2026 events, including Covid, the chicken export ban and the 2026 energy shock
+- Hygiene: level, inspections, displayed grade, and demerit points, where 12 within 12 months suspends the stall
+- Three supplier tiers, negotiation, contracts, backup suppliers and shortages
+- Staff traits, training, loyalty, family help and the manpower shortage
+- Fame: word of mouth, food blogs, star guide, short videos, and too much fame
+- All nine dishes, 27 perfect pairings and halal certification
+- Regulars with hearts, stories and gifts
+- Choices that come back
+- Special Lunch Rush customers: Fussy Uncle, Tourist and Food Writer
+- Sixteen tricks and twenty ticket templates in total
+- Second stall, then coffee shop and food court units
+- Delivery apps, cashless payment and community vouchers
+- Hygiene change in January 2026 from yearly grades to track record
+- Endings, legacy score, and the scrapbook that carries over between runs, with medals and unlocked looks
+- Balance to the 2015 bands
+
+## M3: The empire (outline)
+
+- Central kitchen: consistency and margin against authenticity
+- Branded outlets, managers, and company-run against franchise
+- Overseas cities with local tastes, local suppliers and separate reputations
+- Delegation, so a large business needs fewer taps, not more
+- Overexpander bot and balance
+- Tricks for bigger businesses, and starting twists
+- Daily Rush, with practice on earlier days and a result that can be copied and shared
+- Preview build and Gate B
+
+## M4: The 1997 situation (outline)
+
+- 1997 to 2014 events, price levels, stall look and clothing
+- $10,000 start and stall bid
+- Upgrading closures and temporary centres
+- Successor handover: child, relative or apprentice
+- Balance to the 1997 bands
+
+## M5: The 1965 situation (outline)
+
+- Pushcart, pitches, raids, licences and registration
+- Resettlement offers and the choice of when to accept
+- Three generations with inherited traits and family events, each keeping two tricks
+- The full 48-card random deck, with the early-years cards
+- 1965 to 1996 events, price levels and art
+- Balance to the 1965 bands
+
+## M6: Leaderboards (outline)
+
+- Action log and replay check, against a local stand-in first
+- Weekly challenge and hall of fame screens, and the Daily Rush comparison
+- Nickname generator with no free text
+- Private schema, two server functions and rate limits, exactly as in `docs/technical.md`
+- Tests for edited scores, impossible taps, oversized requests, old versions and Supabase being down
+- Security Advisor check
+
+## M7: Polish and release (outline)
+
+- Install and offline play
+- Code-made sound and music
+- Accessibility pass, reduced motion, colour-blind check, larger text
+- Final count of tricks (24), ticket templates (30), regulars (24) and starting twists (8)
+- Load size and phone performance
+- Credits, sources and "how real is this?" screen
+- Release build and Gate C
+
+## Owner tasks
+
+Kiro cannot do these.
+
+- [ ] **H1. Supabase project** (before M6). Create a project on the free plan, which allows two active projects. In the Data API settings, turn the Data API off. Give Kiro the project URL and publishable key only. Enter secrets in the Supabase dashboard yourself.
+- [ ] **H2. Hosting account** (before Gate B). Any static host works. Cloudflare Pages is suggested. Check its current free terms first.
+- [ ] **H3. Gate A.** Play for 20 minutes on your phone and answer the questions in `roadmap.md`.
+- [ ] **H4. Gate B.** Approve the public preview.
+- [ ] **H5. Gate C.** Approve release.
+- [ ] **H6. Name check** (before Gate B). Do a quick search for "Hawker Empire" as a game or trade mark. Research in December 2026 found no game with the name, but it was not a legal search.
+
+## Blockers
+
+None.
+
+## Decisions
+
+- 2026-12-23: Owner chose three start eras, solo play plus leaderboards, a private Supabase backend, a free project, and code-made art.
+- 2026-12-23: Eras are built newest first, because each one contains the later ones.
+- 2026-12-23: Owner confirmed that real people, stalls and brands are fictionalised. Real dates, laws, public bodies and dish names are kept.
+- 2026-12-23: Each run ends in December 2026. Endless play after that uses random events only.
+- 2026-12-23: Owner asked for quicker, more frequent rewards. Added the reward rhythm, Lunch Rush, order tickets, tricks, regulars, returning choices, a lasting scrapbook and the Daily Rush.
+- 2026-12-23: Owner chose a fast tapping game for Lunch Rush, replacing the push-your-luck version. Pay is capped so that speed never decides a run.
+- 2026-12-23: Hygiene moved from M1 to M2 so the first playable stays small.
+- 2026-12-23: Work happens on the `develop` branch of sylchw/hawker-empire, committed as sylchw.
+- 2026-12-23: Firefox tests set MOZ_DISABLE_CONTENT_SANDBOX=1, because Firefox's content sandbox crashes inside the agent's own sandbox. Other browsers are unchanged.
+- 2026-12-23: Browser tests run against the production build served by `vite preview`, so they test what ships.
+- 2026-12-23: The `src/sim` ban list is enforced by `tools/simLint.ts` (oxc-parser), run as `npm run lint`. typescript-eslint does not support TypeScript 7 yet.
+- 2026-12-23: Random numbers use sfc32 with one stream per system, seeded from a hash of seed and stream name. Stream state lives in the game state so saves resume exactly.
+- 2026-12-23: `src/sim` may import `src/content` data as well as types, since content is plain data with no browser access.
+- 2026-12-23: Month 0 is January 1965 for every situation. Month-end costs are a placeholder until T1.2.
+- 2026-12-23: Tools run through `tsx`, because Node's own type stripping cannot resolve extensionless imports. `npm run balance -- --bot random --games 200`. The 30-second test stays in the unit suite, so it fails if the simulation gets slow.
+- 2026-12-23: Bots draw from their own seeded stream, so a balance run repeats exactly.
+- 2026-12-23: The ten fixed games live in `tests/determinism`. Node results are pinned by a Vitest snapshot, and each browser project runs the same games from a test-only bundle and must match Node exactly. Lunch Rush taps join the fixed games in T1.6.
+- 2026-12-23: Content is typed TypeScript data in `src/content`, checked by `validateContent` in `npm run build` and in the unit tests. Errors read `file: FIELD[id].path: problem`. Content text lives in `src/content/strings.ts`.
+- 2026-12-23: Starting numbers for suppliers, staff, centres, rivals and dish effort balances are estimates, to be tuned by the balance runner. Only chicken rice and char kway teow have pairings so far, as M1 needs.
+- 2026-12-23: Content checks also enforce gap-free eras from 1965 to 2026, effort points adding to 10, two text versions for random events, and no pork or lard in a halal dish.
+- 2026-12-23: Sprites are single frames for now. The pure sheet builder in `src/scene/spriteSheet.ts` throws on any invalid sprite, so a bad sprite cannot reach the screen. The contact sheet is at `/contact.html`.
+- 2026-12-23: A decision sheet cannot be closed with Escape or the backdrop. A choice is required, because decisions pause the clock.
+- 2026-12-23: The scene is 180 × 160 at 2× on phone and 240 × 160 at 3× on computer. Tabs sit along the top from 900 px wide and along the bottom below that. The ticker is a static line, so it works with reduced motion. A pixel font is still to do.
+- 2026-12-23: Market numbers live in `src/content/market.ts`. Cook capacity is 190, 170 or 150 plates a day for fast, medium or slow dishes over 26 days. Customer noise is ±5%. A queue under 30% over capacity adds up to 2 reputation a month, and a longer one costs up to 8.
+- 2026-12-23: Every run starts at the estate market with chicken rice until bidding (T1.11) and the dish choice (T1.16) land. Rules version stays 1 until saves ship in T1.15, and fixed-game snapshots are updated when rules change on purpose.
+- 2026-12-23: Running costs live in `src/content/costs.ts`, at the 2025 price level, and scale with the price level by year. Utilities are half fixed and half per plate. Rent follows its own curve from the centre's assessed rent. Family living costs come out after profit, as "left to reinvest".
+- 2026-12-23: The profit change is split exactly: volume at last month's margin per plate, and rate changes at this month's volume. The report shows the top three causes plus one "everything else" line, so the lines always add up to the change.
+- 2026-12-23: A run closes at the fourth month end in a row with cash below zero, which is the three-month warning. The family loan, equipment sales and cost cuts come with the screens that offer them.
+- 2026-12-23: 1965 uses stall costs until the pushcart rules in M5, so a 1965 run currently goes broke. Fixed games stop when their run ends.
+- 2026-12-23: Events: scheduled events are queued on their month and warn `warningMonths` ahead in the news. A random card comes every 4 to 8 months, starting 3 to 7 months in, from a shuffled deck filtered by year and situation. The deck reshuffles only once it is used up, and never deals the same card twice in a row. A pending decision blocks the month end, and answering one is a medium reward.
+- 2026-12-23: An effect lasts from the choice month plus `startOffset` for `months` months. Percentage effects add up, and cash, rent and reputation effects apply every month they are active. Fame effects are stored and wait for the fame system in M2.
+- 2026-12-23: The four M1 random events are R5 angry customer, R6 sick at lunch, R17 oil price spike and R19 festive rush. All four are marked Check because they have no fixed date, so they carry no history note.
+- 2026-12-23: Playwright takes its port from PW_PORT, with no server reuse, so parallel worktrees do not hit each other's servers. Avoid ports near 4190, which WebKit and Firefox block.
+- 2026-12-23: The clock (`src/ui/clock.ts`) counts real time and ends at most one month per frame, with each frame clamped to 1 s, so a backgrounded tab cannot skip decisions. `MONTH_MS` = 20,000 is in `src/content/timing.ts`. The game starts paused. Hiding the tab pauses it, and the player resumes by hand.
+- 2026-12-23: The decision sheet shows one decision at a time from a queue. The first one pauses the clock, and the clock returns to its earlier speed once the queue is empty. Speed changes are ignored while a decision is open.
+- 2026-12-23: The scene model reads only `lastReport` and reputation. The queue is empty below 25% load, at 60% of its maximum at 100% load, and full from 130%. Customers are layered sprites whose looks come from a local hash, never the game's random streams. The scene redraws 6 times a second. Day and night is a 60-second cosmetic loop, slowed with reduced motion. `?scene=quiet|busy|over` shows demo states.
+- 2026-12-23: Saves sit in `src/platform` behind a key-value store interface, and storage failures come back as results instead of exceptions. A save holds the run and a state snapshot. Loading replays the run, and the replay wins if the two disagree. A run saved under other rules is kept and flagged for migration. Save version 1 has a migration registry. A newer save version is refused and never overwritten.
+- 2026-12-23: The scrapbook has its own key, and import merges it as a union. Export codes are `HE1.` + base64url JSON + CRC-32, up to 256 KB.
+- 2026-12-23: Safari's tracking prevention clears script-written storage after 7 days of Safari use with no tap, click or typing on the site. Home-screen web apps are exempt. The game suggests a backup code or adding it to the home screen after one hour of play.
+- 2026-12-23: The app autosaves slot 1 after every applied action, so a closed tab loses at most part of a month. On return the ticker shows the resume line until the next month ends. `?new` starts a fresh run. The "Next:" part of the resume line waits for Coming up in T1.9.
+- 2026-12-23: Each simulation event appears as a decision sheet. After the choice comes an outcome sheet, and Sourced events add a "What really happened" note. The ticker shows the latest news warning.
+- 2026-12-23: Bidding: a tender lists every open centre with its assessed rent, footfall and last winning bid. Two to five rival envelopes come from the rivals stream at 55% to 125% of the last winning bid, and a tie goes to the rival. The winning bid is the rent for 36 months. Renewal drops to the assessed rent before November 2024, and by half the gap from then on. Set-up for a new stall is $10,400 at the 2025 price level, which is $7,488 in 2015. Bids range from 20% to 1,000% of the assessed rent.
+- 2026-12-23: The bid screen shows the break-even plates a day for the bid and a risk line (careful, high or very high). Envelopes open lowest first, with a pause before the last, and the result states the real gap ("You lost the bid by $40"). An open tender pauses the clock. `?bid` opens a tender for testing. Runs still start with a stall until the opening in T1.16.
+- 2026-12-23: Portion (small, normal, large) and ingredient quality (budget, standard, premium) live in `state.offer`. Price sensitivity by crowd is estate 160, office 100, mixed 130 and tourist 100. The quiet new-town centre is now crowd `mixed`. An `offer` reason splits portion and quality cost changes out of `ingredients`. The sweep (`npm run sweep`) finds a different best setting at each centre, and no setting is within 2% of the best everywhere.
+- 2026-12-23: Recipes: scores are in tenths. The best is 9.0, minus 0.5 for each weighted point away from the ideal split, plus 0.4 for a twist. Refines add 0.4, 0.3, 0.2 and 0.1, with at most one tasting a month. Each refine costs 50% more than the one before. A dish score maps to quality 60 to 125, and quality is 100 until a recipe launches. Crowds shift the ideal split: office +2 speed, estate +2 value, tourist +1 ingredients.
+- 2026-12-23: A perfect pairing is recorded in the run state when tasted, and autosave copies it to the scrapbook. The simulation never reads the scrapbook, so replays stay pure, and the Menu panel shows scrapbook pairings as known. The recipe and ingredient quality factors are multiplied together into demand.
+- 2026-12-23: Rivals live in `state.rivals`, with prices stored as a percentage of the going rate. They decide at the end of the player's month, so their moves land a month later. Lucky Wok's hidden cash is drawn per seed, so a price war is a gamble. A rival who runs out of cash shuts for 3 months and reopens weaker. The report has a `rivals` reason for plates lost or won through rival appeal. Over 200 seeds a price war loses $6,012 at the median, but wins in 74% of games against a thin-tilled Lucky Wok (`npm run war`).
+- 2026-12-23: Follow-up for T1.16: the Empire panel still has its own temporary price stepper, which duplicates the Stall panel's. Remove it once the rivals e2e test uses the Stall control.
+- 2026-12-23: Phone layout: the scene shows only on the Stall tab below 900 px wide, so the other screens get the full height. Price, portion, quality and recipes are on the Menu tab, as game_design section 19 lists. The Stall tab shows last month's plates, profit, change and top reasons in plain words. The shell checks now allow content below the fold inside the scrolling panel, but nothing sideways and nothing outside the panel.
+- 2026-12-23: First hire: `state.crew` holds the offer, one assistant and the owner's tiredness. A solo cook has 84% of a full crew's capacity. At 90% never hiring won, and at 84% a sensible hire wins clearly. Tiredness lowers stamina, then quality, then loyalty. A warning arrives as news below 38 loyalty, and the assistant quits below 22. Tests of an established stall use `withBaselineAssistant`: skill 50, speed 55, stamina 70, loyalty 70, $3,200 at 2025 prices.
+- 2026-12-23: Effects: tick 350 ms, small 600 ms, medium 3 s, big 5 s, month tally 2 s, and a 1.2 s banner at 2× and 4×. At most 6 effects wait in the queue, including at most 2 ticks. Shake is 3 px at most, with up to 60 particles and 3 flashes a second. Effects only read `GameModel.rewards` and never feed the simulation. A tap skips any effect. Reduced motion uses a stamp and a colour change. Effect and sound settings share the localStorage key `hawker-empire.effects`. `/?effects=test` is the test page. Personal bests fire only when an earlier best above zero is beaten.
+- 2026-12-23: Sound is made in code and stays silent while `navigator.webdriver` is set. Browser tests also mute Chromium and Firefox, because headless runs played sound through the owner's speakers.
+- 2026-12-23: Medium and big effects hold the clock while they play, as the reward rhythm table says (`FxController.holdsClock`). The big effect uses fireworks and a cheering crowd instead of a lion dance.
+- 2026-12-23: Lunch Rush: one `rush` action holds the mode and the tap list, and orders come from the rushes stream, so a server can replay it. Points are stored in halves. The pay curve and streak table follow game_design section 3, and simulated players land within 3 points of every row of the expected results table. Offers come every 3 to 5 months for three years, then 5 to 7, then 7 to 11, and block the month end until answered. The offer sheet lists "Let the staff handle it" first, as the safe default. A played rush holds the clock. Taps are read on pointerdown with the event's own time, faster than 80 ms apart are ignored, and a hidden tab pauses the rush and resumes with a countdown. `?rush=normal` opens a rush for testing. Three fixed games carry recorded rush taps.
+- 2026-12-23: Follow-up for the art pass: the six chicken rice and char kway teow plate pictures are rough. Other dishes fall back to the chicken rice plates until M2.
+
+## Done
+
+- T0.1 Project setup.
+- T0.2 Simulation core.
+- T0.3 Content format.
+- T0.4 Balance runner.
+- T0.5 Same result everywhere.
+- T0.6 Sprite pipeline.
+- T0.7 App shell.
+- M0 Foundations finished.
+- T1.1 Demand and capacity.
+- T1.2 Costs and monthly report.
+- T1.14 Event engine and six events.
+- T1.3 Clock and controls.
+- T1.4 The living stall.
+- T1.15 Saving.
+- T1.11 Stall bidding.
+- T1.8 Price, portion and ingredient quality.
+- T1.7 Recipe project.
+- T1.13 Two rivals.
+- T1.12 First hire.
+- T1.5 Reward moments and feedback.
+- T1.6 Lunch Rush.

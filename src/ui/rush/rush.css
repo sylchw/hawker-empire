@@ -1,0 +1,128 @@
+.rush {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 24px) env(safe-area-inset-left);
+  background: var(--night-blue);
+  color: var(--cream);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.rush-fire {
+  background: var(--plum);
+}
+
+.rush-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rush-queue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+}
+
+.rush-order {
+  display: grid;
+  justify-items: center;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--cream);
+}
+
+.rush-next {
+  opacity: 0.7;
+}
+
+.rush-big {
+  color: var(--lantern-red);
+  font-size: 1.1rem;
+}
+
+.rush-picture {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.rush-banner {
+  min-height: 1.6em;
+  margin: 0;
+  padding: 4px 12px;
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--yolk);
+}
+
+.rush-plates {
+  display: grid;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.rush-plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--cream);
+  touch-action: none;
+}
+
+.rush-plates.locked .rush-plate {
+  opacity: 0.6;
+}
+
+.rush-key {
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  font-weight: 700;
+  color: var(--charcoal);
+}
+
+.shake-a {
+  animation: rush-shake-a 0.3s;
+}
+
+.shake-b {
+  animation: rush-shake-b 0.3s;
+}
+
+@keyframes rush-shake-a {
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+@keyframes rush-shake-b {
+  25% { transform: translateX(3px); }
+  75% { transform: translateX(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake-a,
+  .shake-b {
+    animation: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .rush {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+}
