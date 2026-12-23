@@ -74,3 +74,23 @@ test('a lost bid can be tried again elsewhere', async ({ page }) => {
   await expect(sheet.getByRole('radio').first()).toBeDisabled();
   await expect(sheet.getByRole('radio').nth(1)).toHaveAttribute('aria-checked', 'true');
 });
+
+test('from the fair, the bid shows the exact set-up cost and the cash left that winning produces', async ({ page }) => {
+  await page.goto('/?new&fairbid');
+  const sheet = page.getByRole('dialog', { name: 'Bid for a stall' });
+  const setupText = await sheet.getByTestId('bid-setup').textContent();
+  const leftText = await sheet.getByTestId('bid-left').textContent();
+  const money = (t: string | null) => Number((t ?? '').match(/\$([\d,]+)/)![1]!.replace(/,/g, ''));
+  expect(money(setupText)).toBe(7488);
+  for (let i = 0; i < 40; i++) await sheet.getByRole('button', { name: 'Bid $50 more' }).click();
+  const left = money(await sheet.getByTestId('bid-left').textContent());
+  expect(left).toBe(10000 - 7488);
+  expect(money(leftText)).toBe(left);
+  await expect(sheet.getByRole('alert')).toContainText('months of rent');
+  await sheet.getByRole('button', { name: 'Place sealed bid' }).click();
+  await sheet.getByRole('button', { name: 'Show all' }).click({ timeout: 2_000 }).catch(() => undefined);
+  const open = sheet.getByRole('button', { name: 'Open my stall' });
+  await expect(open).toBeVisible();
+  await open.click();
+  await expect(page.getByLabel('Business summary')).toContainText(`$${left.toLocaleString('en-US')}`);
+});

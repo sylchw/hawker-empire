@@ -85,6 +85,11 @@ export function resolveBid(offer: CentreOffer, month: number, playerCents: numbe
   return { centre: offer.centre, month, playerCents, envelopes, won, marginCents: won ? playerCents - best : best - playerCents };
 }
 
+/** Set-up cost a winning bid would charge now: a new stall pays it, moving from the fair counts as new. */
+export function setupDueCents(state: { readonly month: number; readonly stall: { readonly fair?: true } | null }): number {
+  return state.stall && !state.stall.fair ? 0 : setupCostCents(state.month);
+}
+
 export function setupCostCents(month: number): number {
   return divRound(BIDDING.setupCents * ratio(yearOf(month)), 100);
 }

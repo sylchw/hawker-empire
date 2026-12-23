@@ -3,7 +3,7 @@ import { CENTRES } from '../../content/centres';
 import { text } from '../../content/strings';
 import { UI_TEXT } from '../../content/text';
 import type { Action, GameState } from '../../sim';
-import { bidLimits, breakEvenPlates, setupCostCents, type BidResult } from '../../sim/bidding';
+import { bidLimits, breakEvenPlates, setupDueCents, type BidResult } from '../../sim/bidding';
 import { formatCash } from '../format';
 import '../sheet.css';
 import './bidding.css';
@@ -88,6 +88,7 @@ export function BidScreen({ state, dispatch, onDone }: Props) {
 
   const result = revealing && state.lastBid && state.lastBid.centre === revealing.centre && state.lastBid.month === revealing.month ? state.lastBid : null;
   const offer = tender?.centres.find((c) => c.centre === centre);
+  const setup = setupDueCents(state);
 
   return (
     <div class="sheet-backdrop">
@@ -136,7 +137,9 @@ export function BidScreen({ state, dispatch, onDone }: Props) {
                   {T.risk[riskOf(bid, offer.assessedRentCents)]} {T.term}
                 </p>
                 <p>{fill(T.breakEven, { plates: String(Math.ceil(breakEvenPlates(bid, state.priceCents, state.month) / 26)) })}</p>
-                {!state.stall && <p>{fill(T.setup, { cost: formatCash(setupCostCents(state.month)) })}</p>}
+                {setup > 0 && <p data-testid="bid-setup">{fill(T.setup, { cost: formatCash(setup) })}</p>}
+                <p data-testid="bid-left">{fill(T.cashLeft, { cash: formatCash(state.cashCents - setup) })}</p>
+                {state.cashCents - setup < bid * 3 && <p class="bid-risk bid-risk-wild" role="alert">{fill(T.thin, { months: String(Math.max(0, Math.floor((state.cashCents - setup) / bid))) })}</p>}
                 <div class="sheet-choices">
                   <button type="button" class="sheet-choice primary" onClick={place}>{T.place}</button>
                   <button type="button" class="sheet-choice" onClick={() => dispatch({ type: 'closeTender' })}>{T.close}</button>
