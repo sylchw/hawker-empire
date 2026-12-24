@@ -1,7 +1,7 @@
 # Tasks
 
-**Current milestone:** M2
-**Next owner gate:** Gate A answers are still open (H3), but the owner started M2 on 2026-12-24. Gate B (H4) follows M3. Play guide: `docs/gate_a_guide.md`
+**Current milestone:** M2 done apart from one T2.24 line (see Blockers). Next is M3.
+**Next owner gate:** Gate A answers (H3) are still open, and T2.24's reward rhythm needs a design call before M3 starts. Gate B (H4) follows M3. Play guide: `docs/gate_a_guide.md`
 
 ## How to use this file
 
@@ -153,7 +153,7 @@ The owner chose to start M2 on 2026-12-24 before answering the Gate A questions.
   Done when: a lost run keeps its pages in a test, and an unlocked look changes the stall sprite without changing any simulation number.
 - [ ] **T2.24 Balance to the 2015 bands.** Add the Overexpander and Foresight bots, then tune to the "2015 full" column and every "Also check" line in `docs/game_design.md` section 18.
   Done when: `npm run balance:2015` shows all seven bots inside their bands and each also-check line passes.
-- [ ] **T2.25 M2 exit check.** Full browser tests, a clean checkout, and a played run to December 2026 at phone size. Update the play guide.
+- [x] **T2.25 M2 exit check.** Full browser tests, a clean checkout, and a played run to December 2026 at phone size. Update the play guide.
   Done when: 2015 plays to December 2026 with an ending and a legacy summary, the bots are inside the 2015 bands, and the header above names M3 as next.
 
 ## M3: The empire (outline)
@@ -225,6 +225,7 @@ Kiro cannot do these.
 
 ## Decisions
 
+- 2026-12-24: T2.25: a clean clone passed npm ci and npm run check (463 unit tests and the build); the last full browser run had 606 passing plus the satay test, fixed and passing on its own. A scripted run at 375 x 812 in WebKit from Jan 2025 (?at=120&branch, price raised to the going rate, thorough cleaning, 28 decisions answered) reached The end of 2026 with Steady Hand, 352 of 1,000, and the near miss shown. All seven bots are inside the 2015 bands. The play guide has a What M2 added section. The loop stops here (stop file created): T2.24 waits on a design call about big-reward gaps over a twelve-year run, the Gate A answers (H3) are open, and M3 should not start before both.
 - 2026-12-25: T2.24 progress (task left open, see Blockers): Overexpander (grows from month 6 with no buffer, units whenever allowed, never closes a site) and Foresight (Balanced, plus the best known choice for each scheduled event, no growth from mid-2019 to late 2021, a backup supplier before the 2022 ban, delivery from March 2020, and bids that start 15% above the last winning bid and rise 12% a month without a stall, since 14% of Balanced runs die never winning a first tender) join balance:2015. Bots now keep clean (thorough below 75, a course and better sinks once affordable; Cheapskate cleans only enough to stay at 70), and a licence is lost after four suspensions within three years. Unit managers cost $4,200 at price level 100 and the food court keeps 25%. Rush pay is 12% of the whole business's month. Results over 1,000 games: passive 0%, random 4%, cheapskate 40%, quality first 37%, balanced 78%, overexpander 27%, foresight 95%, all in band; best dish median legacy 1.01 of the median and best dish cash 1.43; Foresight's median legacy 1.05 of Balanced's; rushes 2.2% of profit; skipping them costs 1.8% legacy; stage 4 median 2019; no trick over 60% and no card over four times. Hokkien mee and satay rates are 106. Tests: balance2015 bands, alsoChecks, plus the earlier stage, trick and card tests. Rules version 22. M1 balance unchanged.
 - 2026-12-24: T2.23: the scrapbook (version 2; version 1 books load with the new lists empty) now keeps history pages (sourced events lived through), pairings, regulars whose gift you received, dish medals (bronze 6.0, silver 7.5, gold 9.0 for a launched dish), photos and ending titles, merged on every autosave; a run that ends, lost or not, adds its ending and counts once. Six looks unlock as it fills: teal and gold shop signs, red and blue aprons, ginger and black stall cats, drawn over the stall in the scene. The title shows how full the scrapbook is, the looks unlocked and what the rest need, with buttons to use them. Looks live only in the scrapbook, never in the game state; a browser test shows a cat changes the stall picture and leaves the cash after a month identical. No rules change.
 - 2026-12-24: T2.22: legacyOf scores four parts out of 100: wealth from net worth in 2025 money (cash, plus half the set-up of each trading site, less family debt) on a curve up to $1m; name from reputation plus 10 for a star; heritage from a launched recipe, up to four pairings, a master's recipe learned, the UNESCO story and eight years at the stall; people from loyal and trained cooks, family help and regulars' gifts. Weighted 40/25/20/15 into a score out of 1,000. Titles: Closed With Dignity, Star Chaser, Franchise King (four sites), Heritage Keeper, Neighbourhood Legend (one stall with a good name) and Steady Hand. The end and closing cards show the title, a line, the score and the parts, and every summary now shows the near miss. A steady single-stall Balanced game (growth turned off) ends as a Heritage Keeper with 676. Display only; no rules change.

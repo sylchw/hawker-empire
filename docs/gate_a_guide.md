@@ -42,3 +42,18 @@ The automated tests send eight taps a second in Chromium, WebKit and Firefox and
 ## Questions
 
 Answer the seven Gate A questions in `roadmap.md`, and the three ideas under H7 in `tasks.md`. Then tick H3 and delete the stop file (`~/.kiro/crew/workspace/.stop-chat-32-1798019731`) to restart the loop, or tell me what needs another pass.
+
+## What M2 added
+
+The 2015 run now goes to December 2026 and ends with a legacy score and a title. To try the new parts:
+
+1. Play past two years. Keep playing on the "Two years at the stall" card.
+2. **Stall tab:** hygiene grade and cleaning, a second stall once you have trained a loyal assistant and made three profitable months, then coffee shop and food court units with standing orders.
+3. **Menu tab:** nine dishes, fresh or frozen, halal certification, delivery apps from 2016 and cashless payment from June 2020.
+4. **Supplies tab:** three suppliers, a backup, and one-screen negotiation.
+5. **People tab:** training, family help, and the regulars' hearts. Tap a regular when they wave from the queue.
+6. Real events from 2015 to 2026 arrive with a news hint first, including Covid, the chicken export ban and the 2026 energy shock. Some choices come back years later.
+7. Each Lunch Rush has one special customer: Fussy Uncle, Tourist or Food Writer.
+8. The title screen shows how full the scrapbook is and the looks it has unlocked.
+
+Dev links for a quick look: `?at=70` starts a stall in late 2020, `?at=26&branch` starts ready for a second stall, `?at=3&wave` starts with a regular waving.
