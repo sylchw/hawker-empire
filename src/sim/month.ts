@@ -38,7 +38,7 @@ export function monthDemand(state: GameState, customers: Stream, eventDemandPct 
     qualityPct: mulPct(mulPct(ingredientQualityPct(centre.crowd, state.offer.quality), recipeQualityPct(state)), mulPct(crewQualityPct(state.crew), trickQualityPct(state))),
     reputationPct: reputationPctFor(state.reputation),
     valuePct: mulPct(crowdValuePct(centre.crowd, state.priceCents, goingRateCents(state.month)), portionValuePct(centre.crowd, state.offer.portion)),
-    hygienePct: hygieneAppealPct(state.hygiene),
+    hygienePct: hygieneAppealPct(state.hygiene, state.month),
     rivalAppeal,
     elsewhereAppeal: MARKET.elsewhereAppeal,
     capacityPlates: divRound(divRound(capacityFor(state.stall.dish) * crewCapacityPct(state.crew), 100) * trickCapacityPct(state), 100),

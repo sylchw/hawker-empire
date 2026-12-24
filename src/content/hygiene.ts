@@ -38,6 +38,16 @@ export const HYGIENE = {
     { grade: 'C', minLevel: 50, appealPct: 94 },
     { grade: 'D', minLevel: 0, appealPct: 85 },
   ],
+  /** Before 2026 the grade comes from one visit a year, in this month, and stays until the next. */
+  gradingMonth: 7,
+  /** From 19 January 2026 the grade is A, B or C from the average level over the past year. */
+  trackRecordFrom: { year: 2026, month: 1 },
+  trackRecordMonths: 12,
+  trackGrades: [
+    { grade: 'A', minLevel: 80, appealPct: 104 },
+    { grade: 'B', minLevel: 60, appealPct: 100 },
+    { grade: 'C', minLevel: 0, appealPct: 92 },
+  ],
 } as const;
 
 export type Cleaning = keyof typeof HYGIENE.cleaning;

@@ -14,6 +14,10 @@ export interface HygieneState {
   /** Days closed by a suspension, served in the coming month. */
   readonly suspendDays: number;
   readonly trustPct: number;
+  /** End-of-month levels, newest last, for the track record. */
+  readonly history?: readonly number[];
+  /** Grade from the last yearly visit, before track-record grades. */
+  readonly visitGrade?: Grade | null;
 }
 
 /** What happened to hygiene in one month, for the report. */
@@ -31,13 +35,29 @@ export function gradeOf(level: number, month: number): Grade | null {
   return HYGIENE.grades.find((g) => level >= g.minLevel)!.grade;
 }
 
+const trackStart = () => monthIndex(HYGIENE.trackRecordFrom.year, HYGIENE.trackRecordFrom.month);
+
+/** Average level over the track-record window, counting this month. */
+export function trackAverage(h: HygieneState): number {
+  const past = [...(h.history ?? []), h.level].slice(-HYGIENE.trackRecordMonths);
+  return divRound(past.reduce((a, b) => a + b, 0), past.length);
+}
+
+/** The grade on the stall's sign: yearly visit before 2026, track record after. */
+export function shownGrade(h: HygieneState, month: number): Grade | null {
+  if (month >= trackStart()) return HYGIENE.trackGrades.find((g) => trackAverage(h) >= g.minLevel)!.grade;
+  return h.visitGrade ?? gradeOf(h.level, month);
+}
+
 /** Points given in the twelve months up to and including `month`. */
 export const pointsInWindow = (h: HygieneState, month: number): number =>
   h.points.filter((p) => p.month > month - HYGIENE.windowMonths && p.month <= month).reduce((s, p) => s + p.points, 0);
 
 /** Appeal from cleanliness and trust, 100 = normal. */
-export function hygieneAppealPct(h: HygieneState): number {
-  const g = HYGIENE.grades.find((x) => h.level >= x.minLevel)!;
+export function hygieneAppealPct(h: HygieneState, month: number): number {
+  const shown = shownGrade(h, month);
+  const table = month >= trackStart() ? HYGIENE.trackGrades : HYGIENE.grades;
+  const g = shown ? table.find((x) => x.grade === shown)! : HYGIENE.grades.find((x) => h.level >= x.minLevel)!;
   return divRound(g.appealPct * h.trustPct, 100);
 }
 
@@ -73,7 +93,15 @@ export function stepHygiene(h: HygieneState, m: HygieneMonth): { hygiene: Hygien
   const days = suspend ? HYGIENE.suspendDaysMin + (roll('days') % (HYGIENE.suspendDaysMax - HYGIENE.suspendDaysMin + 1)) : 0;
   const trustPct = suspend ? Math.max(0, h.trustPct - HYGIENE.trustLossPct) : Math.min(100, h.trustPct + HYGIENE.trustRecoverPct);
   return {
-    hygiene: { ...h, level, points: suspend ? [] : kept, suspendDays: days, trustPct },
+    hygiene: {
+      ...h,
+      level,
+      points: suspend ? [] : kept,
+      suspendDays: days,
+      trustPct,
+      history: [...(h.history ?? []), level].slice(-HYGIENE.trackRecordMonths),
+      visitGrade: (m.month % 12) + 1 === HYGIENE.gradingMonth ? gradeOf(level, m.month) : (h.visitGrade ?? null),
+    },
     note: { inspected, points: given, suspendedDays: days, levelChange: level - h.level },
   };
 }

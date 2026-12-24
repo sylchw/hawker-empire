@@ -1,6 +1,7 @@
 import { HYGIENE, type Cleaning } from '../../content/hygiene';
 import { UI_TEXT } from '../../content/text';
-import { gradeOf, pointsInWindow } from '../../sim/hygiene';
+import { monthIndex } from '../../sim/calendar';
+import { pointsInWindow, shownGrade, trackAverage } from '../../sim/hygiene';
 import type { PanelProps } from './types';
 import './offer.css';
 
@@ -11,7 +12,7 @@ export function HygienePanel({ model, dispatch }: PanelProps) {
   const { state } = model;
   if (!state.stall) return null;
   const h = state.hygiene;
-  const grade = gradeOf(h.level, state.month);
+  const grade = shownGrade(h, state.month);
   return (
     <section class="offer-panel hygiene" aria-label={T.heading}>
       <h3>{T.heading}</h3>
@@ -19,6 +20,13 @@ export function HygienePanel({ model, dispatch }: PanelProps) {
         {grade && <strong>{T.grade.replace('{grade}', grade)} · </strong>}
         {T.level.replace('{level}', String(h.level))}
       </p>
+      {grade && (
+        <p>
+          {state.month >= monthIndex(HYGIENE.trackRecordFrom.year, HYGIENE.trackRecordFrom.month)
+            ? T.track.replace('{average}', String(trackAverage(h)))
+            : T.yearly}
+        </p>
+      )}
       <p>{T.points.replace('{points}', String(pointsInWindow(h, state.month)))}</p>
       <h4>{T.cleaning}</h4>
       <div class="choices">

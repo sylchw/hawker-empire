@@ -115,6 +115,8 @@ export const UI_TEXT = {
     grade: 'Grade {grade}',
     gradeLabel: 'Hygiene grade {grade}',
     level: 'Cleanliness {level} of 100',
+    yearly: 'Your grade is set at one inspection visit each July.',
+    track: 'Your grade now reflects your average cleanliness over the past year: {average} of 100.',
     points: '{points} demerit points in the last 12 months. 12 suspends the stall.',
     cleaning: 'Cleaning',
     cleaningNames: { light: 'Light', normal: 'Normal', thorough: 'Thorough' },

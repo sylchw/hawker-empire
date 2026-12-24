@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HYGIENE } from '../content/hygiene';
 import { monthIndex } from './calendar';
-import { gradeOf, hygieneAppealPct, newHygiene, openDaysPct, pointsInWindow, stepHygiene, type HygieneState } from './hygiene';
+import { gradeOf, hygieneAppealPct, newHygiene, openDaysPct, pointsInWindow, shownGrade, stepHygiene, type HygieneState } from './hygiene';
 
 const m = (month: number, over: Partial<{ busyPct: number; fatigue: number }> = {}) => ({ seed: 'h', month, busyPct: 50, fatigue: 0, ...over });
 const jan15 = monthIndex(2015, 1);
@@ -46,7 +46,7 @@ describe('hygiene', () => {
     const later = stepHygiene(r.hygiene, m(at + 1)).hygiene;
     expect(later.suspendDays).toBe(0);
     expect(later.trustPct).toBe(84);
-    expect(hygieneAppealPct(later)).toBeLessThan(hygieneAppealPct({ ...later, trustPct: 100 }));
+    expect(hygieneAppealPct(later, at + 1)).toBeLessThan(hygieneAppealPct({ ...later, trustPct: 100 }, at + 1));
   });
 
   it('does not suspend when the earlier points have aged out', () => {
@@ -58,5 +58,31 @@ describe('hygiene', () => {
   it('shows grades A to D only from April 1998', () => {
     expect(gradeOf(90, monthIndex(1998, 3))).toBeNull();
     expect([90, 75, 55, 20].map((l) => gradeOf(l, monthIndex(1998, 4)))).toEqual(['A', 'B', 'C', 'D']);
+  });
+});
+
+describe('track-record grades from January 2026', () => {
+  /** Plays 2025 into January 2026; the crammer cleans hard only from April to July, before the yearly visit. */
+  function run(crammer: boolean): { dec: string | null; jan: string | null } {
+    let h: HygieneState = { ...newHygiene(), level: 85 };
+    let dec: string | null = null;
+    for (let month = monthIndex(2025, 1); month <= monthIndex(2026, 1); month++) {
+      const cal = (month % 12) + 1;
+      const cramming = cal >= 4 && cal <= 7 && month < monthIndex(2026, 1);
+      const cleaning = crammer ? (cramming ? 'thorough' : 'light') : 'normal';
+      h = stepHygiene({ ...h, cleaning }, { seed: 'track', month, busyPct: 50, fatigue: crammer && !cramming ? 70 : 0 }).hygiene;
+      if (month === monthIndex(2025, 12)) dec = shownGrade(h, month);
+    }
+    return { dec, jan: shownGrade(h, monthIndex(2026, 1)) };
+  }
+
+  it('a stall that only cleaned before visits drops a grade, a steady one keeps it', () => {
+    expect(run(true)).toEqual({ dec: 'A', jan: 'B' });
+    expect(run(false)).toEqual({ dec: 'A', jan: 'A' });
+  });
+
+  it('uses A, B and C only, from the average of the past year', () => {
+    const h = (level: number): HygieneState => ({ ...newHygiene(), level, history: Array.from({ length: 11 }, () => level) });
+    expect([90, 70, 30].map((l) => shownGrade(h(l), monthIndex(2026, 2)))).toEqual(['A', 'B', 'C']);
   });
 });

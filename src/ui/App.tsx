@@ -10,7 +10,7 @@ import { RushScreen } from './rush/RushScreen';
 import { PracticeResult, PRACTICE_ID, practiceDecision } from './rush/practice';
 import { PANELS } from './panels';
 import { OPENING } from '../content/opening';
-import { gradeOf } from '../sim/hygiene';
+import { shownGrade } from '../sim/hygiene';
 import { runOver, startMonthOf, twoYearsIn } from '../sim/opening';
 import { ticketsShown } from './panels/Tickets';
 import { autosave, type Start } from './persist';
@@ -101,9 +101,9 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
         <Tabs active={tab} onSelect={setTab} />
         <Scene game={model.state} ticker={ticker} chits={ticketsShown(model.state)}>
           <FxToggles controller={fx} />
-          {model.state.stall && gradeOf(model.state.hygiene.level, model.state.month) && (
-            <p class="grade-badge" aria-label={UI_TEXT.hygiene.gradeLabel.replace('{grade}', gradeOf(model.state.hygiene.level, model.state.month)!)}>
-              {gradeOf(model.state.hygiene.level, model.state.month)}
+          {model.state.stall && shownGrade(model.state.hygiene, model.state.month) && (
+            <p class="grade-badge" aria-label={UI_TEXT.hygiene.gradeLabel.replace('{grade}', shownGrade(model.state.hygiene, model.state.month)!)}>
+              {shownGrade(model.state.hygiene, model.state.month)}
             </p>
           )}
           <Takings state={model.state} expectedPlates={report?.plates ?? EXPECTED_PLATES} progress={monthProgress} />
