@@ -86,6 +86,12 @@ export const PLATE_NAMES: Readonly<Record<string, readonly [string, string, stri
   nasiLemak: ['rush.plate.nasiLemak.0', 'rush.plate.nasiLemak.1', 'rush.plate.nasiLemak.2'],
   satay: ['rush.plate.satay.0', 'rush.plate.satay.1', 'rush.plate.satay.2'],
   kopiToast: ['rush.plate.kopiToast.0', 'rush.plate.kopiToast.1', 'rush.plate.kopiToast.2'],
+  wantonMee: ['rush.plate.wantonMee.0', 'rush.plate.wantonMee.1', 'rush.plate.wantonMee.2'],
+  carrotCake: ['rush.plate.carrotCake.0', 'rush.plate.carrotCake.1', 'rush.plate.carrotCake.2'],
+  fishSoup: ['rush.plate.fishSoup.0', 'rush.plate.fishSoup.1', 'rush.plate.fishSoup.2'],
+  nasiBiryani: ['rush.plate.nasiBiryani.0', 'rush.plate.nasiBiryani.1', 'rush.plate.nasiBiryani.2'],
+  meeRebus: ['rush.plate.meeRebus.0', 'rush.plate.meeRebus.1', 'rush.plate.meeRebus.2'],
+  yongTauFoo: ['rush.plate.yongTauFoo.0', 'rush.plate.yongTauFoo.1', 'rush.plate.yongTauFoo.2'],
 };
 
 export const plateSpriteName = (dish: string, plate: number): string => `rush-${dish}-${plate}`;

@@ -47,6 +47,18 @@ export const TWISTS: readonly Twist[] = [
   { id: 'richerSauce', dish: 'satay', name: 'twist.richerSauce', shift: { technique: 0, ingredients: 1, speed: 0, value: -1 } },
   { id: 'thickKopi', dish: 'kopiToast', name: 'twist.thickKopi', shift: { technique: 1, ingredients: 0, speed: 0, value: -1 } },
   { id: 'homemadeKaya', dish: 'kopiToast', name: 'twist.homemadeKaya', shift: { technique: 0, ingredients: 1, speed: -1, value: 0 } },
+  { id: 'extraWanton', dish: 'wantonMee', name: 'twist.extraWanton', shift: { technique: 0, ingredients: 1, speed: -1, value: 0 } },
+  { id: 'blackSauce', dish: 'wantonMee', name: 'twist.blackSauce', shift: { technique: 1, ingredients: 0, speed: 0, value: -1 } },
+  { id: 'blackCarrot', dish: 'carrotCake', name: 'twist.blackCarrot', shift: { technique: 1, ingredients: 0, speed: 0, value: -1 } },
+  { id: 'extraEgg', dish: 'carrotCake', name: 'twist.extraEgg', shift: { technique: 0, ingredients: 1, speed: -1, value: 0 } },
+  { id: 'milkyBroth', dish: 'fishSoup', name: 'twist.milkyBroth', shift: { technique: 1, ingredients: 0, speed: -1, value: 0 } },
+  { id: 'friedFish', dish: 'fishSoup', name: 'twist.friedFish', shift: { technique: 0, ingredients: 1, speed: 0, value: -1 } },
+  { id: 'dumBaked', dish: 'nasiBiryani', name: 'twist.dumBaked', shift: { technique: 1, ingredients: 0, speed: -1, value: 0 } },
+  { id: 'chickenBiryani', dish: 'nasiBiryani', name: 'twist.chickenBiryani', shift: { technique: 0, ingredients: -1, speed: 0, value: 1 } },
+  { id: 'moreBeef', dish: 'meeRebus', name: 'twist.moreBeef', shift: { technique: 0, ingredients: 1, speed: 0, value: -1 } },
+  { id: 'spicierGravy', dish: 'meeRebus', name: 'twist.spicierGravy', shift: { technique: 1, ingredients: 0, speed: -1, value: 0 } },
+  { id: 'laksaGravy', dish: 'yongTauFoo', name: 'twist.laksaGravy', shift: { technique: 1, ingredients: 0, speed: 0, value: -1 } },
+  { id: 'drySauce', dish: 'yongTauFoo', name: 'twist.drySauce', shift: { technique: 0, ingredients: -1, speed: 0, value: 1 } },
 ];
 
 /** How each crowd moves the ideal balance. Each shift adds up to zero. */

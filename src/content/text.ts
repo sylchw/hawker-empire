@@ -357,6 +357,12 @@ export const UI_TEXT = {
       nasiLemak: 'Fast and forgiving, a good first dish.',
       satay: 'Slow over charcoal, and a crowd puller at night.',
       kopiToast: 'Quick and cheap, with thin margins.',
+      wantonMee: 'Springy noodles and char siew, a fast seller.',
+      carrotCake: 'White or black, fried crisp on the wok.',
+      fishSoup: 'Clean and light, and it lives on fresh fish.',
+      nasiBiryani: 'Slow-cooked rice and mutton, a lunch-crowd favourite.',
+      meeRebus: 'A thick, sweet gravy, quick and cheap to serve.',
+      yongTauFoo: 'Customers pick their own pieces, so everyone is happy.',
     },
   },
   guide: {

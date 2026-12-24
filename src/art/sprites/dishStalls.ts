@@ -20,6 +20,12 @@ export const dishStalls: readonly SpriteDef[] = [
   stall('nasi-lemak-stall', 'n', 'e'),
   stall('satay-stall', 'g', 'l'),
   stall('kopi-toast-stall', 'i', 'g'),
+  stall('wanton-mee-stall', 'k', 'f'),
+  stall('carrot-cake-stall', 'b', 'x'),
+  stall('fish-soup-stall', 'p', 'f'),
+  stall('nasi-biryani-stall', 'v', 'x'),
+  stall('mee-rebus-stall', 'w', 'g'),
+  stall('yong-tau-foo-stall', 'r', 'q'),
 ];
 
 const PLATE = [
@@ -74,5 +80,23 @@ export const dishPlates: readonly SpriteDef[] = [
   // Kopi and toast: a cup of kopi, kaya toast, soft eggs.
   food('rush-kopiToast-0', PLATE, ['...eeeee........', '...aggga..iiiii.', '...aggga..ixxxi.', '.aeeaaaeeeiiiiia']),
   food('rush-kopiToast-1', PLATE, ['................', '..iiiiii.iiiiii.', '..ixxxxi.ixxxxi.', '.aiiiiiieiiiiiia']),
+  food('rush-wantonMee-0', PLATE, ['....kkk.........', '...xxkkxxxx.....', '..xxxxxxxxxxx...', '.aexxxxxxxxxxea.']),
+  food('rush-wantonMee-1', PLATE, ['....fff.fff.....', '...fiif.fiif....', '..xxxxxxxxxxx...', '.aexxxxxxxxxxea.']),
+  food('rush-wantonMee-2', PLATE, ['.......nnn......', '....xxnnmxx.....', '..xxxxxxxxxxx...', '.aexxxxxxxxxxea.']),
+  food('rush-carrotCake-0', PLATE, ['....fffffff.....', '...fefxfefxf....', '..ffffffffff....', '.aeffffffffffea.']),
+  food('rush-carrotCake-1', PLATE, ['....ggggggg.....', '...ghgxghgxg....', '..gggggggggg....', '.aegggggggggga..']),
+  food('rush-carrotCake-2', PLATE, ['....fffff.ll....', '...fefxfe.lll...', '..ffffffff.l....', '.aeffffffffffea.']),
+  food('rush-fishSoup-0', BOWL, ['....fff..fff....', '..aeffeeffeea...', '.aeeeeeeeeeeea..']),
+  food('rush-fishSoup-1', BOWL, ['....iii..iii....', '..aeiieeiieea...', '.aeeeeeeeeeeea..']),
+  food('rush-fishSoup-2', BOWL, ['....eeeeeeee....', '..aeefefefeea...', '.aeeeeeeeeeeea..']),
+  food('rush-nasiBiryani-0', PLATE, ['....xxxxxxx.....', '...xxggxxggx....', '..xxxxxxxxxxx...', '.aexxxxxxxxxxea.']),
+  food('rush-nasiBiryani-1', PLATE, ['....xxxxxxx.....', '...xxiixxiix....', '..xxxxxxxxxxx...', '.aexxxxxxxxxxea.']),
+  food('rush-nasiBiryani-2', PLATE, ['....xxxx.eee....', '...xxxxx.exxe...', '..xxxxxx..eee...', '.aexxxxxxxxxxea.']),
+  food('rush-meeRebus-0', BOWL, ['....eee.........', '..alleexllllla..', '.alllxxllllllla.']),
+  food('rush-meeRebus-1', BOWL, ['....ii.ii.......', '..alliilliilla..', '.alllllllllllla.']),
+  food('rush-meeRebus-2', BOWL, ['.....mm.mm......', '..allmmllmmlla..', '.alllllllllllla.']),
+  food('rush-yongTauFoo-0', BOWL, ['....fff.fff.....', '..aeffeeffeea...', '.aeeeeeeeeeeea..']),
+  food('rush-yongTauFoo-1', BOWL, ['....eee.eee.....', '..aeeeqqeeeea...', '.aeeeeeeeeeeea..']),
+  food('rush-yongTauFoo-2', BOWL, ['....mmm.nnn.....', '..aemmeennea....', '.aeeeeeeeeeeea..']),
   food('rush-kopiToast-2', PLATE, ['................', '....eee...eee...', '...exxxe.exxxe..', '.aeeeeeeeeeeeea.']),
 ];

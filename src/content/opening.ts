@@ -1,5 +1,5 @@
 export const OPENING = {
-  dishes: ['chickenRice', 'charKwayTeow', 'hokkienMee', 'laksa', 'bakChorMee', 'rotiPrata', 'nasiLemak', 'satay', 'kopiToast'] as const,
+  dishes: ['chickenRice', 'charKwayTeow', 'hokkienMee', 'laksa', 'bakChorMee', 'rotiPrata', 'nasiLemak', 'satay', 'kopiToast', 'wantonMee', 'carrotCake', 'fishSoup', 'nasiBiryani', 'meeRebus', 'yongTauFoo'] as const,
   /** The weekend community fair, before the player has a stall. */
   fairCentre: 'quietNewTown',
   fairMonths: 2,

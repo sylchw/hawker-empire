@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const DISHES = ['Chicken rice', 'Char kway teow', 'Hokkien mee', 'Laksa', 'Bak chor mee', 'Roti prata', 'Nasi lemak', 'Satay', 'Kopi and toast'];
+const DISHES = ['Chicken rice', 'Char kway teow', 'Hokkien mee', 'Laksa', 'Bak chor mee', 'Roti prata', 'Nasi lemak', 'Satay', 'Kopi and toast', 'Wanton mee', 'Carrot cake', 'Sliced fish soup', 'Nasi biryani', 'Mee rebus', 'Yong tau foo'];
 
 test('all nine dishes can be chosen from a screen that fits', async ({ page }, info) => {
   await page.goto('/');

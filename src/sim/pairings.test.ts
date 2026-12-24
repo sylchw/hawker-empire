@@ -8,9 +8,9 @@ import { newGame } from './state';
 describe('perfect pairings', () => {
   const all = DISHES.flatMap((d) => d.pairings.map((s) => pairingId(d.id, s)));
 
-  it('every dish has three, 27 in all, each a real side', () => {
+  it('every dish has three, each a real side, none repeated', () => {
     for (const d of DISHES) expect(d.pairings).toHaveLength(3);
-    expect(new Set(all).size).toBe(27);
+    expect(new Set(all).size).toBe(DISHES.length * 3);
     for (const d of DISHES) for (const s of d.pairings) expect(SIDES.map((x) => x.id)).toContain(s);
   });
 
