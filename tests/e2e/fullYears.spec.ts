@@ -45,6 +45,10 @@ test('December 2026 ends the run with the ending card', async ({ page }) => {
   const card = await runUntil(page, /The end of 2026|The stall has closed/);
   await expect(card).toBeVisible();
   await expect(card).toContainText('The end of 2026');
+  const legacy = card.getByRole('region', { name: 'Legacy' });
+  await expect(legacy).toContainText(/Legacy score: \d+ of 1,000/);
+  await expect(legacy.getByRole('heading')).toHaveText(/Neighbourhood Legend|Steady Hand|Heritage Keeper|Star Chaser|Franchise King/);
+  await expect(card).toContainText(/short of/);
   await expect(card.getByRole('button')).toHaveCount(1);
   await expect(card.getByRole('button', { name: 'Play again' })).toBeVisible();
 });

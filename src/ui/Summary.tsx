@@ -4,6 +4,8 @@ import { UI_TEXT } from '../content/text';
 import { TRICKS } from '../content/tricks';
 import type { GameState } from '../sim/state';
 import { formatCash } from './format';
+import { LEGACY_TEXT } from '../content/legacy';
+import { legacyOf } from '../sim/legacy';
 import './sheet.css';
 
 const T = UI_TEXT.summary;
@@ -20,6 +22,24 @@ interface Props {
   readonly state: GameState;
   readonly onRestart: () => void;
   readonly onKeepGoing: () => void;
+}
+
+function LegacyCard({ state }: { state: GameState }) {
+  const l = legacyOf(state);
+  return (
+    <section class="legacy" aria-label={LEGACY_TEXT.heading}>
+      <h3>{LEGACY_TEXT.titles[l.title]}</h3>
+      <p>{LEGACY_TEXT.blurbs[l.title]}</p>
+      <p>
+        <strong>{LEGACY_TEXT.score.replace('{score}', String(l.score))}</strong>
+      </p>
+      <ul class="summary-list">
+        {(['wealth', 'name', 'heritage', 'people'] as const).map((k) => (
+          <li key={k}>{LEGACY_TEXT.part.replace('{label}', LEGACY_TEXT.parts[k]).replace('{n}', String(l[k]))}</li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 export function Summary({ state, onRestart, onKeepGoing }: Props) {
@@ -40,13 +60,12 @@ export function Summary({ state, onRestart, onKeepGoing }: Props) {
           <li>{fill(T.tickets, { n: String(state.tickets.finished) })}</li>
           <li>{fill(T.tricks, { list: tricks.length > 0 ? tricks.join(', ') : T.none })}</li>
         </ul>
-        {!state.closed && !state.finished && (
-          <p>
-            {state.cashCents < 0
-              ? fill(T.nearlyEven, { gap: formatCash(-state.cashCents) })
-              : fill(T.nearly, { gap: formatCash(miss.gapCents), goal: formatCash(miss.goalCents) })}
-          </p>
-        )}
+        {!runOn && <LegacyCard state={state} />}
+        <p>
+          {state.cashCents < 0
+            ? fill(T.nearlyEven, { gap: formatCash(-state.cashCents) })
+            : fill(T.nearly, { gap: formatCash(miss.gapCents), goal: formatCash(miss.goalCents) })}
+        </p>
         <div class="sheet-choices">
           {runOn && <button ref={button} type="button" class="sheet-choice" onClick={onKeepGoing}>{T.keepGoing}</button>}
           <button ref={runOn ? null : button} type="button" class="sheet-choice" onClick={onRestart}>{T.restart}</button>
