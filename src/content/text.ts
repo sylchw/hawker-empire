@@ -187,7 +187,8 @@ export const UI_TEXT = {
     owned: 'Done',
     inspectedClean: 'An inspector visited and found no lapses.',
     inspectedPoints: 'An inspector found a lapse: {points} demerit points.',
-    suspended: 'The stall was suspended for {days} days after 12 points within 12 months. Trust will take months to return.',
+    suspended: 'The stall was suspended for {days} trading days after 12 points within 12 months. Another suspension within a year means four weeks, and a third cancels the licence.',
+    licenceLost: 'A third suspension in a row: the licence has been cancelled and the stall must close.',
   },
   report: {
     title: 'Last month',

@@ -23,16 +23,17 @@ export const HYGIENE = {
   lapsePoints: [[70, 0], [45, 4], [0, 6]] as readonly (readonly [number, number])[],
   suspendAtPoints: 12,
   windowMonths: 12,
-  suspendDaysMin: 1,
-  suspendDaysMax: 3,
+  /** SFA Points Demerit System: 12 points in 12 months suspends for two weeks, then four, then the licence is cancelled. */
+  suspendDays: [12, 24] as readonly number[],
+  /** A further suspension counts as a repeat if it comes within this many months of the last. */
+  repeatWithinMonths: 12,
   tradingDays: 26,
   /** Trust lost on a suspension, regained a little each month. */
   trustLossPct: 20,
   trustRecoverPct: 4,
   suspendReputation: -2,
-  /** Repeated suspensions cost the licence: this many within this many months. Design estimate. */
-  cancelAfterSuspensions: 4,
-  cancelWindowMonths: 36,
+  /** The third suspension in a row cancels the licence. */
+  cancelAt: 3,
   /** Grades A to D from April 1998, by level, with the appeal each brings. */
   gradesFrom: { year: 1998, month: 4 },
   grades: [

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HYGIENE } from '../content/hygiene';
 import { monthIndex } from './calendar';
-import { gradeOf, hygieneAppealPct, newHygiene, openDaysPct, pointsInWindow, shownGrade, stepHygiene, type HygieneState } from './hygiene';
+import { repeatStep, gradeOf, hygieneAppealPct, newHygiene, openDaysPct, pointsInWindow, shownGrade, stepHygiene, type HygieneState } from './hygiene';
 
 const m = (month: number, over: Partial<{ busyPct: number; fatigue: number }> = {}) => ({ seed: 'h', month, busyPct: 50, fatigue: 0, ...over });
 const jan15 = monthIndex(2015, 1);
@@ -31,15 +31,14 @@ describe('hygiene', () => {
     expect(pointsInWindow(h, jan15 + 12)).toBe(4);
   });
 
-  it('suspends the stall for one to three days at 12 points within 12 months, then trust recovers slowly', () => {
+  it('suspends the stall for two weeks at 12 points within 12 months, then trust recovers slowly', () => {
     const month = jan15 + 30;
     const visitMonths = Array.from({ length: 120 }, (_, k) => jan15 + k).filter((x) => stepHygiene({ ...newHygiene(), level: 30 }, m(x)).note.inspected);
     const at = visitMonths.find((x) => x > month)!;
     const h: HygieneState = { ...newHygiene(), level: 30, points: [{ month: at - 11, points: 6 }] };
     const r = stepHygiene(h, m(at));
     expect(r.note.points).toBe(6);
-    expect(r.note.suspendedDays).toBeGreaterThanOrEqual(1);
-    expect(r.note.suspendedDays).toBeLessThanOrEqual(3);
+    expect(r.note.suspendedDays).toBe(12);
     expect(r.hygiene.points).toEqual([]);
     expect(openDaysPct(r.hygiene)).toBeLessThan(100);
     expect(r.hygiene.trustPct).toBe(80);
@@ -84,5 +83,23 @@ describe('track-record grades from January 2026', () => {
   it('uses A, B and C only, from the average of the past year', () => {
     const h = (level: number): HygieneState => ({ ...newHygiene(), level, history: Array.from({ length: 11 }, () => level) });
     expect([90, 70, 30].map((l) => shownGrade(h(l), monthIndex(2026, 2)))).toEqual(['A', 'B', 'C']);
+  });
+});
+
+describe('the official suspension ladder', () => {
+  it('two weeks, then four weeks, then the licence is cancelled, when each comes within 12 months', () => {
+    expect(repeatStep([100])).toBe(1);
+    expect(repeatStep([100, 110])).toBe(2);
+    expect(repeatStep([100, 110, 121])).toBe(3);
+    expect(repeatStep([100, 113])).toBe(1);
+    expect(repeatStep([100, 113, 120])).toBe(2);
+  });
+
+  it('a third suspension in a row cancels the licence', () => {
+    const visit = Array.from({ length: 120 }, (_, k) => monthIndex(2017, 1) + k).find((x) => stepHygiene({ ...newHygiene(), level: 30 }, m(x)).note.inspected)!;
+    const second = stepHygiene({ ...newHygiene(), level: 30, points: [{ month: visit - 1, points: 6 }], suspensions: [visit - 8] }, m(visit)).note;
+    expect(second.suspendedDays).toBe(24);
+    const third = stepHygiene({ ...newHygiene(), level: 30, points: [{ month: visit - 1, points: 6 }], suspensions: [visit - 18, visit - 8] }, m(visit)).note;
+    expect(third.licenceLost).toBe(true);
   });
 });

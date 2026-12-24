@@ -81,6 +81,13 @@ export interface HygieneMonth {
   readonly bonus?: number;
 }
 
+/** Which suspension in a row the newest one is: each counts as a repeat if it came within 12 months of the one before. */
+export function repeatStep(months: readonly number[]): number {
+  let step = 1;
+  for (let i = months.length - 1; i > 0 && months[i]! - months[i - 1]! <= HYGIENE.repeatWithinMonths; i--) step++;
+  return step;
+}
+
 /** Ends a month: the level moves, an inspector may call, and 12 points in 12 months suspends the stall. */
 export function stepHygiene(h: HygieneState, m: HygieneMonth): { hygiene: HygieneState; note: HygieneNote } {
   const change =
@@ -97,9 +104,10 @@ export function stepHygiene(h: HygieneState, m: HygieneMonth): { hygiene: Hygien
   const points = given > 0 ? [...h.points, { month: m.month, points: given }] : h.points;
   const kept = points.filter((p) => p.month > m.month - HYGIENE.windowMonths);
   const suspend = kept.reduce((s, p) => s + p.points, 0) >= HYGIENE.suspendAtPoints;
-  const days = suspend ? HYGIENE.suspendDaysMin + (roll('days') % (HYGIENE.suspendDaysMax - HYGIENE.suspendDaysMin + 1)) : 0;
-  const suspensions = [...(h.suspensions ?? []), ...(suspend ? [m.month] : [])].filter((x) => x > m.month - HYGIENE.cancelWindowMonths);
-  const licenceLost = suspend && suspensions.length >= HYGIENE.cancelAfterSuspensions;
+  const suspensions = suspend ? [...(h.suspensions ?? []), m.month] : (h.suspensions ?? []);
+  const step = suspend ? repeatStep(suspensions) : 0;
+  const licenceLost = step >= HYGIENE.cancelAt;
+  const days = suspend && !licenceLost ? HYGIENE.suspendDays[step - 1]! : 0;
   const trustPct = suspend ? Math.max(0, h.trustPct - HYGIENE.trustLossPct) : Math.min(100, h.trustPct + HYGIENE.trustRecoverPct);
   return {
     hygiene: {

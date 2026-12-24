@@ -70,7 +70,9 @@ function Report({ model, dispatch }: PanelProps) {
         </>
       )}
       {events.length > 0 && <p>{fill(T.events, { list: events.join(', ') })}</p>}
-      {r.hygiene?.suspendedDays ? (
+      {r.hygiene?.licenceLost ? (
+        <p class="report-warning">{UI_TEXT.hygiene.licenceLost}</p>
+      ) : r.hygiene?.suspendedDays ? (
         <p class="report-warning">{UI_TEXT.hygiene.suspended.replace('{days}', String(r.hygiene.suspendedDays))}</p>
       ) : r.hygiene?.inspected ? (
         <p>{r.hygiene.points > 0 ? UI_TEXT.hygiene.inspectedPoints.replace('{points}', String(r.hygiene.points)) : UI_TEXT.hygiene.inspectedClean}</p>
