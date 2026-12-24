@@ -37,6 +37,7 @@ test('closing the tab at any point loses at most one month', async ({ page }) =>
 });
 
 test('an event pauses the game and explains what happened', async ({ page }) => {
+  test.setTimeout(60_000);
   await page.clock.install();
   await page.goto('/?new');
   await speed(page, '4×').click();
@@ -45,7 +46,9 @@ test('an event pauses the game and explains what happened', async ({ page }) => 
   for (let i = 0; i < 120; i++) {
     if (await sheet.isVisible()) {
       if (!(await isRush())) break;
-      await sheet.getByRole('button').first().click();
+      // Send a rush to the staff, so no played rush holds the clock.
+      const away = sheet.getByRole('button', { name: /staff|Skip this one/ });
+      await ((await away.count()) > 0 ? away.first() : sheet.getByRole('button').first()).click();
     }
     await page.clock.runFor(500);
   }

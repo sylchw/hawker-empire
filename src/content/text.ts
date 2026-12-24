@@ -279,7 +279,7 @@ export const UI_TEXT = {
       s1965: { name: '1965 Pushcart', blurb: 'A young street hawker with a family recipe and a cart.' },
     },
     coming: 'Coming soon',
-    scrapbook: 'Scrapbook: {n} perfect pairings found',
+    scrapbook: 'Scrapbook: {n} of {total} perfect pairings found',
   },
   replaceRun: {
     title: 'Start a new run?',

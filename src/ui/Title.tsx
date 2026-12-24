@@ -56,7 +56,7 @@ export function Title({ canContinue, pairings, onContinue, onStart }: Props) {
           </button>
         ))}
       </div>
-      <p class="title-scrapbook">{T.scrapbook.replace('{n}', String(pairings))}</p>
+      <p class="title-scrapbook">{T.scrapbook.replace('{n}', String(pairings)).replace('{total}', String(DISHES.reduce((n, d) => n + d.pairings.length, 0)))}</p>
     </main>
   );
 }

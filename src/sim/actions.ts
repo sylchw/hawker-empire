@@ -11,7 +11,7 @@ import { applyHygiene, cleaningCostCents, shownGrade, stepHygiene, type HygieneA
 import { computeLedger, topReasons } from './ledger';
 import { applyOpening, fairTender, type OpeningAction } from './opening';
 import { applyRush, offerRush, type RushAction } from './lunchRush';
-import { offerCostPct } from './offer';
+import { canBeHalal, halalMonthlyCents, offerCostPct } from './offer';
 import { monthDemand, nextReputation } from './month';
 import { applyRecipeAction, type RecipeAction } from './recipe';
 import { divRound } from './intmath';
@@ -32,6 +32,7 @@ export type Action =
   | { readonly type: 'setPortion'; readonly portion: Portion }
   | { readonly type: 'setQuality'; readonly quality: IngredientQuality }
   | { readonly type: 'setStorage'; readonly storage: Storage }
+  | { readonly type: 'setHalal'; readonly on: boolean }
   | { readonly type: 'hire'; readonly candidateId: string }
   | { readonly type: 'dismiss' }
   | { readonly type: 'trainAssistant' }
@@ -78,6 +79,9 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'buyHygieneEquipment':
     case 'hygieneCourse':
       return applyHygiene(state, action);
+    case 'setHalal':
+      if (action.on && (!state.stall || !canBeHalal(state.stall.dish))) return { ok: false, error: 'not-halal-dish' };
+      return { ok: true, state: { ...state, halal: action.on }, rewards: action.on && !state.halal ? [{ size: 'small', reason: 'reward.halal' }] : [] };
     case 'setStorage':
       if (!STORAGES.includes(action.storage)) return { ok: false, error: 'bad-storage' };
       return { ok: true, state: { ...state, offer: { ...state.offer, storage: action.storage } }, rewards: [] };
@@ -152,7 +156,7 @@ function endMonth(state: GameState): ActionResult {
     ingredientCostPct: divRound(divRound(mods.ingredientCostPct * trickIngredientPct(state, d ? isQuiet(d.sold, d.capacity) : false), 100) * supplyCostPct(state, supply), 100),
     offerCostPct: offerCostPct(state.offer),
     utilityCostPct: mods.utilityCostPct,
-    cleaningCents: state.stall ? cleaningCostCents(state.hygiene) + backupCostCents(state) : 0,
+    cleaningCents: state.stall ? cleaningCostCents(state.hygiene) + backupCostCents(state) + (state.halal ? halalMonthlyCents(year) : 0) : 0,
   });
   const fatigue = Math.max(state.crew.ownerFatigue, state.crew.assistant ? state.crew.assistant.fatigue : 0);
   const hygieneStep = d

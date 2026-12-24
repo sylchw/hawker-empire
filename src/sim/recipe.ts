@@ -71,7 +71,6 @@ export type RecipeResult =
 
 export const pairingId = (dish: string, side: string): string => `${dish}:${side}`;
 
-/** Dishes the player can work on: those with three perfect pairings built out. */
 /** Every dish can be developed; pairings may still be missing for some. */
 export const recipeDishes = (): readonly string[] => DISHES.map((d) => d.id);
 

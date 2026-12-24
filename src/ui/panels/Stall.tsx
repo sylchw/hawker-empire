@@ -1,6 +1,6 @@
 import { CENTRES } from '../../content/centres';
 import { OFFER, OFFER_TEXT, PORTIONS, QUALITIES, STORAGES } from '../../content/offer';
-import { dishRateCents } from '../../sim';
+import { canBeHalal, dishRateCents, halalMonthlyCents, yearOf } from '../../sim';
 import { dollarsOf, portionLine, qualityLine, storageLine } from '../offerText';
 import type { PanelProps } from './types';
 import './offer.css';
@@ -54,6 +54,21 @@ export function Stall({ model, dispatch }: PanelProps) {
         </div>
         <p class="effect" aria-live="polite">{storageLine(state.month, crowd, state.offer.storage ?? 'fresh')}</p>
       </section>
+      {state.stall && (
+        <section aria-label={OFFER_TEXT.heading.halal}>
+          <h3>{OFFER_TEXT.heading.halal}</h3>
+          {canBeHalal(state.stall.dish) ? (
+            <>
+              <p>{state.halal ? OFFER_TEXT.halal.on : OFFER_TEXT.halal.about.replace('{cost}', dollarsOf(halalMonthlyCents(yearOf(state.month))))}</p>
+              <button type="button" class="action" aria-pressed={state.halal} onClick={() => dispatch({ type: 'setHalal', on: !state.halal })}>
+                {state.halal ? OFFER_TEXT.halal.drop : OFFER_TEXT.halal.get}
+              </button>
+            </>
+          ) : (
+            <p>{OFFER_TEXT.halal.no}</p>
+          )}
+        </section>
+      )}
     </div>
   );
 }

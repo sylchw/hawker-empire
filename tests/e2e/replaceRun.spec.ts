@@ -32,7 +32,7 @@ test('starting a new run asks first, and the scrapbook survives either way', asy
   await expect(ask.getByRole('button', { name: 'Keep my run' })).toBeFocused();
   await ask.getByRole('button', { name: 'Keep my run' }).click();
   await expect(ask).toBeHidden();
-  await expect(page.getByText('Scrapbook: 1 perfect pairings found')).toBeVisible();
+  await expect(page.getByText('Scrapbook: 1 of 27 perfect pairings found')).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(date(page)).toHaveText(kept!);
 
@@ -41,5 +41,5 @@ test('starting a new run asks first, and the scrapbook survives either way', asy
   await page.getByRole('dialog', { name: 'Start a new run?' }).getByRole('button', { name: 'Start a new run' }).click();
   await expect(date(page)).toHaveText('Jan 2015');
   await page.goto('/');
-  await expect(page.getByText('Scrapbook: 1 perfect pairings found')).toBeVisible();
+  await expect(page.getByText('Scrapbook: 1 of 27 perfect pairings found')).toBeVisible();
 });

@@ -63,7 +63,14 @@ export const OFFER = {
 } as const;
 
 export const OFFER_TEXT = {
-  heading: { price: 'Price a plate', portion: 'Portion', quality: 'Ingredients', storage: 'Fresh or frozen' },
+  heading: { price: 'Price a plate', portion: 'Portion', quality: 'Ingredients', storage: 'Fresh or frozen', halal: 'Halal certification' },
+  halal: {
+    about: 'Certification costs {cost} a month and brings in more customers. It rules out pork and lard.',
+    get: 'Get certified',
+    drop: 'Give up the certificate',
+    on: 'Your stall is halal certified.',
+    no: 'This dish uses pork or lard, so it cannot be certified halal.',
+  },
   storage: { fresh: 'Fresh ingredients', frozen: 'Frozen ingredients' },
   tasterFrozen: 'The tasters can tell the meat was frozen.',
   goingRate: 'Going rate',
@@ -79,4 +86,11 @@ export const OFFER_TEXT = {
   },
   crowd: { estate: 'estate', office: 'office', mixed: 'neighbourhood', tourist: 'tourist' } satisfies Record<Crowd, string>,
   same: 'the same cost a plate',
+} as const;
+
+/** Halal certification: a yearly cost, a larger customer group, and no pork or lard. Design estimates. */
+export const HALAL = {
+  /** Certification cost a year at price level 100, paid monthly. */
+  yearlyCents: 80_000,
+  demandPct: 110,
 } as const;

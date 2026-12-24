@@ -85,7 +85,7 @@ describe('content validation', () => {
       'src/content/eras.ts: ERAS[centres].fromYear: must be 1986 so eras have no gaps or overlaps',
     );
     const dupes = [...CONTENT.sides.items, CONTENT.sides.items[0]!];
-    expect(messages({ ...CONTENT, sides: { ...CONTENT.sides, items: dupes } })).toContain('src/content/dishes.ts: SIDES[8].id: duplicate id "barley"');
+    expect(messages({ ...CONTENT, sides: { ...CONTENT.sides, items: dupes } })).toContain(`src/content/dishes.ts: SIDES[${CONTENT.sides.items.length}].id: duplicate id "barley"`);
   });
 
   it('rejects a halal dish that uses pork', () => {
