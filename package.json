@@ -18,7 +18,8 @@
     "war": "tsx tools/rivalWar.ts",
     "content": "tsx tools/check-content.ts",
     "balance:hiring": "tsx tools/hiringCompare.ts",
-    "balance:m1": "tsx tools/m1Balance.ts"
+    "balance:m1": "tsx tools/m1Balance.ts",
+    "balance:2015": "tsx tools/balance2015.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"

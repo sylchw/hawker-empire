@@ -10,7 +10,7 @@ import { RushScreen } from './rush/RushScreen';
 import { PracticeResult, PRACTICE_ID, practiceDecision } from './rush/practice';
 import { PANELS } from './panels';
 import { OPENING } from '../content/opening';
-import { runOver, startMonthOf } from '../sim/opening';
+import { runOver, startMonthOf, twoYearsIn } from '../sim/opening';
 import { ticketsShown } from './panels/Tickets';
 import { autosave, type Start } from './persist';
 import { Summary } from './Summary';
@@ -37,7 +37,7 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
   );
   const [started, setStarted] = useState(false);
   if (!started && model.speed !== 'paused') setStarted(true);
-  const over = runOver(model.state) && !keepGoing;
+  const over = runOver(model.state) || (twoYearsIn(model.state) && !keepGoing);
   overRef.current = over;
   const monthsIn = model.state.month - startMonthOf(model.state);
   const [tipsOff, setTipsOff] = useState(false);

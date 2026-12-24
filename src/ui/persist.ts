@@ -1,4 +1,5 @@
 import { addPairing, deleteGame, loadGame, loadScrapbook, localStorageStore, saveScrapbook, resumeLine, saveAfterMonth, type KeyValueStore } from '../platform';
+import { FINAL_MONTH } from '../sim/calendar';
 import { decisionsFromQuery } from './demoDecisions';
 import { dispatch, enqueue, fromRun, newModel, runOf, type GameModel } from './game';
 
@@ -20,6 +21,14 @@ export function startGame(search: string, store: KeyValueStore = localStorageSto
   if (params.has('broke')) return { model: { ...fresh, state: { ...fresh.state, cashCents: -500_000 } }, resume: null };
   if (params.has('fairbid')) return { model: dispatch(dispatch(fresh, { type: 'openRun', dish: 'chickenRice' }), { type: 'openTender' }), resume: null };
   if (params.has('bid')) return { model: dispatch(fresh, { type: 'openTender' }), resume: null };
+  const at = Number(params.get('at'));
+  if (at > 0) {
+    const opened = dispatch(fresh, { type: 'openRun', dish: 'chickenRice' });
+    const month = Math.min(opened.state.month + at, FINAL_MONTH);
+    const { fair: _fair, ...stall } = opened.state.stall!;
+    const state = { ...opened.state, month, stall: { ...stall, leaseEndMonth: month + 36, rentCents: 125_000 } };
+    return { model: fromRun(state, [], state), resume: null };
+  }
   const rush = params.get('rush');
   if (rush === 'normal' || rush === 'relaxed') {
     const state = { ...fresh.state, rush: { ...fresh.state.rush, offer: { month: fresh.state.month } } };
@@ -44,7 +53,7 @@ export function recordPairings(store: KeyValueStore, found: readonly string[]): 
   if (book !== loaded.book) saveScrapbook(store, book);
 }
 
-const DEV_PARAMS = ['new', 'broke', 'bid', 'fairbid', 'rush', 'sheet', 'scene'];
+const DEV_PARAMS = ['at', 'new', 'broke', 'bid', 'fairbid', 'rush', 'sheet', 'scene'];
 
 /** Dev and test links skip the title screen. */
 export const skipsTitle = (search: string): boolean => DEV_PARAMS.some((k) => new URLSearchParams(search).has(k));

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { OPENING } from '../content/opening';
 import { applyAction } from './actions';
 import { playMonth } from './autoplay';
-import { runOver, startMonthOf } from './opening';
+import { runOver, twoYearsIn, startMonthOf } from './opening';
 import { newGame, type GameState } from './state';
 
 const ok = (s: GameState, a: Parameters<typeof applyAction>[1]) => {
@@ -46,10 +46,12 @@ describe('opening at the fair', () => {
     expect(applyAction(newGame('2015', 'x'), { type: 'openRun', dish: 'laksa' }).ok).toBe(false);
   });
 
-  it('ends the M1 run after 24 months', () => {
+  it('marks two years in at 24 months and ends the run only when it finishes or closes', () => {
     const s = newGame('2015', 'end');
     expect(runOver(s)).toBe(false);
-    expect(runOver({ ...s, month: startMonthOf(s) + 24 })).toBe(true);
+    expect(runOver({ ...s, month: startMonthOf(s) + 24 })).toBe(false);
+    expect(twoYearsIn({ ...s, month: startMonthOf(s) + 24 })).toBe(true);
+    expect(runOver({ ...s, finished: true })).toBe(true);
     expect(runOver({ ...s, closed: true })).toBe(true);
   });
 });

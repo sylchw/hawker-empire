@@ -10,7 +10,7 @@ export const OPENING = {
   afterFairDemandPct: 15,
   /** A new stall has no name yet: demand by months since it opened. */
   nameCurve: [[0, 35], [3, 50], [6, 66], [12, 86], [18, 100]] as readonly (readonly [number, number])[],
-  /** Months the M1 run lasts before the summary. */
+  /** Months before the two-years-in card; the M1 balance bands use this length. */
   runMonths: 24,
   /** Fair month in which the order tickets first show, matching the guide tip below. */
   ticketsFrom: 1,

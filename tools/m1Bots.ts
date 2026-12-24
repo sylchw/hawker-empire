@@ -167,7 +167,7 @@ export interface M1Outcome {
   readonly firstQuickMonth: number | null;
 }
 
-export function playM1(bot: M1Bot, seed: string, months = OPENING.runMonths, watch?: (s: GameState) => void): M1Outcome {
+export function playM1(bot: M1Bot, seed: string, months: number = OPENING.runMonths, watch?: (s: GameState) => void): M1Outcome {
   let s = newGame('2015', seed);
   const rng = new Stream(seedStream(`${seed}/m1/${bot.name}`, 'events'));
   const rewards: { month: number; size: RewardMoment['size']; reason: string }[] = [];
