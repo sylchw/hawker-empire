@@ -98,6 +98,10 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'reward.hired': 'You hired help',
   'reward.hygieneUpgrade': 'A cleaner stall',
   'reward.contract': 'A supply deal',
+  'rival.formerAssistant': 'Your old assistant\u2019s stall',
+  'staff.news.leftToCompete': 'Your trained assistant has left to open a stall of their own, just down the row.',
+  'staff.news.trained': 'You spent time training your assistant. They will be quicker and better for it.',
+  'staff.news.family': 'Family members are helping out at the stall for a while.',
 
   'centre.cbdFoodCentre': 'Market Street Food Centre',
   'centre.estateMarket': 'Block 22 Market',

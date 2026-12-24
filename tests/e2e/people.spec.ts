@@ -78,3 +78,17 @@ test('hiring shows the team with meters, and letting go brings the offer back', 
   await panel.getByRole('button', { name: 'Let go' }).click();
   await expect(panel.locator('.candidate')).toHaveCount(2);
 });
+
+test('training and family help sit on the People tab', async ({ page }) => {
+  await page.goto('/?at=3');
+  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'People' }).click();
+  const panel = page.getByRole('main');
+  await expect(panel).toContainText(/applied this time/);
+  await panel.locator('.candidate').first().getByRole('button').click();
+  await panel.getByRole('button', { name: /Train them/ }).click();
+  await expect(panel).toContainText('Trained 1 of 2');
+  await panel.getByRole('button', { name: /Ask family/ }).click();
+  await expect(panel).toContainText('Family is helping at the stall.');
+  await expectNoOverflow(page);
+  await expectTouchTargets(page);
+});

@@ -1,4 +1,5 @@
 import { RIVALS } from '../content/centres';
+import { HIRING } from '../content/hiring';
 import { FIGHTER_RULES as F, MASTER_RULES as M, NEWS_MIN_CHANGE_PCT } from '../content/rivals';
 import { MARKET } from '../content/market';
 import { text } from '../content/strings';
@@ -36,7 +37,7 @@ export interface RivalsState {
 const startPctOf = (id: string) => RIVALS.find((r) => r.id === id)?.pricePct ?? 100;
 
 export function newRivals(startYear: number, going: number, rng: Stream): RivalsState {
-  const list: RivalState[] = RIVALS.filter((r) => r.fromYear <= startYear).map((r) =>
+  const list: RivalState[] = RIVALS.filter((r) => r.fromYear <= startYear && !r.later).map((r) =>
     r.type === 'priceFighter'
       ? {
           id: r.id,
@@ -67,6 +68,29 @@ export function newRivals(startYear: number, going: number, rng: Stream): Rivals
   );
   const base = { list, lastAppeal: 0, lastSharePm: null, notes: [] };
   return { ...base, lastAppeal: totalAppeal(base, going) };
+}
+
+/** A former assistant opens a stall: a price fighter with the skill you taught them. */
+export function formerAssistantRival(trained: number, going: number): RivalState {
+  const r = RIVALS.find((x) => x.id === 'formerAssistant')!;
+  return {
+    id: r.id,
+    kind: 'priceFighter',
+    pricePct: r.pricePct,
+    qualityPct: F.qualityPct + trained * HIRING.leaving.qualityPerLevel,
+    standingPct: F.standingPct,
+    cashCents: going * F.startCashPlates[0],
+    war: false,
+    warMonths: 0,
+    closedMonths: 0,
+    staminaPct: 100,
+    mood: 'rival.mood.fighter.calm',
+  };
+}
+
+export function addRival(s: RivalsState, r: RivalState): RivalsState {
+  if (s.list.some((x) => x.id === r.id)) return s;
+  return { ...s, list: [...s.list, r] };
 }
 
 export const rivalPriceCents = (r: RivalState, going: number) => mulPct(going, r.pricePct);

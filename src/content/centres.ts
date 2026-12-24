@@ -9,4 +9,5 @@ export const CENTRES: readonly Centre[] = [
 export const RIVALS: readonly Rival[] = [
   { id: 'priceFighter', name: 'rival.priceFighter', type: 'priceFighter', appeal: 80, pricePct: 85, fromYear: 1965 },
   { id: 'oldMaster', name: 'rival.oldMaster', type: 'oldMaster', appeal: 60, pricePct: 110, fromYear: 1965 },
+  { id: 'formerAssistant', name: 'rival.formerAssistant', type: 'priceFighter', appeal: 70, pricePct: 95, fromYear: 1965, later: true },
 ];

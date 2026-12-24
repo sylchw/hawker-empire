@@ -17,9 +17,9 @@ import { divRound } from './intmath';
 import { type NewsItem } from './events';
 import { EVENT_RULES } from '../content/eventRules';
 import { goingRateCents, rivalAppealOf } from './month';
-import { dismiss, hire, stepCrew, wagesFor } from './staff';
+import { dismiss, familyHelp, hire, stepCrew, train, wagesFor } from './staff';
 import type { RewardMoment } from './rewards';
-import { stepRivals } from './rivals';
+import { addRival, formerAssistantRival, stepRivals } from './rivals';
 import { Stream } from './rng';
 import { applyTicketAction, spendArmed, stepTickets, type TicketAction } from './tickets';
 import { applyTrick, isQuiet, stepTricks, trickIngredientPct, trickTirePct, type TrickAction } from './tricks';
@@ -33,6 +33,8 @@ export type Action =
   | { readonly type: 'setStorage'; readonly storage: Storage }
   | { readonly type: 'hire'; readonly candidateId: string }
   | { readonly type: 'dismiss' }
+  | { readonly type: 'trainAssistant' }
+  | { readonly type: 'familyHelp' }
   | { readonly type: 'choose'; readonly eventId: string; readonly choiceId: string }
   | { readonly type: 'openTender' }
   | { readonly type: 'placeBid'; readonly centre: string; readonly bidCents: number }
@@ -78,6 +80,11 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'setStorage':
       if (!STORAGES.includes(action.storage)) return { ok: false, error: 'bad-storage' };
       return { ok: true, state: { ...state, offer: { ...state.offer, storage: action.storage } }, rewards: [] };
+    case 'trainAssistant':
+    case 'familyHelp': {
+      const r = action.type === 'trainAssistant' ? train(state) : familyHelp(state);
+      return r.ok ? { ok: true, state: r.state, rewards: [] } : r;
+    }
     case 'hire': {
       const r = hire(state, action.candidateId);
       return r.ok ? { ok: true, state: r.state, rewards: [{ size: 'small', reason: 'reward.hired' }] } : r;
@@ -217,7 +224,7 @@ function endMonth(state: GameState): ActionResult {
     closed,
     finished,
     events,
-    rivals: step.rivals,
+    rivals: crewStep.rivalOpened ? addRival(step.rivals, formerAssistantRival(crewStep.rivalOpened.trained, goingRateCents(nextMonth))) : step.rivals,
     knowHow: trickStep.knowHow,
     tricks: trickStep.tricks,
     hygiene: hygieneStep.hygiene,

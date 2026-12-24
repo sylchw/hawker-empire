@@ -4,7 +4,7 @@ import { applyAction } from './actions';
 import { playMonth } from './autoplay';
 import { monthIndex } from './calendar';
 import { Stream } from './rng';
-import { assistantBonusPct, candidateById, crewCapacityPct, crewQualityPct, hire, monthlyWageCents, stepCrew, withBaselineAssistant, type Crew } from './staff';
+import { applicantsIn, assistantBonusPct, candidateById, crewCapacityPct, crewQualityPct, hire, monthlyWageCents, stepCrew, withBaselineAssistant, type Crew } from './staff';
 import { newGame, type GameState } from './state';
 
 const start = (seed = 'staff') => newGame('2015', seed);
@@ -125,7 +125,8 @@ describe('fatigue, loyalty and quitting', () => {
     const news: string[] = [];
     let quitAt = -1;
     for (let i = 0; i < 40 && quitAt < 0; i++) {
-      const step = stepCrew(crew, i, 200, 100, rng());
+      // A 2015 month, so the fresh offer has the 2015 number of applicants.
+      const step = stepCrew(crew, monthIndex(2015, 1) + i, 200, 100, rng());
       news.push(...step.news.map((n) => n.text));
       crew = step.crew;
       if (!crew.assistant) quitAt = i;
@@ -154,5 +155,57 @@ describe('fatigue, loyalty and quitting', () => {
       crew = step.crew;
     }
     expect(news).toEqual(['staff.news.ownerTired']);
+  });
+});
+
+describe('training, leaving and the manpower shortage', () => {
+  it('fewer people apply each decade, and more again from January 2025', () => {
+    const counts = [1965, 1997, 2015, 2021, 2024, 2025].map(applicantsIn);
+    expect(counts).toEqual([4, 3, 2, 1, 1, 2]);
+  });
+
+  it('training costs capacity for two months, then leaves a better assistant', () => {
+    const s = { ...withBaselineAssistant(newGame('2015', 'train')), cashCents: 1_000_000 };
+    const before = crewCapacityPct(s.crew);
+    const r = applyAction(s, { type: 'trainAssistant' });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.state.cashCents).toBe(s.cashCents - 50_000);
+    expect(crewCapacityPct(r.state.crew)).toBeLessThan(before);
+    let t = r.state;
+    for (let i = 0; i < 2; i++) t = playMonth(t).state;
+    expect(t.crew.trainingMonths).toBe(0);
+    expect(crewCapacityPct({ ...t.crew, ownerFatigue: 0, assistant: { ...t.crew.assistant!, fatigue: 0 } })).toBeGreaterThan(before);
+    expect(crewQualityPct({ ...t.crew, ownerFatigue: 0, assistant: { ...t.crew.assistant!, fatigue: 0 } })).toBeGreaterThan(crewQualityPct(s.crew));
+  });
+
+  it('a trained assistant who leaves opens a rival stall in a fixed game', () => {
+    let s: GameState = { ...withBaselineAssistant(newGame('2015', 'leaver')), cashCents: 100_000_000 };
+    s = { ...s, crew: { ...s.crew, assistant: { ...s.crew.assistant!, trained: 2 } }, events: { ...s.events, deck: [], nextRandomMonth: Number.MAX_SAFE_INTEGER } };
+    let left = -1;
+    for (let i = 0; i < 120 && left < 0; i++) {
+      // Keep the assistant rested and loyal, so the only way out is leaving to compete.
+      if (s.crew.assistant) s = { ...s, crew: { ...s.crew, assistant: { ...s.crew.assistant, fatigue: 0, loyalty: 100 } } };
+      s = playMonth(s).state;
+      if (!s.crew.assistant) left = s.month;
+    }
+    expect(left).toBeGreaterThanOrEqual(monthIndex(2015, 1) + 18);
+    expect(s.rivals.list.map((r) => r.id)).toContain('formerAssistant');
+    expect(s.events.news.map((n) => n.text)).toContain('staff.news.leftToCompete');
+  });
+
+  it('an untrained assistant never leaves to compete', () => {
+    let s: GameState = { ...withBaselineAssistant(newGame('2015', 'stayer')), cashCents: 100_000_000 };
+    s = { ...s, events: { ...s.events, deck: [], nextRandomMonth: Number.MAX_SAFE_INTEGER } };
+    for (let i = 0; i < 60; i++) s = playMonth(s).state;
+    expect(s.rivals.list.map((r) => r.id)).not.toContain('formerAssistant');
+  });
+
+  it('family helps once a year', () => {
+    const s = newGame('2015', 'family');
+    const r = applyAction(s, { type: 'familyHelp' });
+    if (!r.ok) throw new Error(r.error);
+    expect(crewCapacityPct(r.state.crew)).toBe(crewCapacityPct(s.crew) + 8);
+    expect(applyAction(r.state, { type: 'familyHelp' }).ok).toBe(false);
+    expect(applyAction({ ...r.state, month: s.month + 12 }, { type: 'familyHelp' }).ok).toBe(true);
   });
 });

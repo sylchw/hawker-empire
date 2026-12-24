@@ -18,7 +18,7 @@ import { newCrew, type Crew } from './staff';
 import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
 import { newTricks, type TricksState } from './tricks';
 
-export const RULES_VERSION = 11;
+export const RULES_VERSION = 12;
 
 export interface Stall {
   readonly centre: string;
@@ -121,7 +121,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     reputation: MARKET.startReputation,
     stall: startStall(s.startCentre, s.startDish, month),
     staffWagesCents: 0,
-    crew: newCrew(staffRng),
+    crew: newCrew(staffRng, SITUATIONS[situation].startYear),
     lastReport: null,
     bests: NO_BESTS,
     loan: null,

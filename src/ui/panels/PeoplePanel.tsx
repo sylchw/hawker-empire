@@ -4,7 +4,7 @@ import { TRAITS } from '../../content/staff';
 import { UI_TEXT } from '../../content/text';
 import type { StaffCandidate } from '../../content/types';
 import { candidateById, crewCapacityPct, monthlyWageCents, yearOf } from '../../sim';
-import { formatCash } from '../format';
+import { formatCash, formatDate } from '../format';
 import type { PanelProps } from './types';
 import './people.css';
 
@@ -87,6 +87,11 @@ export function PeoplePanel({ model, dispatch }: PanelProps) {
             <Traits c={candidateById(a.id)} />
             <Meter label={people.tiredness} value={a.fatigue} words={fatigueWords(a.fatigue)} tone="bad" />
             <Meter label={people.loyalty} value={a.loyalty} words={loyaltyWords(a.loyalty)} tone="good" />
+            <p>{people.trainedLevel.replace('{n}', String(a.trained ?? 0))}</p>
+            {(crew.trainingMonths ?? 0) > 0 && <p>{people.training}</p>}
+            <button type="button" class="action" disabled={(a.trained ?? 0) >= 2 || (crew.trainingMonths ?? 0) > 0} onClick={() => dispatch({ type: 'trainAssistant' })}>
+              {(a.trained ?? 0) >= 2 ? people.fullyTrained : people.train}
+            </button>
             <button type="button" class="action" onClick={() => dispatch({ type: 'dismiss' })}>
               {people.dismiss}
             </button>
@@ -96,6 +101,7 @@ export function PeoplePanel({ model, dispatch }: PanelProps) {
         <section aria-label={people.heading}>
           <h3>{people.heading}</h3>
           <p>{people.intro}</p>
+          <p>{people.applicants.replace('{n}', String(crew.offer.length))}</p>
           {crew.offer.length > 0 && (
             <ul class="candidates">
               {crew.offer.map((id) => (
@@ -111,6 +117,15 @@ export function PeoplePanel({ model, dispatch }: PanelProps) {
         <p class="wage">
           {people.capacity}: {crewCapacityPct(crew)}%
         </p>
+        {(crew.familyMonths ?? 0) > 0 ? (
+          <p>{people.familyHelping}</p>
+        ) : state.month < (crew.familyNext ?? 0) ? (
+          <p>{people.familyBusy.replace('{date}', formatDate(crew.familyNext!))}</p>
+        ) : (
+          <button type="button" class="action" onClick={() => dispatch({ type: 'familyHelp' })}>
+            {people.family}
+          </button>
+        )}
       </section>
     </div>
   );

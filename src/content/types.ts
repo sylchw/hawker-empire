@@ -96,6 +96,8 @@ export interface Rival {
   readonly appeal: number;
   readonly pricePct: number;
   readonly fromYear: number;
+  /** Not there at the start; opens during a run, like a former assistant's stall. */
+  readonly later?: boolean;
 }
 
 export type EffectTarget = 'demandPct' | 'ingredientCostPct' | 'utilityCostPct' | 'rentCents' | 'cashCents' | 'reputation' | 'fame';
