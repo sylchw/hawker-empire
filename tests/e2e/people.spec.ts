@@ -69,6 +69,9 @@ test('hiring shows the team with meters, and letting go brings the offer back', 
   await expect(panel.locator('.candidate')).toHaveCount(0);
   await expect(panel.getByRole('meter', { name: /^Tiredness: Fresh/ })).toHaveCount(2);
   await expect(panel.getByRole('meter', { name: /^Loyalty: /i })).toHaveCount(1);
+  const member = panel.locator('.member');
+  await expect(member.locator('.trait')).toHaveCount(1);
+  for (const label of ['Cooking', 'Speed', 'Stamina', 'Loyalty']) await expect(member.locator('.trades')).toContainText(`${label}:`);
   await expectNoOverflow(page);
   await expectTouchTargets(page);
   await screenshot(page, info, 'people-team');

@@ -36,14 +36,10 @@ function Meter({ label, value, words, tone }: { label: string; value: number; wo
   );
 }
 
-function Candidate({ c, year, onHire }: { c: StaffCandidate; year: number; onHire: () => void }) {
+function Traits({ c }: { c: StaffCandidate }) {
   const trait = TRAITS.find((t) => t.id === c.trait)!;
   return (
-    <li class="candidate">
-      <h4>{text(c.name)}</h4>
-      <p class="wage">
-        {people.wage}: {formatCash(monthlyWageCents(c.id, year))} {people.perMonth}
-      </p>
+    <>
       <p class="trait">
         <strong>{text(trait.name)}.</strong> {text(trait.description)}
       </p>
@@ -54,6 +50,18 @@ function Candidate({ c, year, onHire }: { c: StaffCandidate; year: number; onHir
           </li>
         ))}
       </ul>
+    </>
+  );
+}
+
+function Candidate({ c, year, onHire }: { c: StaffCandidate; year: number; onHire: () => void }) {
+  return (
+    <li class="candidate">
+      <h4>{text(c.name)}</h4>
+      <p class="wage">
+        {people.wage}: {formatCash(monthlyWageCents(c.id, year))} {people.perMonth}
+      </p>
+      <Traits c={c} />
       <button type="button" class="action" onClick={onHire}>
         {people.hire} {text(c.name)}
       </button>
@@ -76,6 +84,7 @@ export function PeoplePanel({ model, dispatch }: PanelProps) {
             <p class="wage">
               {people.wage}: {formatCash(state.staffWagesCents)} {people.perMonth}
             </p>
+            <Traits c={candidateById(a.id)} />
             <Meter label={people.tiredness} value={a.fatigue} words={fatigueWords(a.fatigue)} tone="bad" />
             <Meter label={people.loyalty} value={a.loyalty} words={loyaltyWords(a.loyalty)} tone="good" />
             <button type="button" class="action" onClick={() => dispatch({ type: 'dismiss' })}>
