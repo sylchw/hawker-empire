@@ -1,3 +1,4 @@
+import { EVENTS_2015 } from './events2015';
 import type { EventDef } from './types';
 
 export const EVENTS: readonly EventDef[] = [
@@ -52,4 +53,5 @@ export const EVENTS: readonly EventDef[] = [
       { id: 'holiday', text: 'event.festiveRush.holiday', result: 'event.festiveRush.holiday.result', effects: [{ target: 'demandPct', amount: -20, startOffset: 0, months: 1 }, { target: 'reputation', amount: 2, startOffset: 1, months: 2 }] },
     ],
   },
+  ...EVENTS_2015,
 ];

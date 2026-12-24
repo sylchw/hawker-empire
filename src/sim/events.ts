@@ -107,11 +107,12 @@ function activeRandomCount(ev: EventState, month: number): number {
 }
 
 /** Runs at the start of `month`: queues scheduled events, posts warnings, draws a random card. */
-export function startMonth(ev: EventState, situation: SituationId, month: number, rng: Stream): EventState {
+export function startMonth(ev: EventState, situation: SituationId, month: number, rng: Stream, dish?: string): EventState {
   const pending: PendingEvent[] = [...ev.pending];
   const news: NewsItem[] = [...ev.news];
   for (const e of EVENTS) {
     if (e.kind !== 'scheduled' || !e.situations.includes(situation)) continue;
+    if (e.dishes && !(dish && e.dishes.includes(dish))) continue;
     const at = scheduledMonth(e);
     if (at === month) pending.push({ eventId: e.id, textIndex: 0, month });
     if (e.warningMonths > 0 && at - e.warningMonths === month) news.push({ month, text: e.warning });
@@ -122,7 +123,7 @@ export function startMonth(ev: EventState, situation: SituationId, month: number
   if (month >= nextRandomMonth && activeRandomCount(ev, month) < EVENT_RULES.maxActiveRandom) {
     let index = deck.findIndex((id) => eligible(eventById(id), situation, month));
     if (index < 0) {
-      const last = ev.history.length > 0 ? ev.history[ev.history.length - 1]!.eventId : '';
+      const last = [...ev.history].reverse().find((o) => eventById(o.eventId).kind === 'random')?.eventId ?? '';
       const fresh = rng.shuffle(randomIds());
       deck = fresh[0] === last && fresh.length > 1 ? [...fresh.slice(1), fresh[0]!] : fresh;
       index = deck.findIndex((id) => eligible(eventById(id), situation, month));

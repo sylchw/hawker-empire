@@ -114,6 +114,8 @@ export interface Choice {
   readonly result: TextKey;
   readonly effects: readonly Effect[];
   readonly returns?: { readonly event: string; readonly minMonths: number; readonly maxMonths: number };
+  /** Changes the menu price once, when chosen. */
+  readonly priceDeltaCents?: number;
 }
 
 export interface EventDef {
@@ -134,6 +136,8 @@ export interface EventDef {
   readonly status: 'sourced' | 'check';
   readonly source?: string;
   readonly historyNote?: TextKey;
+  /** Only stalls cooking one of these dishes see the event. */
+  readonly dishes?: readonly string[];
 }
 
 export interface SourceRef {
