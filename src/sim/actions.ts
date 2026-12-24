@@ -67,6 +67,8 @@ export function applyAction(state: GameState, action: Action): ActionResult {
       return { ok: true, state: { ...state, offer: { ...state.offer, quality: action.quality } }, rewards: [] };
     case 'setSupplier':
     case 'setBackup':
+    case 'negotiate':
+    case 'answerCounter':
       return applySupply(state, action);
     case 'setCleaning':
     case 'buyHygieneEquipment':
@@ -215,7 +217,7 @@ function endMonth(state: GameState): ActionResult {
     knowHow: trickStep.knowHow,
     tricks: trickStep.tricks,
     hygiene: hygieneStep.hygiene,
-    supply: stepSupply(state.supply),
+    supply: stepSupply(state.supply, nextMonth),
     rng: { ...state.rng, tricks: trickStep.tricksRng.state(), customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
   const improved = state.lastReport !== null && report.profitCents > state.lastReport.profitCents;

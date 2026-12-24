@@ -3,6 +3,7 @@ import { SUPPLIERS } from '../../content/suppliers';
 import { UI_TEXT } from '../../content/text';
 import { inShortage, reliabilityPct } from '../../sim/supply';
 import { demoDecision } from '../demoDecisions';
+import { Negotiate } from './Negotiate';
 import type { PanelProps } from './types';
 import './offer.css';
 
@@ -43,6 +44,7 @@ export function Supplies({ model, dispatch, enqueue }: PanelProps) {
           </section>
         );
       })}
+      <Negotiate model={model} dispatch={dispatch} enqueue={enqueue} />
       {devSheets() && (
         <button type="button" class="dev-button" onClick={() => enqueue([demoDecision()])}>
           {UI_TEXT.openDemoSheet}

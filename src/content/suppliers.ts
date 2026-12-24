@@ -26,3 +26,28 @@ export const SUPPLY = {
   /** Events that squeeze supply while their effects run. */
   shortageEvents: ['chickenBan2022', 'seafoodCut2021', 'floods', 'oilSpike', 'covid2020'],
 } as const;
+
+/** Negotiation rules: a deterministic score decides accept, counter or walk away. Design estimates. */
+export const NEGOTIATION = {
+  lengths: [6, 12, 24] as const,
+  lengthScore: { 6: 0, 12: 5, 24: 10 } as Readonly<Record<number, number>>,
+  volumes: ['small', 'large'] as const,
+  volumeScore: { small: 0, large: 15 },
+  asks: ['price', 'quality', 'priority'] as const,
+  /** What each ask costs the supplier, in score; priority costs more during a shortage. */
+  askCost: { price: 20, quality: 15, priority: 10 },
+  priorityShortageCost: 25,
+  shortagePenalty: 25,
+  /** Goodwill any supplier starts a talk with. */
+  baseScore: 40,
+  acceptAt: 40,
+  counterAt: 20,
+  walkRelationship: -5,
+  /** What a deal gives: price cut, quality lift, and extra reliability in a shortage. Counters give half. */
+  priceCutPct: 8,
+  qualityLiftPct: 6,
+  priorityBonus: 20,
+  /** Leaving a contract early. */
+  breakCents: 50_000,
+  breakRelationship: -30,
+} as const;

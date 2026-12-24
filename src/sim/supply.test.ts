@@ -5,7 +5,7 @@ import { playMonth, type Chooser } from './autoplay';
 import { monthIndex } from './calendar';
 import { withBaselineAssistant } from './staff';
 import { newGame, type GameState } from './state';
-import { applySupply, reliabilityPct, stepSupply, supplyNote } from './supply';
+import { applySupply, reliabilityPct, stepSupply, supplyCostPct, supplyNote, supplyQualityPct } from './supply';
 
 const at = (seed: string, month: number): GameState => {
   const s = withBaselineAssistant(newGame('2015', seed));
@@ -70,5 +70,57 @@ describe('suppliers', () => {
     expect(applySupply(s, { type: 'setBackup', id: 'wholesaler' }).ok).toBe(false);
     const n = supplyNote(s);
     expect(n.covered).toBe(false);
+  });
+});
+
+describe('negotiation', () => {
+  const base = at('deal', monthIndex(2017, 3));
+  const terms = { type: 'negotiate', supplier: 'wholesaler', months: 6, volume: 'small', ask: 'price' } as const;
+  const ok = (r: ReturnType<typeof applySupply>): GameState => {
+    if (!r.ok) throw new Error(r.error);
+    return r.state;
+  };
+
+  it('accepts a long, large order and signs it with the price cut', () => {
+    const s = ok(applySupply(base, { ...terms, months: 24, volume: 'large' }));
+    expect(s.supply.contract).toMatchObject({ supplier: 'wholesaler', sharePct: 100, endMonth: base.month + 24 });
+    expect(supplyCostPct(s, supplyNote(s))).toBe(92);
+  });
+
+  it('counters a small short order at half the ask, which the player may take or leave', () => {
+    const s = ok(applySupply(base, terms));
+    expect(s.supply.counter).toMatchObject({ sharePct: 50 });
+    expect(s.supply.contract ?? null).toBeNull();
+    const signed = ok(applySupply(s, { type: 'answerCounter', accept: true }));
+    expect(supplyCostPct(signed, supplyNote(signed))).toBe(96);
+    expect(ok(applySupply(s, { type: 'answerCounter', accept: false })).supply.counter).toBeNull();
+  });
+
+  it('walks away from a priority ask in a shortage with no relationship, and the relationship suffers', () => {
+    const banned: GameState = { ...base, supply: { ...base.supply, relationship: { importer: 5 } }, events: { ...base.events, active: [{ eventId: 'chickenBan2022', choiceId: 'payFresh', target: 'ingredientCostPct', amount: 30, fromMonth: base.month, toMonth: base.month + 3 }] } };
+    const s = ok(applySupply(banned, { ...terms, supplier: 'importer', ask: 'priority' }));
+    expect(s.supply.contract ?? null).toBeNull();
+    expect(s.supply.counter ?? null).toBeNull();
+    expect(s.supply.relationship.importer).toBe(0);
+  });
+
+  it('a better relationship turns a counter into a yes', () => {
+    const friend = { ...base, supply: { ...base.supply, relationship: { wholesaler: 30 } } };
+    expect(ok(applySupply(friend, terms)).supply.contract).toMatchObject({ sharePct: 100 });
+  });
+
+  it('a quality deal lifts quality, and leaving the contract early costs money and goodwill', () => {
+    const s = ok(applySupply({ ...base, supply: { ...base.supply, relationship: { wholesaler: 40 } } }, { ...terms, ask: 'quality' }));
+    expect(supplyQualityPct(s)).toBe(106);
+    const left = ok(applySupply(s, { type: 'setSupplier', id: 'importer' }));
+    expect(left.cashCents).toBe(s.cashCents - 50_000);
+    expect(left.supply.relationship.wholesaler).toBe(10);
+    expect(left.supply.contract).toBeNull();
+  });
+
+  it('a contract ends on its end month', () => {
+    const s = ok(applySupply(base, { ...terms, months: 24, volume: 'large' }));
+    expect(stepSupply(s.supply, base.month + 23).contract).not.toBeNull();
+    expect(stepSupply(s.supply, base.month + 24).contract).toBeNull();
   });
 });
