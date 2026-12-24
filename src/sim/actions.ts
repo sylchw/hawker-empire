@@ -6,6 +6,7 @@ import { applyBidding, renewLease } from './biddingActions';
 import { choose, eventById, modifiersAt, startMonth } from './events';
 import { HYGIENE } from '../content/hygiene';
 import { fameLines, stepFame } from './fame';
+import { stepMilestones } from './milestones';
 import { DELIVERY } from '../content/delivery';
 import { applyPayment, commissionCents, paymentDemandPct, type PaymentAction } from './delivery';
 import { applyUnit, branchMonth, openSecondStall, stageOf, type BranchAction, type UnitAction } from './branches';
@@ -276,7 +277,8 @@ function endMonth(state: GameState): ActionResult {
         ? [{ size: 'small', reason: 'reward.betterMonth', amountCents: report.profitCents - state.lastReport!.profitCents }]
         : [];
   const ticketed = finished ? { state: next, rewards: [] } : stepTickets(next, report);
-  return { ok: true, state: finished ? next : followOrders(fairTender(offerRush(ticketed.state))), rewards: [...rewards, ...best.rewards, ...ticketed.rewards] };
+  const marked = stepMilestones(state, ticketed.state, ledger.plates + siteLines.reduce((n, l) => n + l.plates, 0));
+  return { ok: true, state: finished ? marked.state : followOrders(fairTender(offerRush(marked.state))), rewards: [...rewards, ...best.rewards, ...ticketed.rewards, ...marked.rewards] };
 }
 
 /** Managers carry out the standing orders: rush offers to the staff, random cards answered with their first choice. */

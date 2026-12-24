@@ -21,7 +21,7 @@ import { newCrew, type Crew } from './staff';
 import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
 import { newTricks, type TricksState } from './tricks';
 
-export const RULES_VERSION = 23;
+export const RULES_VERSION = 24;
 
 export interface Stall {
   readonly centre: string;
@@ -113,6 +113,8 @@ export interface GameState {
   readonly delivery: boolean;
   /** Taking cashless payment. */
   readonly cashless: boolean;
+  /** Plates sold across every site over the run. */
+  readonly platesServed: number;
   readonly rng: RngState;
 }
 
@@ -167,6 +169,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     orders: { rushToStaff: false, cardsToManager: false },
     delivery: false,
     cashless: false,
+    platesServed: 0,
     rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state(), rushes: rushRng.state() },
   };
   const first = initTickets(game);

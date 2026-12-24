@@ -1,7 +1,7 @@
 # Tasks
 
-**Current milestone:** M2 done apart from one T2.24 line (see Blockers). Next is M3.
-**Next owner gate:** Gate A answers (H3) are still open, and T2.24's reward rhythm needs a design call before M3 starts. Gate B (H4) follows M3. Play guide: `docs/gate_a_guide.md`
+**Current milestone:** M2 done. Next is M3.
+**Next owner gate:** Gate A answers (H3) are still open. Gate B (H4) follows M3. Play guide: `docs/gate_a_guide.md`
 
 ## How to use this file
 
@@ -151,7 +151,7 @@ The owner chose to start M2 on 2026-12-24 before answering the Gate A questions.
   Done when: tests cover each score part and title, and a steady single-stall fixed game earns a named title, not a failure.
 - [x] **T2.23 Scrapbook that carries over.** History pages, pairings, regulars, dish medals and endings kept across runs, with unlocked looks (signs, aprons, the stall cat's coat). The title screen shows how full it is. Unlocks never make a leaderboard run easier.
   Done when: a lost run keeps its pages in a test, and an unlocked look changes the stall sprite without changing any simulation number.
-- [ ] **T2.24 Balance to the 2015 bands.** Add the Overexpander and Foresight bots, then tune to the "2015 full" column and every "Also check" line in `docs/game_design.md` section 18.
+- [x] **T2.24 Balance to the 2015 bands.** Add the Overexpander and Foresight bots, then tune to the "2015 full" column and every "Also check" line in `docs/game_design.md` section 18.
   Done when: `npm run balance:2015` shows all seven bots inside their bands and each also-check line passes.
 - [x] **T2.25 M2 exit check.** Full browser tests, a clean checkout, and a played run to December 2026 at phone size. Update the play guide.
   Done when: 2015 plays to December 2026 with an ending and a legacy summary, the bots are inside the 2015 bands, and the header above names M3 as next.
@@ -220,11 +220,11 @@ Kiro cannot do these.
 
 ## Blockers
 
-- 2026-12-25: T2.24 is open on one line: over a full 2015 run only about 4% of surviving Balanced games keep every big reward within 36 months (the target is 95%). Big rewards are a won stall, a second stall, a unit and long tickets; over twelve years long tickets alone leave gaps of 40 to 110 months, and easier long tickets plus a sensible yearly swap moved it only to about 20%. This needs a design call: more kinds of big reward later in a run (such as yearly milestones or the star guide), or a longer gap allowed after the first two years as the medium row already has. Everything else in T2.24 passes.
-- 2026-12-25: pushing develop fails with "Permission denied (publickey)" since T2.12; no SSH agent is reachable from the loop. Work continues on local develop and will be pushed once the owner's GitHub key is available again.
+None.
 
 ## Decisions
 
+- 2026-12-24: T2.24: closed on the owner's call to add big moments later in a run. Each full year at your own stall is now a big moment (an anniversary with the regulars, +5 buzz), so are lifetime plate milestones (50,000 to 500,000 across all sites) and winning a star. 100% of surviving Balanced runs now keep every big-reward gap within 36 months (was 4%), and alsoChecks tests it. Suspensions now follow SFA's Points Demerit System (12 points in 12 months: two weeks, a repeat within a year four weeks, a third cancels the licence), replacing the earlier four-in-three-years estimate. All seven bots stay in the 2015 bands; M1 bands unchanged. Pushes work again through the github-personal SSH host. Rules version 24.
 - 2026-12-24: T2.25: a clean clone passed npm ci and npm run check (463 unit tests and the build); the last full browser run had 606 passing plus the satay test, fixed and passing on its own. A scripted run at 375 x 812 in WebKit from Jan 2025 (?at=120&branch, price raised to the going rate, thorough cleaning, 28 decisions answered) reached The end of 2026 with Steady Hand, 352 of 1,000, and the near miss shown. All seven bots are inside the 2015 bands. The play guide has a What M2 added section. The loop stops here (stop file created): T2.24 waits on a design call about big-reward gaps over a twelve-year run, the Gate A answers (H3) are open, and M3 should not start before both.
 - 2026-12-25: T2.24 progress (task left open, see Blockers): Overexpander (grows from month 6 with no buffer, units whenever allowed, never closes a site) and Foresight (Balanced, plus the best known choice for each scheduled event, no growth from mid-2019 to late 2021, a backup supplier before the 2022 ban, delivery from March 2020, and bids that start 15% above the last winning bid and rise 12% a month without a stall, since 14% of Balanced runs die never winning a first tender) join balance:2015. Bots now keep clean (thorough below 75, a course and better sinks once affordable; Cheapskate cleans only enough to stay at 70), and a licence is lost after four suspensions within three years. Unit managers cost $4,200 at price level 100 and the food court keeps 25%. Rush pay is 12% of the whole business's month. Results over 1,000 games: passive 0%, random 4%, cheapskate 40%, quality first 37%, balanced 78%, overexpander 27%, foresight 95%, all in band; best dish median legacy 1.01 of the median and best dish cash 1.43; Foresight's median legacy 1.05 of Balanced's; rushes 2.2% of profit; skipping them costs 1.8% legacy; stage 4 median 2019; no trick over 60% and no card over four times. Hokkien mee and satay rates are 106. Tests: balance2015 bands, alsoChecks, plus the earlier stage, trick and card tests. Rules version 22. M1 balance unchanged.
 - 2026-12-24: T2.23: the scrapbook (version 2; version 1 books load with the new lists empty) now keeps history pages (sourced events lived through), pairings, regulars whose gift you received, dish medals (bronze 6.0, silver 7.5, gold 9.0 for a launched dish), photos and ending titles, merged on every autosave; a run that ends, lost or not, adds its ending and counts once. Six looks unlock as it fills: teal and gold shop signs, red and blue aprons, ginger and black stall cats, drawn over the stall in the scene. The title shows how full the scrapbook is, the looks unlocked and what the rest need, with buttons to use them. Looks live only in the scrapbook, never in the game state; a browser test shows a cat changes the stall picture and leaves the cash after a month identical. No rules change.

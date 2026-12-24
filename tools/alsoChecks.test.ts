@@ -8,4 +8,5 @@ it('meets the 2015 also-check lines it can measure', () => {
   expect(c.rushProfitPct).toBeGreaterThanOrEqual(2);
   expect(c.rushProfitPct).toBeLessThanOrEqual(5);
   expect(c.skipLegacyLossPct).toBeLessThanOrEqual(5);
+  expect(c.rhythmPct).toBeGreaterThanOrEqual(95);
 }, 240_000);
