@@ -1,6 +1,6 @@
 # Tasks
 
-**Current milestone:** M2 done. Next is M3.
+**Current milestone:** M3
 **Next owner gate:** Gate A answers (H3) are still open. Gate B (H4) follows M3. Play guide: `docs/gate_a_guide.md`
 
 ## How to use this file
@@ -156,16 +156,28 @@ The owner chose to start M2 on 2026-12-24 before answering the Gate A questions.
 - [x] **T2.25 M2 exit check.** Full browser tests, a clean checkout, and a played run to December 2026 at phone size. Update the play guide.
   Done when: 2015 plays to December 2026 with an ending and a legacy summary, the bots are inside the 2015 bands, and the header above names M3 as next.
 
-## M3: The empire (outline)
+## M3: The empire
 
-- Central kitchen: consistency and margin against authenticity
-- Branded outlets, managers, and company-run against franchise
-- Overseas cities with local tastes, local suppliers and separate reputations
-- Delegation, so a large business needs fewer taps, not more
-- Overexpander bot and balance
-- Tricks for bigger businesses, and starting twists
-- Daily Rush, with practice on earlier days and a result that can be copied and shared
-- Preview build and Gate B
+Started 2026-12-25 at the owner's request to continue after M2. Gate A answers (H3) are still open. Same rules as M2: each simulation change raises the rules version, keeps saves loading and updates the fixed-game snapshots on purpose; `balance:m1` and `balance:2015` stay green throughout.
+
+- [ ] **T3.1 Central kitchen.** Stage 5 at four or more sites: a fixed monthly cost, and a share cooked centrally that lowers ingredient cost and evens quality across sites but costs authenticity ("it tastes different now"). The original stall keeps its own reputation.
+  Done when: tests show the cost and quality trade, the authenticity cost, and a separate home-stall reputation; the Stall tab shows the kitchen and its share at 360 × 640.
+- [ ] **T3.2 Branded outlets and franchising.** Stage 6 with a strong name and two managers: company-run outlets, or franchises that pay a fee and royalty. A franchisee who cuts corners hurts every site's name. Cards R26 (an investor offers to buy half) and R27 (a franchisee cuts corners) join the deck at this stage.
+  Done when: a fixed game opens both kinds, a bad franchisee lowers the whole business's reputation in a test, and both cards are drawn only at stage 6 or later.
+- [ ] **T3.3 Overseas.** Stage 7 with a kitchen, a strong brand and cash: Johor Bahru, Kuala Lumpur, Perth, Melbourne and one long shot (New York), each with local tastes, local suppliers, a currency swing, its own reputation and a distance penalty. A quiet suburban site fails even with a good brand; card R28 (an overseas mall invites you) offers that trap.
+  Done when: tests cover each city's taste and currency, separate reputations and the R28 trap; the Empire tab lists overseas sites on a phone.
+- [ ] **T3.4 Delegation.** Standing orders grow with the business: managers keep price to the going rate, keep cleaning up, renew supplier deals and answer routine cards. A big business needs fewer taps a month than a small one.
+  Done when: a test shows a seven-site business with orders brings fewer decisions a month than one stall, and every order can be switched off.
+- [ ] **T3.5 Tricks for bigger businesses and more slots.** Four or more tricks that work at scale (for example a training school, a signature sauce bottled at the kitchen, a trusted area manager), and one more trick slot for each new stage, up to seven.
+  Done when: slots follow the stage in a test, no trick appears in more than 60% of the best tenth of runs, and each new trick names a combination.
+- [ ] **T3.6 Starting twists.** Eight twists unlocked by the scrapbook, such as "Halal from day one" and "Grandmother's rule: prices never rise", chosen on the title screen. Leaderboard runs use the standard start only.
+  Done when: each twist changes its start in a test, the title shows locked and unlocked twists, and a twisted run is marked as not for leaderboards.
+- [ ] **T3.7 Balance for the empire.** Tune so a strong 2015 run can reach overseas by about 2024, Balanced reaches stage 7 in no more than 25% of games, and over-expanding is a real way to lose. All seven bots stay inside the 2015 bands.
+  Done when: `npm run balance:2015` and the also-check test pass with the stage 7 line added.
+- [ ] **T3.8 Daily Rush.** One rush a day from the title screen, the same for everyone, seeded by the date, with a daily twist on the menu or crowd. Today's rush counts once; earlier days can be replayed for practice. The result copies as share text, and the game counts days played, never a streak to lose.
+  Done when: the same date gives the same rush in all browsers, today counts once, practice never counts, and the share text matches `Hawker Empire Daily Rush 41 ⭐⭐⭐ 38 served, best streak 24 🔥`.
+- [ ] **T3.9 Preview build and Gate B.** Full browser tests, a clean checkout, and a played run to an overseas site at phone size. Update the play guide, set the header to Gate B, and stop the loop.
+  Done when: all of the above pass and the header says Gate B is waiting for the owner.
 
 ## M4: The 1997 situation (outline)
 
