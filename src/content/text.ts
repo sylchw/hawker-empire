@@ -17,6 +17,11 @@ export const UI_TEXT = {
     date: 'Date',
     cash: 'Cash',
     reputation: 'Reputation',
+    belowZero: 'in debt',
+  },
+  danger: {
+    closesIn: 'Closes in {n} months unless cash is above zero',
+    closesNext: 'Closes at the end of this month unless cash is above zero',
   },
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   clockLabel: 'Game speed',

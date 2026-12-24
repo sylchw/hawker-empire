@@ -1,3 +1,4 @@
+import { COSTS } from '../content/costs';
 import { GAME_TITLE, UI_TEXT } from '../content/text';
 import type { GameState } from '../sim';
 import type { Speed } from './clock';
@@ -13,6 +14,9 @@ interface TopBarProps {
   onSpeed: (speed: Speed) => void;
 }
 
+/** Month ends left before the business closes, counting the coming one. */
+export const closesIn = (state: GameState): number => COSTS.cashWarningMonths + 1 - state.negativeMonths;
+
 export function TopBar({ state, speed, onSpeed }: TopBarProps) {
   return (
     <header class="topbar">
@@ -22,9 +26,12 @@ export function TopBar({ state, speed, onSpeed }: TopBarProps) {
           <dt>{stats.date}</dt>
           <dd>{formatDate(state.month)}</dd>
         </div>
-        <div>
+        <div class={state.cashCents < 0 ? 'cash-danger' : undefined}>
           <dt>{stats.cash}</dt>
-          <dd>{formatCash(state.cashCents)}</dd>
+          <dd>
+            {formatCash(state.cashCents)}
+            {state.cashCents < 0 && <span class="cash-word"> {stats.belowZero}</span>}
+          </dd>
         </div>
         <div>
           <dt>{stats.reputation}</dt>
@@ -45,6 +52,11 @@ export function TopBar({ state, speed, onSpeed }: TopBarProps) {
           </button>
         ))}
       </div>
+      {state.cashCents < 0 && !state.closed && (
+        <p class="danger-strip" role="alert">
+          {closesIn(state) === 1 ? UI_TEXT.danger.closesNext : UI_TEXT.danger.closesIn.replace('{n}', String(closesIn(state)))}
+        </p>
+      )}
     </header>
   );
 }

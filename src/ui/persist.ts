@@ -17,6 +17,7 @@ export function startGame(search: string, store: KeyValueStore = localStorageSto
     return { model: fromRun(loaded.state, loaded.save.run.actions, loaded.save.run.base), resume: resumeLine({ state: loaded.state }) };
   }
   const fresh = enqueue(newModel(), decisionsFromQuery(search));
+  if (params.has('broke')) return { model: { ...fresh, state: { ...fresh.state, cashCents: -500_000 } }, resume: null };
   if (params.has('fairbid')) return { model: dispatch(dispatch(fresh, { type: 'openRun', dish: 'chickenRice' }), { type: 'openTender' }), resume: null };
   if (params.has('bid')) return { model: dispatch(fresh, { type: 'openTender' }), resume: null };
   const rush = params.get('rush');
@@ -43,7 +44,7 @@ export function recordPairings(store: KeyValueStore, found: readonly string[]): 
   if (book !== loaded.book) saveScrapbook(store, book);
 }
 
-const DEV_PARAMS = ['new', 'bid', 'fairbid', 'rush', 'sheet', 'scene'];
+const DEV_PARAMS = ['new', 'broke', 'bid', 'fairbid', 'rush', 'sheet', 'scene'];
 
 /** Dev and test links skip the title screen. */
 export const skipsTitle = (search: string): boolean => DEV_PARAMS.some((k) => new URLSearchParams(search).has(k));
