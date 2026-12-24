@@ -73,6 +73,8 @@ export interface HygieneMonth {
   readonly busyPct: number;
   /** Highest fatigue in the crew. */
   readonly fatigue: number;
+  /** Extra level a month, from the Clean counter trick. */
+  readonly bonus?: number;
 }
 
 /** Ends a month: the level moves, an inspector may call, and 12 points in 12 months suspends the stall. */
@@ -80,7 +82,8 @@ export function stepHygiene(h: HygieneState, m: HygieneMonth): { hygiene: Hygien
   const change =
     HYGIENE.cleaning[h.cleaning].change +
     (h.equipment ? HYGIENE.equipmentChange : 0) +
-    (h.course ? HYGIENE.courseChange : 0) -
+    (h.course ? HYGIENE.courseChange : 0) +
+    (m.bonus ?? 0) -
     lookup(HYGIENE.busyLoad, m.busyPct) -
     lookup(HYGIENE.tiredLoad, m.fatigue);
   const level = clamp(h.level + change, 0, 100);

@@ -124,11 +124,11 @@ export function answerFor(score: number): Answer {
 export const backupCostCents = (state: GameState): number => (supplyOf(state).backup ? SUPPLY.backupCents : 0);
 
 /** Ends a month: the main supplier's relationship grows, the others fade. */
-export function stepSupply(sup: SupplyState, nextMonth = 0): SupplyState {
+export function stepSupply(sup: SupplyState, nextMonth = 0, bonus = 0): SupplyState {
   const relationship: Record<string, number> = {};
   for (const s of SUPPLIERS) {
     const now = sup.relationship[s.id] ?? 0;
-    relationship[s.id] = clamp(now + (s.id === sup.main ? SUPPLY.relationshipGain : -SUPPLY.relationshipFade), 0, 100);
+    relationship[s.id] = clamp(now + (s.id === sup.main ? SUPPLY.relationshipGain + bonus : -SUPPLY.relationshipFade), 0, 100);
   }
   const contract = sup.contract && nextMonth < sup.contract.endMonth ? sup.contract : null;
   return { ...sup, relationship, contract, counter: null };

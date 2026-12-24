@@ -49,6 +49,8 @@ export const trickCapacityPct = (state: GameState): number => 100 + total(state,
 export const trickQualityPct = (state: GameState): number => 100 + total(state, 'qualityPct');
 export const trickDemandPct = (state: GameState, crowd: Crowd): number => 100 + total(state, 'demandPct', crowd);
 export const trickTirePct = (state: GameState): number => 100 + total(state, 'tirePct');
+/** Plain sums for the newer hooks: buzz, hint months, hygiene, heart and relationship points. */
+export const trickBonus = (state: GameState, hook: TrickHook): number => total(state, hook);
 
 export function trickQueueLimitPct(state: GameState): number {
   return Math.max(MARKET.queueLimitPct, total(state, 'queueLimitPct'));

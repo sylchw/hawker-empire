@@ -1,6 +1,21 @@
 import type { TextKey } from './types';
 
-export type TrickHook = 'capacityPct' | 'qualityPct' | 'demandPct' | 'ingredientPct' | 'quietIngredientPct' | 'queueLimitPct' | 'tirePct';
+export type TrickHook =
+  | 'capacityPct'
+  | 'qualityPct'
+  | 'demandPct'
+  | 'ingredientPct'
+  | 'quietIngredientPct'
+  | 'queueLimitPct'
+  | 'tirePct'
+  | 'priceTolerancePct'
+  | 'hintMonths'
+  | 'rivalPct'
+  | 'perfectBuzz'
+  | 'hygieneChange'
+  | 'heartGain'
+  | 'relationshipGain'
+  | 'buzz';
 type ByLevel = readonly [number, number, number];
 
 export interface TrickDef {
@@ -38,7 +53,35 @@ export const TRICKS: readonly TrickDef[] = [
   { id: 'handwrittenSign', name: 'trick.handwrittenSign.name', text: 'trick.handwrittenSign.text', main: 'demandPct', values: [4, 6, 8], touristDouble: true },
   { id: 'nightOwl', name: 'trick.nightOwl.name', text: 'trick.nightOwl.text', main: 'demandPct', values: [12, 15, 18], side: { tirePct: 25 } },
   { id: 'nothingWasted', name: 'trick.nothingWasted.name', text: 'trick.nothingWasted.text', main: 'quietIngredientPct', values: [10, 13, 16] },
+  { id: 'oldRegulars', name: 'trick.oldRegulars.name', text: 'trick.oldRegulars.text', main: 'priceTolerancePct', values: [50, 60, 70] },
+  { id: 'auntiesNetwork', name: 'trick.auntiesNetwork.name', text: 'trick.auntiesNetwork.text', main: 'hintMonths', values: [1, 2, 3] },
+  { id: 'goodNeighbour', name: 'trick.goodNeighbour.name', text: 'trick.goodNeighbour.text', main: 'rivalPct', values: [4, 6, 8] },
+  { id: 'steadyFlame', name: 'trick.steadyFlame.name', text: 'trick.steadyFlame.text', main: 'perfectBuzz', values: [10, 14, 18] },
+  { id: 'cleanCounter', name: 'trick.cleanCounter.name', text: 'trick.cleanCounter.text', main: 'hygieneChange', values: [1, 2, 3] },
+  { id: 'warmWelcome', name: 'trick.warmWelcome.name', text: 'trick.warmWelcome.text', main: 'heartGain', values: [2, 3, 4] },
+  { id: 'marketFriend', name: 'trick.marketFriend.name', text: 'trick.marketFriend.text', main: 'relationshipGain', values: [1, 2, 3] },
+  { id: 'socialSavvy', name: 'trick.socialSavvy.name', text: 'trick.socialSavvy.text', main: 'buzz', values: [1, 2, 3] },
 ];
+
+/** Which trick each one works best with, from docs/game_design.md section 5. */
+export const TRICK_COMBOS: Readonly<Record<string, string>> = {
+  secretChilli: 'oldRegulars',
+  secondWok: 'quickHands',
+  quickHands: 'secondWok',
+  kopiQueue: 'socialSavvy',
+  earlyMarket: 'auntiesNetwork',
+  handwrittenSign: 'steadyFlame',
+  nightOwl: 'kopiQueue',
+  nothingWasted: 'earlyMarket',
+  oldRegulars: 'secretChilli',
+  auntiesNetwork: 'earlyMarket',
+  goodNeighbour: 'marketFriend',
+  steadyFlame: 'secondWok',
+  cleanCounter: 'steadyFlame',
+  warmWelcome: 'oldRegulars',
+  marketFriend: 'auntiesNetwork',
+  socialSavvy: 'kopiQueue',
+};
 
 export const TRICK_STRINGS: Readonly<Record<string, string>> = {
   'trick.secretChilli.name': 'Secret chilli',
@@ -57,5 +100,21 @@ export const TRICK_STRINGS: Readonly<Record<string, string>> = {
   'trick.nightOwl.text': '{n}% more customers, but staff tire faster.',
   'trick.nothingWasted.name': 'Nothing wasted',
   'trick.nothingWasted.text': 'Ingredients cost {n}% less in quiet months.',
+  'trick.oldRegulars.name': 'Old regulars',
+  'trick.oldRegulars.text': 'Customers mind a high price {n}% less.',
+  'trick.auntiesNetwork.name': 'Auntie\u2019s network',
+  'trick.auntiesNetwork.text': 'News of what is coming reaches you {n} month earlier.',
+  'trick.goodNeighbour.name': 'Good neighbour',
+  'trick.goodNeighbour.text': 'Rivals go easy on you: their pull is {n}% weaker.',
+  'trick.steadyFlame.name': 'Steady flame',
+  'trick.steadyFlame.text': 'A Perfect Lunch Rush adds {n} buzz.',
+  'trick.cleanCounter.name': 'Clean counter',
+  'trick.cleanCounter.text': 'Cleanliness rises {n} more each month.',
+  'trick.warmWelcome.name': 'Warm welcome',
+  'trick.warmWelcome.text': 'Regulars warm to you {n} heart faster each month.',
+  'trick.marketFriend.name': 'Market friend',
+  'trick.marketFriend.text': 'Your main supplier\u2019s goodwill grows {n} faster each month.',
+  'trick.socialSavvy.name': 'Social savvy',
+  'trick.socialSavvy.text': 'Your name spreads online: {n} buzz each month.',
   'reward.trickPicked': 'New trick of the trade',
 };

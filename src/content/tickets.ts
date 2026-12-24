@@ -22,6 +22,12 @@ export const TICKET_RULES = {
   shareMonths: 2,
   sharePm: 500,
   platesMonths: 2,
+  cleanUp: 5,
+  relationshipUp: 20,
+  gradeMonths: 3,
+  gradeYear: 12,
+  bigMonthPct: 125,
+  rushStars: 2,
 } as const;
 
 export interface TicketTemplate {
@@ -44,6 +50,16 @@ export const TICKET_TEMPLATES: readonly TicketTemplate[] = [
   { id: 'longBank', size: 'long', recovery: true, title: 'ticket.longBank' },
   { id: 'longCash', size: 'long', recovery: false, title: 'ticket.longCash' },
   { id: 'longReputation', size: 'long', recovery: false, title: 'ticket.longReputation' },
+  { id: 'quickClean', size: 'quick', recovery: false, title: 'ticket.quickClean' },
+  { id: 'quickStars', size: 'quick', recovery: false, title: 'ticket.quickStars' },
+  { id: 'quickStory', size: 'quick', recovery: false, title: 'ticket.quickStory' },
+  { id: 'mediumRelationship', size: 'medium', recovery: false, title: 'ticket.mediumRelationship' },
+  { id: 'mediumGradeA', size: 'medium', recovery: false, title: 'ticket.mediumGradeA' },
+  { id: 'mediumPerfect', size: 'medium', recovery: false, title: 'ticket.mediumPerfect' },
+  { id: 'mediumTrick', size: 'medium', recovery: false, title: 'ticket.mediumTrick' },
+  { id: 'longPlates', size: 'long', recovery: false, title: 'ticket.longPlates' },
+  { id: 'longGift', size: 'long', recovery: false, title: 'ticket.longGift' },
+  { id: 'longGradeYear', size: 'long', recovery: false, title: 'ticket.longGradeYear' },
 ];
 
 export interface HelperCard {

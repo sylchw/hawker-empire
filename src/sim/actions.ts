@@ -24,7 +24,7 @@ import type { RewardMoment } from './rewards';
 import { addRival, formerAssistantRival, stepRivals } from './rivals';
 import { Stream } from './rng';
 import { applyTicketAction, spendArmed, stepTickets, type TicketAction } from './tickets';
-import { applyTrick, isQuiet, stepTricks, trickIngredientPct, trickTirePct, type TrickAction } from './tricks';
+import { applyTrick, isQuiet, stepTricks, trickBonus, trickIngredientPct, trickTirePct, type TrickAction } from './tricks';
 import type { GameState, MonthReport } from './state';
 
 export type Action =
@@ -164,7 +164,7 @@ function endMonth(state: GameState): ActionResult {
   });
   const fatigue = Math.max(state.crew.ownerFatigue, state.crew.assistant ? state.crew.assistant.fatigue : 0);
   const hygieneStep = d
-    ? stepHygiene(state.hygiene, { seed: state.seed, month: state.month, busyPct: d.capacity > 0 ? divRound(d.sold * 100, d.capacity) : 0, fatigue })
+    ? stepHygiene(state.hygiene, { seed: state.seed, month: state.month, busyPct: d.capacity > 0 ? divRound(d.sold * 100, d.capacity) : 0, fatigue, bonus: trickBonus(state, 'hygieneChange') })
     : { hygiene: state.hygiene, note: { inspected: false, points: 0, suspendedDays: 0, levelChange: 0 } };
   const repay = state.loan && state.month >= state.loan.fromMonth ? Math.min(state.loan.owedCents, COSTS.familyLoanRepayCents) : 0;
   const cashAfterCents = state.cashCents + ledger.leftCents + mods.cashCents - repay;
@@ -210,7 +210,7 @@ function endMonth(state: GameState): ActionResult {
     playerAppeal: d ? d.appeal : 0,
     sharePm: d && d.interested > 0 ? divRound(d.attracted * 1000, d.interested) : null,
   });
-  const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng, state.stall?.dish, !state.stall || state.stall.fair ? 'fair' : 'stall');
+  const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng, state.stall?.dish, !state.stall || state.stall.fair ? 'fair' : 'stall', trickBonus(state, 'hintMonths'));
   const news: readonly NewsItem[] = finished ? started.news : [...started.news, ...step.news].slice(-EVENT_RULES.newsKept);
   const staffRng = new Stream(state.rng.staff);
   const crewStep = stepCrew(state.crew, state.month, d ? d.attracted : 0, d ? d.capacity : 0, staffRng, trickTirePct(state));
@@ -238,9 +238,9 @@ function endMonth(state: GameState): ActionResult {
     knowHow: trickStep.knowHow,
     tricks: trickStep.tricks,
     hygiene: hygieneStep.hygiene,
-    supply: stepSupply(state.supply, nextMonth),
+    supply: stepSupply(state.supply, nextMonth, trickBonus(state, 'relationshipGain')),
     regulars: stepRegulars(state),
-    fame: state.stall ? stepFame(state.fame, { seed: state.seed, month: state.month, reputation: state.reputation, eventFame: mods.fame, grade: shownGrade(state.hygiene, state.month) }) : state.fame,
+    fame: state.stall ? stepFame(state.fame, { seed: state.seed, month: state.month, reputation: state.reputation, eventFame: mods.fame, grade: shownGrade(state.hygiene, state.month), bonus: trickBonus(state, 'buzz') }) : state.fame,
     rng: { ...state.rng, tricks: trickStep.tricksRng.state(), customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
   const improved = state.lastReport !== null && report.profitCents > state.lastReport.profitCents;

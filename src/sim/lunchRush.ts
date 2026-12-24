@@ -7,7 +7,7 @@ import type { RewardMoment } from './rewards';
 import { Stream } from './rng';
 import type { GameState } from './state';
 import { armedPrep } from './tickets';
-import { rushTricks } from './tricks';
+import { rushTricks, trickBonus } from './tricks';
 
 export type RushMode = 'normal' | 'relaxed' | 'delegate';
 
@@ -398,7 +398,7 @@ export function applyRush(state: GameState, action: RushAction): ActionResult {
       ...state,
       cashCents: state.cashCents + payCents,
       rng,
-      fame: writer === 'pleased' ? { ...state.fame, buzz: Math.min(100, state.fame.buzz + RUSH.writerBuzz) } : state.fame,
+      fame: { ...state.fame, buzz: Math.min(100, state.fame.buzz + (writer === 'pleased' ? RUSH.writerBuzz : 0) + (result.perfect ? trickBonus(state, 'perfectBuzz') : 0)) },
       reputation: writer === 'upset' ? Math.max(0, state.reputation + RUSH.writerReputation) : state.reputation,
       rush: { ...state.rush, offer: null, played: state.rush.played + 1, last: summary },
     },

@@ -14,7 +14,7 @@ export const SUPPLY = {
   /** Share of a month's ingredients missing when a delivery falls short. */
   shortPct: 20,
   /** A backup fills the gap at its own price plus this premium. */
-  backupPremiumPct: 15,
+  backupPremiumPct: 5,
   /** Relationship with the main supplier grows each month, others fade. */
   relationshipGain: 2,
   relationshipFade: 1,

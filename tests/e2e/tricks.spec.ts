@@ -47,7 +47,7 @@ test('a pick sheet offers three tricks and the pick shows in the owned list', as
   const buttons = sheet.getByRole('button');
   await expect(buttons).toHaveCount(4);
   await expect(buttons.first()).toContainText('New trick');
-  await expect(buttons.first()).toContainText('%');
+  await expect(buttons.first()).toContainText(/\d/);
   await expectFits(page);
   for (const b of await buttons.all()) expect(await b.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   expect(await sheet.locator('.sheet-choices').evaluate((el) => getComputedStyle(el).flexDirection)).toBe('column');

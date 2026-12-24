@@ -124,7 +124,7 @@ function activeRandomCount(ev: EventState, month: number): number {
 }
 
 /** Runs at the start of `month`: queues scheduled events, posts warnings, draws a random card. */
-export function startMonth(ev: EventState, situation: SituationId, month: number, rng: Stream, dish?: string, stage: Stage = 'stall'): EventState {
+export function startMonth(ev: EventState, situation: SituationId, month: number, rng: Stream, dish?: string, stage: Stage = 'stall', hintExtra = 0): EventState {
   const ctx: DrawContext = { situation, month, stage };
   const pending: PendingEvent[] = [...ev.pending];
   const news: NewsItem[] = [...ev.news];
@@ -138,7 +138,7 @@ export function startMonth(ev: EventState, situation: SituationId, month: number
     if (e.dishes && !(dish && e.dishes.includes(dish))) continue;
     const at = scheduledMonth(e);
     if (at === month) pending.push({ eventId: e.id, textIndex: 0, month });
-    if (e.warningMonths > 0 && at - e.warningMonths === month) news.push({ month, text: e.warning });
+    if (e.warningMonths > 0 && at - e.warningMonths - hintExtra === month) news.push({ month, text: e.warning });
   }
 
   let deck = ev.deck;

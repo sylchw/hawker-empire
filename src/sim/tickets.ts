@@ -1,3 +1,4 @@
+import { shownGrade } from './hygiene';
 import { EVENTS } from '../content/events';
 import { text } from '../content/strings';
 import { HELPER_CARDS, TICKET_RULES as R, TICKET_SIZES, TICKET_TEMPLATES, type TicketSize, type TicketTemplate } from '../content/tickets';
@@ -52,6 +53,13 @@ const platesTarget = (s: GameState, pct: number): number => {
   return r ? ceilTo(divRound(r.plates * pct, 100), R.plateStep) : R.firstPlates;
 };
 const streak = (t: Ticket, ok: boolean): number => (ok ? t.count + 1 : 0);
+// Newer templates wait for a real stall that has traded a month, so the opening tickets stay as they were.
+const atStall = (s: GameState): boolean => s.stall !== null && !s.stall.fair && s.lastReport !== null;
+const rushSince = (s: GameState, t: Ticket) => (s.rush.last && s.rush.last.month >= t.startMonth && s.rush.last.mode !== 'delegate' ? s.rush.last : null);
+const storiesHeard = (s: GameState): number => s.regulars.list.reduce((n, r) => n + r.told, 0);
+const giftsGiven = (s: GameState): number => s.regulars.list.filter((r) => r.gifted).length;
+const mainRelationship = (s: GameState): number => s.supply.relationship[s.supply.main] ?? 0;
+const trickLevels = (s: GameState): number => s.tricks.owned.reduce((n, o) => n + o.level, 0);
 
 const RULES: Readonly<Record<string, Rule>> = {
   quickProfit: { cond: (s) => isLosing(s) && last(s)!.profitCents <= 0, target: () => 0, measure: (_s, r) => ({ count: 0, done: r.profitCents > 0 }) },
@@ -108,11 +116,68 @@ const RULES: Readonly<Record<string, Rule>> = {
     target: (s) => Math.min(100, s.reputation + R.reputationUp),
     measure: (s, _r, t) => ({ count: 0, done: s.reputation >= t.target }),
   },
+  quickClean: {
+    cond: (s) => atStall(s) && s.hygiene.level <= 100 - R.cleanUp,
+    target: (s) => Math.min(100, ceilTo(s.hygiene.level + R.cleanUp, R.cleanUp)),
+    measure: (s, _r, t) => ({ count: s.hygiene.level, done: s.hygiene.level >= t.target }),
+  },
+  quickStars: {
+    cond: (s) => atStall(s) && profitable(s),
+    target: () => R.rushStars,
+    measure: (s, _r, t) => ({ count: 0, done: rushSince(s, t) !== null && rushSince(s, t)!.stars >= R.rushStars }),
+  },
+  quickStory: {
+    cond: (s) => s.regulars.list.length > 0,
+    target: (s) => storiesHeard(s) + 1,
+    measure: (s, _r, t) => ({ count: storiesHeard(s), done: storiesHeard(s) >= t.target }),
+  },
+  mediumRelationship: {
+    cond: (s) => atStall(s) && mainRelationship(s) <= 100 - R.relationshipUp,
+    target: (s) => mainRelationship(s) + R.relationshipUp,
+    measure: (s, _r, t) => ({ count: mainRelationship(s), done: mainRelationship(s) >= t.target }),
+  },
+  mediumGradeA: {
+    cond: (s) => atStall(s) && shownGrade(s.hygiene, s.month) !== null,
+    target: () => R.gradeMonths,
+    measure: (s, _r, t) => {
+      const count = streak(t, shownGrade(s.hygiene, s.month - 1) === 'A');
+      return { count, done: count >= R.gradeMonths };
+    },
+  },
+  mediumPerfect: {
+    cond: (s) => atStall(s) && profitable(s),
+    target: () => 1,
+    measure: (s, _r, t) => ({ count: 0, done: rushSince(s, t)?.perfect === true }),
+  },
+  mediumTrick: {
+    cond: (s) => atStall(s),
+    target: (s) => trickLevels(s) + 1,
+    measure: (s, _r, t) => ({ count: trickLevels(s), done: trickLevels(s) >= t.target }),
+  },
+  longPlates: {
+    cond: (s) => last(s) !== null && profitable(s),
+    target: (s) => platesTarget(s, R.bigMonthPct),
+    measure: (_s, r, t) => ({ count: Math.max(t.count, r.plates), done: r.plates >= t.target }),
+  },
+  longGift: {
+    cond: (s) => s.regulars.list.length > 0 && s.regulars.list.some((x) => !x.gifted),
+    target: (s) => giftsGiven(s) + 1,
+    measure: (s, _r, t) => ({ count: giftsGiven(s), done: giftsGiven(s) >= t.target }),
+  },
+  longGradeYear: {
+    cond: (s) => atStall(s) && shownGrade(s.hygiene, s.month) !== null,
+    target: () => R.gradeYear,
+    measure: (s, _r, t) => {
+      const count = streak(t, shownGrade(s.hygiene, s.month - 1) === 'A');
+      return { count, done: count >= R.gradeYear };
+    },
+  },
 };
 
 const templateOf = (id: string): TicketTemplate => TICKET_TEMPLATES.find((t) => t.id === id)!;
 
 export const ticketCondHolds = (templateId: string, s: GameState): boolean => RULES[templateId]!.cond(s);
+export const ticketTarget = (templateId: string, s: GameState): number => RULES[templateId]!.target(s);
 export const isRecovery = (t: Ticket): boolean => templateOf(t.template).recovery;
 
 export const EMPTY_TICKETS: TicketState = { live: [], nextId: 1, finished: 0, cards: [], armed: null, swapYear: 0 };
@@ -267,6 +332,15 @@ export function ticketProgress(s: GameState, t: Ticket): { readonly have: number
       return { have: Math.max(0, s.cashCents), need: t.target, unit: 'cents' };
     case 'longReputation':
       return { have: s.reputation, need: t.target, unit: 'points' };
+    case 'quickClean':
+      return { have: s.hygiene.level, need: t.target, unit: 'points' };
+    case 'mediumRelationship':
+      return { have: s.supply.relationship[s.supply.main] ?? 0, need: t.target, unit: 'points' };
+    case 'mediumGradeA':
+    case 'longGradeYear':
+      return { have: t.count, need: t.target, unit: 'months' };
+    case 'longPlates':
+      return { have: t.count, need: t.target, unit: 'plates' };
     default:
       return null;
   }

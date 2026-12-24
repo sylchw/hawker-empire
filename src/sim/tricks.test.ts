@@ -64,8 +64,8 @@ describe('know-how bar and offers', () => {
 
 describe('each trick changes its target', () => {
   const has = (id: string) => TRICKS.some((t) => t.id === id);
-  it('has eight tricks with three levels each, rising', () => {
-    expect(TRICKS).toHaveLength(8);
+  it('has sixteen tricks with three levels each, rising', () => {
+    expect(TRICKS).toHaveLength(16);
     for (const t of TRICKS) expect(t.values[0] < t.values[2]).toBe(true);
   });
 

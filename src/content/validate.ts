@@ -361,7 +361,7 @@ export function validateContent(b: ContentBundle): ContentError[] {
   const tf = b.tickets.file;
   c.ids({ file: tf, name: 'TICKET_TEMPLATES', items: b.tickets.templates });
   c.ids({ file: tf, name: 'HELPER_CARDS', items: b.tickets.cards });
-  if (b.tickets.templates.length !== 10) c.at(tf, 'TICKET_TEMPLATES', `needs exactly ten templates, got ${b.tickets.templates.length}`);
+  if (b.tickets.templates.length !== 20) c.at(tf, 'TICKET_TEMPLATES', `needs exactly twenty templates, got ${b.tickets.templates.length}`);
   for (const size of ['quick', 'medium', 'long']) {
     const of = b.tickets.templates.filter((t) => t.size === size);
     if (of.length === 0) c.at(tf, 'TICKET_TEMPLATES', `no ${size} template`);

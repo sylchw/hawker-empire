@@ -5,6 +5,7 @@ import type { ActionResult } from './actions';
 import { clamp, divRound } from './intmath';
 import { dishRateCents } from './month';
 import type { GameState } from './state';
+import { trickBonus } from './tricks';
 
 export interface RegularState {
   readonly id: string;
@@ -55,7 +56,7 @@ export function stepRegulars(state: GameState): RegularsState {
       if (state.month - r.wavingSince + 1 < R.waitMonths) return r;
       return { ...r, wavingSince: null, heart: clamp(r.heart + R.ignoredHeart, 0, 100) };
     }
-    const gain = R.heartBase + (def.favourite === stall.dish ? R.heartFavourite : 0) + (fair ? R.heartFairPrice : 0);
+    const gain = R.heartBase + (def.favourite === stall.dish ? R.heartFavourite : 0) + (fair ? R.heartFairPrice : 0) + trickBonus(state, 'heartGain');
     const heart = clamp(r.heart + gain, 0, 100);
     const ready = r.told < 3 && heart >= R.partAt[r.told]!;
     return { ...r, heart, wavingSince: ready ? state.month + 1 : null };

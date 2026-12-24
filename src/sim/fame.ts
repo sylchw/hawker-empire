@@ -44,6 +44,8 @@ export interface FameMonth {
   readonly eventFame: number;
   /** Hygiene grade on the sign, for the star guide. */
   readonly grade: string | null;
+  /** Extra buzz a month, from the Social savvy trick. */
+  readonly bonus?: number;
 }
 
 /** Ends a month: buzz fades and grows, the guide judges each July, and a video may go viral next month. */
@@ -51,7 +53,7 @@ export function stepFame(f: FameState, m: FameMonth): FameState {
   const blog = m.month >= at(FAME.blogsFrom) ? FAME.blogBoostPct : 100;
   const word = m.reputation > FAME.wordOfMouthFrom ? divRound((m.reputation - FAME.wordOfMouthFrom) * FAME.wordOfMouthPer10, 10) : 0;
   const events = divRound(m.eventFame * FAME.buzzPerEventPoint * blog, 100);
-  const buzz = clamp(f.buzz - divRound(f.buzz * FAME.fadePct, 100) + word + events, 0, FAME.maxBuzz);
+  const buzz = clamp(f.buzz - divRound(f.buzz * FAME.fadePct, 100) + word + events + (m.bonus ?? 0), 0, FAME.maxBuzz);
   const roll = (what: string) => hashText(`${m.seed}/fame/${what}/${m.month}`) % 100;
   let { star, lostStarUntil } = f;
   if (m.month >= at(FAME.starFrom) && (m.month % 12) + 1 === FAME.starMonth) {
