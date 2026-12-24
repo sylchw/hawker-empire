@@ -1,4 +1,5 @@
 import { addPairing, deleteGame, loadGame, loadScrapbook, localStorageStore, saveScrapbook, resumeLine, saveAfterMonth, type KeyValueStore } from '../platform';
+import { FINAL_MONTH } from '../sim/calendar';
 import { decisionsFromQuery } from './demoDecisions';
 import { dispatch, enqueue, fromRun, newModel, runOf, type GameModel } from './game';
 
@@ -14,10 +15,20 @@ export function startGame(search: string, store: KeyValueStore = localStorageSto
   if (params.has('new')) deleteGame(store, SLOT);
   const loaded = params.has('new') ? null : loadGame(store, SLOT);
   if (loaded?.ok && !loaded.state.finished) {
-    return { model: fromRun(loaded.state, loaded.save.run.actions), resume: resumeLine({ state: loaded.state }) };
+    return { model: fromRun(loaded.state, loaded.save.run.actions, loaded.save.run.base), resume: resumeLine({ state: loaded.state }) };
   }
   const fresh = enqueue(newModel(), decisionsFromQuery(search));
+  if (params.has('broke')) return { model: { ...fresh, state: { ...fresh.state, cashCents: -500_000 } }, resume: null };
+  if (params.has('fairbid')) return { model: dispatch(dispatch(fresh, { type: 'openRun', dish: 'chickenRice' }), { type: 'openTender' }), resume: null };
   if (params.has('bid')) return { model: dispatch(fresh, { type: 'openTender' }), resume: null };
+  const at = Number(params.get('at'));
+  if (at > 0) {
+    const opened = dispatch(fresh, { type: 'openRun', dish: 'chickenRice' });
+    const month = Math.min(opened.state.month + at, FINAL_MONTH);
+    const { fair: _fair, ...stall } = opened.state.stall!;
+    const state = { ...opened.state, month, stall: { ...stall, leaseEndMonth: month + 36, rentCents: 125_000 } };
+    return { model: fromRun(state, [], state), resume: null };
+  }
   const rush = params.get('rush');
   if (rush === 'normal' || rush === 'relaxed') {
     const state = { ...fresh.state, rush: { ...fresh.state.rush, offer: { month: fresh.state.month } } };
@@ -42,7 +53,7 @@ export function recordPairings(store: KeyValueStore, found: readonly string[]): 
   if (book !== loaded.book) saveScrapbook(store, book);
 }
 
-const DEV_PARAMS = ['new', 'bid', 'rush', 'sheet', 'scene'];
+const DEV_PARAMS = ['at', 'new', 'broke', 'bid', 'fairbid', 'rush', 'sheet', 'scene'];
 
 /** Dev and test links skip the title screen. */
 export const skipsTitle = (search: string): boolean => DEV_PARAMS.some((k) => new URLSearchParams(search).has(k));
@@ -50,7 +61,7 @@ export const skipsTitle = (search: string): boolean => DEV_PARAMS.some((k) => ne
 export function savedRun(store: KeyValueStore = localStorageStore()): Start | null {
   const loaded = loadGame(store, SLOT);
   if (!loaded.ok || loaded.state.finished) return null;
-  return { model: fromRun(loaded.state, loaded.save.run.actions), resume: resumeLine({ state: loaded.state }) };
+  return { model: fromRun(loaded.state, loaded.save.run.actions, loaded.save.run.base), resume: resumeLine({ state: loaded.state }) };
 }
 
 export function pairingCount(store: KeyValueStore = localStorageStore()): number {
@@ -58,9 +69,9 @@ export function pairingCount(store: KeyValueStore = localStorageStore()): number
   return book.ok ? book.book.pairingsFound.length : 0;
 }
 
-/** A fresh run at the fair with the chosen dish, clock running at 1x. */
+/** A fresh run at the fair with the chosen dish, paused until the player presses 1x. */
 export function startOpening(dish: string, seed: string, store: KeyValueStore = localStorageStore()): Start {
   deleteGame(store, SLOT);
   const opened = dispatch(newModel(seed), { type: 'openRun', dish });
-  return { model: { ...opened, speed: 1, lastRun: 1 }, resume: null };
+  return { model: { ...opened, speed: 'paused', lastRun: 1 }, resume: null };
 }

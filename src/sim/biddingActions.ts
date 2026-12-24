@@ -1,6 +1,6 @@
 import { BIDDING } from '../content/bidding';
 import type { Action, ActionResult } from './actions';
-import { bidLimits, openTender, renewalRentCents, resolveBid, setupCostCents } from './bidding';
+import { bidLimits, openTender, renewalRentCents, resolveBid, setupDueCents } from './bidding';
 import { yearOf } from './calendar';
 import { rentFor } from './ledger';
 import { Stream } from './rng';
@@ -27,7 +27,7 @@ export function applyBidding(state: GameState, action: BidAction): ActionResult 
       const { min, max } = bidLimits(offer);
       const bid = action.bidCents;
       if (!Number.isSafeInteger(bid) || bid < min || bid > max) return { ok: false, error: 'bad-bid' };
-      const setup = state.stall && !state.stall.fair ? 0 : setupCostCents(state.month);
+      const setup = setupDueCents(state);
       if (state.cashCents < setup) return { ok: false, error: 'cannot-afford-setup' };
       const rng = new Stream(state.rng.rivals);
       const result = resolveBid(offer, state.month, bid, rng);

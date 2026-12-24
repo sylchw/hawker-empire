@@ -15,7 +15,7 @@ async function expectFits(page: Page) {
       .map((el) => `${el.tagName}.${el.className}`);
     const small = [...document.querySelectorAll('button')]
       .map((el) => ({ name: (el.textContent ?? '').trim(), b: el.getBoundingClientRect() }))
-      .filter(({ b }) => b.width < min - 0.5 || b.height < min - 0.5)
+      .filter(({ b }) => b.width > 0 && b.height > 0 && (b.width < min - 0.5 || b.height < min - 0.5))
       .map(({ name, b }) => `${name}: ${b.width}x${b.height}`);
     return { outside, small, over: document.documentElement.scrollWidth > document.documentElement.clientWidth };
   }, MIN_TARGET);
@@ -51,4 +51,16 @@ test('a ticket can be swapped once a year', async ({ page }) => {
   await expect(chits).not.toHaveText(before);
   await expect(page.getByText('Swap used this year.')).toBeVisible();
   await expectFits(page);
+});
+
+test('plate tickets show progress after the first month', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/?new');
+  await page.getByRole('group', { name: 'Game speed' }).getByRole('button', { name: '4×', exact: true }).click();
+  for (let i = 0; i < 14; i++) {
+    const sheet = page.getByRole('dialog');
+    if (await sheet.isVisible()) await sheet.getByRole('button').first().click();
+    await page.clock.runFor(500);
+  }
+  await expect(page.locator('.chit-progress').first()).toHaveText(/^[\d,$]+ of [\d,$]+$/);
 });

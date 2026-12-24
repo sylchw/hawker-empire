@@ -35,3 +35,24 @@
     display: none;
   }
 }
+
+.takings {
+  position: absolute;
+  top: 66px;
+  left: 4px;
+  z-index: 2;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(43, 31, 46, 0.78);
+  color: var(--yolk);
+  font: bold 0.875rem/1.4 ui-monospace, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  .shell:not([data-tab='stall']) .takings {
+    display: none;
+  }
+}

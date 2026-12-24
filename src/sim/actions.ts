@@ -1,9 +1,9 @@
 import { COSTS } from '../content/costs';
-import { PORTIONS, QUALITIES, type IngredientQuality, type Portion } from '../content/offer';
+import { OFFER, PORTIONS, QUALITIES, type IngredientQuality, type Portion } from '../content/offer';
 import { updateBests } from './bests';
 import { FINAL_MONTH, yearOf } from './calendar';
 import { applyBidding, renewLease } from './biddingActions';
-import { choose, modifiersAt, startMonth } from './events';
+import { choose, eventById, modifiersAt, startMonth } from './events';
 import { computeLedger, topReasons } from './ledger';
 import { applyOpening, fairTender, type OpeningAction } from './opening';
 import { applyRush, offerRush, type RushAction } from './lunchRush';
@@ -71,7 +71,9 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'choose': {
       const r = choose(state.events, state.month, action.eventId, action.choiceId);
       if (!r.ok) return r;
-      return { ok: true, state: { ...state, events: r.events }, rewards: [{ size: 'medium', reason: 'reward.eventResult' }] };
+      const delta = eventById(action.eventId).choices.find((c) => c.id === action.choiceId)?.priceDeltaCents ?? 0;
+      const priceCents = Math.max(OFFER.priceStepCents, state.priceCents + delta);
+      return { ok: true, state: { ...state, events: r.events, priceCents }, rewards: [{ size: 'medium', reason: 'reward.eventResult' }] };
     }
     case 'openTender':
     case 'placeBid':
@@ -165,7 +167,7 @@ function endMonth(state: GameState): ActionResult {
     playerAppeal: d ? d.appeal : 0,
     sharePm: d && d.interested > 0 ? divRound(d.attracted * 1000, d.interested) : null,
   });
-  const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng);
+  const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng, state.stall?.dish);
   const news: readonly NewsItem[] = finished ? started.news : [...started.news, ...step.news].slice(-EVENT_RULES.newsKept);
   const staffRng = new Stream(state.rng.staff);
   const crewStep = stepCrew(state.crew, state.month, d ? d.attracted : 0, d ? d.capacity : 0, staffRng, trickTirePct(state));

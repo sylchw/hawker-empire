@@ -98,3 +98,10 @@
     display: none;
   }
 }
+
+.chit-progress {
+  margin-left: auto;
+  padding-left: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

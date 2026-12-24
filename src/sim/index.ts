@@ -21,3 +21,4 @@ export * from './rushPlayers';
 export * from './tickets';
 export * from './tricks';
 export * from './opening';
+export * from './migrate';

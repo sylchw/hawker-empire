@@ -6,6 +6,9 @@ import { SPRITES } from '../../art/registry';
 import { blitSprite, drawSheet } from '../../scene/spriteSheet';
 import { isLastOrders, isOnFire, rushOrders, rushPrep, setupFor, START_RUN, tapRun, type RushRun, type RushTap } from '../../sim/lunchRush';
 import type { GameState } from '../../sim/state';
+import { localStorageStore } from '../../platform';
+import { createSound } from '../effects/audio';
+import { loadFxSettings } from '../effects/settings';
 import './rush.css';
 
 const T = UI_TEXT.rush;
@@ -21,6 +24,32 @@ function spriteFor(dish: string, plate: number): string {
   return SPRITES.some((s) => s.name === name) ? name : plateSpriteName(FALLBACK_DISH, plate);
 }
 
+const SKINS = 3;
+const TOPS = 4;
+const HAIRS = 4;
+const BOTTOMS = 3;
+
+/** A customer built from the layered sprites, varied by queue position. */
+function Customer({ index, scale }: { index: number; scale: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const sh = getSheet();
+    const layers = [`cust-body-${index % SKINS}-idle-0`, `cust-bottom-${(index * 7) % BOTTOMS}`, `cust-top-${(index * 5) % TOPS}`, `cust-hair-${(index * 3) % HAIRS}`];
+    c.width = 16 * scale;
+    c.height = 24 * scale;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    for (const name of layers) {
+      const r = sh.rects.get(name);
+      if (r) ctx.drawImage(sh.canvas, r.x, r.y, r.w, r.h, 0, 0, r.w * scale, r.h * scale);
+    }
+  }, [index, scale]);
+  return <canvas ref={ref} class="rush-customer" aria-hidden="true" />;
+}
+
 function Picture({ name, scale }: { name: string; scale: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -32,19 +61,32 @@ function Picture({ name, scale }: { name: string; scale: number }) {
 interface Props {
   readonly state: GameState;
   readonly mode: 'normal' | 'relaxed';
-  readonly onDone: (taps: readonly RushTap[]) => void;
+  readonly onDone: (taps: readonly RushTap[], run: RushRun) => void;
+  /** Shorter practice rush; nothing is sent to the simulation. */
+  readonly practiceMs?: number;
 }
 
 type Phase = { kind: 'count'; step: number } | { kind: 'play' } | { kind: 'paused' } | { kind: 'over' };
 
-export function RushScreen({ state, mode, onDone }: Props) {
-  const setup = useMemo(() => setupFor(mode, rushPrep(state)), [state, mode]);
+export function RushScreen({ state, mode, onDone, practiceMs }: Props) {
+  const setup = useMemo(() => {
+    const base = setupFor(mode, rushPrep(state));
+    return practiceMs ? { ...base, durationMs: practiceMs } : base;
+  }, [state, mode, practiceMs]);
   const orders = useMemo(() => rushOrders(state, mode).orders, [state, mode]);
   const dish = state.stall?.dish ?? FALLBACK_DISH;
   const [phase, setPhase] = useState<Phase>({ kind: 'count', step: 0 });
   const [run, setRun] = useState<RushRun>(START_RUN);
   const [now, setNow] = useState(0);
   const [shake, setShake] = useState(0);
+  const [flash, setFlash] = useState<{ n: number; kind: 'right' | 'served' | 'wrong' | 'ignored'; gain: number } | null>(null);
+  const [leaving, setLeaving] = useState<number[]>([]);
+  const settings = useMemo(() => loadFxSettings(localStorageStore()), []);
+  const sound = useMemo(() => createSound(() => settings.sound), [settings]);
+  const lastSound = useRef('');
+  const rang = useRef(false);
+  const motion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const effects = settings.effects;
   const taps = useRef<RushTap[]>([]);
   const runRef = useRef(START_RUN);
   const startAt = useRef(0);
@@ -74,9 +116,14 @@ export function RushScreen({ state, mode, onDone }: Props) {
     const frame = () => {
       const ms = elapsed(performance.now());
       setNow(ms);
+      if (!rang.current && isLastOrders(ms, setup)) {
+        rang.current = true;
+        sound.bell();
+        lastSound.current = settings.sound ? 'bell' : '';
+      }
       if (ms >= setup.durationMs) {
         setPhase({ kind: 'over' });
-        onDone(taps.current);
+        onDone(taps.current, runRef.current);
         return;
       }
       id = requestAnimationFrame(frame);
@@ -105,10 +152,30 @@ export function RushScreen({ state, mode, onDone }: Props) {
     if (ms < 0 || ms >= setup.durationMs || (last && ms - last.ms < RUSH.minTapGapMs)) return;
     const t = { plate, ms };
     taps.current.push(t);
-    const out = tapRun(setup, orders, runRef.current, t);
+    sound.unlock();
+    const before = runRef.current;
+    const out = tapRun(setup, orders, before, t);
     runRef.current = out.run;
     setRun(out.run);
-    if (out.kind === 'wrong') setShake((n) => n + 1);
+    const n = taps.current.length;
+    setFlash({ n, kind: out.kind, gain: out.gainX2 });
+    if (out.kind === 'ignored') {
+      sound.wrong();
+      lastSound.current = settings.sound ? 'locked' : '';
+    } else if (out.kind === 'wrong') {
+      setShake((x) => x + 1);
+      sound.wrong();
+      lastSound.current = settings.sound ? 'wrong' : '';
+      if (effects && 'vibrate' in navigator) navigator.vibrate?.(40);
+    } else {
+      sound.coin(Math.min(9, Math.floor(out.run.streak / 2)));
+      lastSound.current = settings.sound ? `coin-${out.run.streak}` : '';
+      if (effects && 'vibrate' in navigator) navigator.vibrate?.(8);
+      if (out.kind === 'served') {
+        const gone = before.index;
+        setLeaving((l) => [...l.slice(-2), gone]);
+      }
+    }
   };
 
   useEffect(() => {
@@ -131,7 +198,15 @@ export function RushScreen({ state, mode, onDone }: Props) {
   const plates = Array.from({ length: setup.plates }, (_, i) => i);
 
   return (
-    <div class={`rush${fire ? ' rush-fire' : ''}${last ? ' rush-last' : ''}`} role="dialog" aria-modal="true" aria-label={T.title} data-taps={taps.current.length}>
+    <div
+      class={`rush${fire && effects ? ' rush-fire' : ''}${last ? ' rush-last' : ''}${motion ? ' rush-calm' : ''}${effects ? '' : ' rush-plain'}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={T.title}
+      data-taps={taps.current.length}
+      data-feedback={flash ? `${flash.n}:${flash.kind}` : ''}
+      data-sound={lastSound.current}
+    >
       <div class="rush-stats" aria-live="off">
         <span>{T.time} {left}</span>
         <span>{T.served} {run.served}</span>
@@ -139,6 +214,14 @@ export function RushScreen({ state, mode, onDone }: Props) {
         <span>{T.points} {Math.floor(run.pointsX2 / 2)}</span>
       </div>
       <div class="rush-queue">
+        {effects &&
+          leaving.map((i) => (
+            <div class="rush-leaving" key={`l${i}`} aria-hidden="true">
+              <Customer index={i} scale={3} />
+              <span class="rush-happy">♥</span>
+            </div>
+          ))}
+        {front && <Customer key={`c${run.index}`} index={run.index} scale={4} />}
         {front && (
           <div class={`rush-order rush-front${shake % 2 ? ' shake-a' : shake ? ' shake-b' : ''}`}>
             <Picture name={spriteFor(dish, front.plate)} scale={5} />
@@ -151,6 +234,12 @@ export function RushScreen({ state, mode, onDone }: Props) {
           </div>
         ))}
       </div>
+      {flash && (
+        <p key={flash.n} class={`rush-pop rush-pop-${flash.kind}`} aria-hidden="true">
+          {flash.kind === 'wrong' ? '✗' : flash.kind === 'ignored' ? '…' : `+${flash.gain / 2}`}
+        </p>
+      )}
+      {fire && effects && <div class="rush-flames" aria-hidden="true" />}
       <p class="rush-banner" role="status">
         {phase.kind === 'count' ? T.countdown[phase.step] : phase.kind === 'paused' ? T.paused : last ? T.lastOrders : fire ? T.onFire : locked ? T.wrong : ''}
       </p>

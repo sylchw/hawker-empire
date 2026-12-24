@@ -1,3 +1,4 @@
+import { COSTS } from '../content/costs';
 import { GAME_TITLE, UI_TEXT } from '../content/text';
 import type { GameState } from '../sim';
 import type { Speed } from './clock';
@@ -11,9 +12,14 @@ interface TopBarProps {
   state: GameState;
   speed: Speed;
   onSpeed: (speed: Speed) => void;
+  /** Draws the eye to 1× until the player first starts the clock. */
+  nudge?: boolean;
 }
 
-export function TopBar({ state, speed, onSpeed }: TopBarProps) {
+/** Month ends left before the business closes, counting the coming one. */
+export const closesIn = (state: GameState): number => COSTS.cashWarningMonths + 1 - state.negativeMonths;
+
+export function TopBar({ state, speed, onSpeed, nudge = false }: TopBarProps) {
   return (
     <header class="topbar">
       <h1 class="topbar-title">{GAME_TITLE}</h1>
@@ -22,9 +28,12 @@ export function TopBar({ state, speed, onSpeed }: TopBarProps) {
           <dt>{stats.date}</dt>
           <dd>{formatDate(state.month)}</dd>
         </div>
-        <div>
+        <div class={state.cashCents < 0 ? 'cash-danger' : undefined}>
           <dt>{stats.cash}</dt>
-          <dd>{formatCash(state.cashCents)}</dd>
+          <dd>
+            {formatCash(state.cashCents)}
+            {state.cashCents < 0 && <span class="cash-word"> {stats.belowZero}</span>}
+          </dd>
         </div>
         <div>
           <dt>{stats.reputation}</dt>
@@ -36,7 +45,7 @@ export function TopBar({ state, speed, onSpeed }: TopBarProps) {
           <button
             type="button"
             key={s}
-            class="clock-button"
+            class={nudge && s === 1 ? 'clock-button nudge' : 'clock-button'}
             aria-pressed={speed === s}
             title={`${speeds[s].label} (${speeds[s].key})`}
             onClick={() => onSpeed(s)}
@@ -45,6 +54,11 @@ export function TopBar({ state, speed, onSpeed }: TopBarProps) {
           </button>
         ))}
       </div>
+      {state.cashCents < 0 && !state.closed && (
+        <p class="danger-strip" role="alert">
+          {closesIn(state) === 1 ? UI_TEXT.danger.closesNext : UI_TEXT.danger.closesIn.replace('{n}', String(closesIn(state)))}
+        </p>
+      )}
     </header>
   );
 }

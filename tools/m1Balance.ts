@@ -18,6 +18,8 @@ export interface M1Row {
   readonly medianCashCents: number;
   readonly rhythmPct: number;
   readonly stallByMonth4Pct: number;
+  /** Finished the first quick ticket within four months; replaced tickets never count. */
+  readonly firstQuickBy4Pct: number;
 }
 
 export function rhythmOk(o: M1Outcome): boolean {
@@ -35,17 +37,18 @@ export function m1Table(games: number): M1Row[] {
       medianCashCents: cash[Math.floor(games / 2)]!,
       rhythmPct: pct(runs.filter(rhythmOk).length),
       stallByMonth4Pct: pct(runs.filter((r) => r.stallMonth !== null && r.stallMonth <= 4).length),
+      firstQuickBy4Pct: pct(runs.filter((r) => r.firstQuickMonth !== null && r.firstQuickMonth - r.start < 4).length),
     };
   });
 }
 
 if (process.argv[1]?.endsWith('m1Balance.ts')) {
   const games = Number(process.argv[2] ?? 200);
-  console.log('| Bot | Survives | Band | Median cash | Reward rhythm ok | Stall by month 4 |');
-  console.log('|---|---|---|---|---|---|');
+  console.log('| Bot | Survives | Band | Median cash | Reward rhythm ok | Stall by month 4 | First quick ticket by month 4 |');
+  console.log('|---|---|---|---|---|---|---|');
   for (const r of m1Table(games)) {
     const [lo, hi] = M1_BANDS[r.bot]!;
     const mark = r.survivalPct >= lo && r.survivalPct <= hi ? 'in' : 'OUT';
-    console.log(`| ${r.bot} | ${r.survivalPct}% | ${lo}–${hi}% ${mark} | $${Math.round(r.medianCashCents / 100)} | ${r.rhythmPct}% | ${r.stallByMonth4Pct}% |`);
+    console.log(`| ${r.bot} | ${r.survivalPct}% | ${lo}–${hi}% ${mark} | $${Math.round(r.medianCashCents / 100)} | ${r.rhythmPct}% | ${r.stallByMonth4Pct}% | ${r.firstQuickBy4Pct}% |`);
   }
 }

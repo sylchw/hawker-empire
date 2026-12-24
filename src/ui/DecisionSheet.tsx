@@ -7,6 +7,9 @@ interface DecisionSheetProps {
   onChoose: (choiceId: string) => void;
 }
 
+/** Choices with details, or more than three, stay in a column at every width. */
+const stacked = (d: Decision): boolean => d.choices.length > 3 || d.choices.some((c) => c.detail);
+
 export function DecisionSheet({ decision, onChoose }: DecisionSheetProps) {
   const sheet = useRef<HTMLDivElement>(null);
 
@@ -51,7 +54,7 @@ export function DecisionSheet({ decision, onChoose }: DecisionSheetProps) {
             <p>{decision.note.text}</p>
           </aside>
         )}
-        <div class="sheet-choices">
+        <div class={stacked(decision) ? 'sheet-choices stacked' : 'sheet-choices'}>
           {decision.choices.map((choice) => (
             <button
               type="button"

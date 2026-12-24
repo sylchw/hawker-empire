@@ -20,9 +20,11 @@ interface Props {
   readonly game: GameState;
   readonly ticker?: string;
   readonly children?: ComponentChildren;
+  /** Order tickets stay hidden until the opening tip introduces them. */
+  readonly chits?: boolean;
 }
 
-export function Scene({ game, ticker, children }: Props) {
+export function Scene({ game, ticker, children, chits = true }: Props) {
   const [width, setWidth] = useState(sceneWidth);
   const canvas = useRef<HTMLCanvasElement>(null);
   const demo = useMemo(() => demoFromSearch(window.location.search), []);
@@ -62,7 +64,7 @@ export function Scene({ game, ticker, children }: Props) {
 
   return (
     <div class="scene-block">
-      <Chits state={game} />
+      {chits && <Chits state={game} />}
       <div class="scene">
         <canvas
           ref={canvas}

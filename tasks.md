@@ -1,7 +1,7 @@
 # Tasks
 
-**Current milestone:** M1
-**Next owner gate:** Gate A, reached. Waiting for the owner (H3). Play guide: `docs/gate_a_guide.md`
+**Current milestone:** M2
+**Next owner gate:** Gate A answers are still open (H3), but the owner started M2 on 2026-12-24. Gate B (H4) follows M3. Play guide: `docs/gate_a_guide.md`
 
 ## How to use this file
 
@@ -68,23 +68,93 @@ The fast rewards come early, because Gate A has to judge the fun.
 - [x] **T1.18 Gate A.** Write a one-page play guide for the owner covering how to open the game on a phone and how to check Lunch Rush for late or missed taps, then create the stop file. Needs all of the above.
   Done when: the guide has been followed from a clean checkout, the build opens at a phone-sized screen, and the stop file exists.
 
-## M2: The full 2015 situation (outline)
+### Beta test fixes, before Gate A
 
-- Remaining 2015 to 2026 events, including Covid, the chicken export ban and the 2026 energy shock
-- Hygiene: level, inspections, displayed grade, and demerit points, where 12 within 12 months suspends the stall
-- Three supplier tiers, negotiation, contracts, backup suppliers and shortages
-- Staff traits, training, loyalty, family help and the manpower shortage
-- Fame: word of mouth, food blogs, star guide, short videos, and too much fame
-- All nine dishes, 27 perfect pairings and halal certification
-- Regulars with hearts, stories and gifts
-- Choices that come back
-- Special Lunch Rush customers: Fussy Uncle, Tourist and Food Writer
-- Sixteen tricks and twenty ticket templates in total
-- Second stall, then coffee shop and food court units
-- Delivery apps, cashless payment and community vouchers
-- Hygiene change in January 2026 from yearly grades to track record
-- Endings, legacy score, and the scrapbook that carries over between runs, with medals and unlocked looks
-- Balance to the 2015 bands
+From a phone-sized playtest (375 × 812) on 2026-12-24: one run of just over two years and one bankruptcy. Suggested order is top to bottom. T1.19 to T1.25 matter most, because they would change the owner's Gate A answers.
+
+If a task changes the simulation, raise the rules version, keep existing saves loading, and update the fixed-game snapshots on purpose.
+
+- [x] **T1.19 Show the set-up cost before the bid.** Winning a stall from the fair took $7,488 with no warning. `BidScreen.tsx` hides the line whenever `state.stall` is set, but the fair counts as a stall and `biddingActions.ts` still charges it. Use one shared rule for both. Also show the cash left after winning.
+  Done when: a browser test bids from the fair and sees the exact set-up cost and cash left that the win then produces, and a warning shows if that is under three months of the bid rent.
+- [x] **T1.20 Tasters score on screen.** `RecipePanel.tsx` scrolls the panel to the top as the reveal starts, but the scores are further down. Scroll to the tasters instead.
+  Done when: at 360 × 640 and 375 × 812, all three taster scores and the final score are visible as they appear, on the first tasting and on a refine.
+- [x] **T1.21 First tickets within reach.** The first plate tickets ask for 4,500 plates (`firstPlates` in `src/content/tickets.ts`), but the playtest's best month was 2,930. Base the first target on what the fair can sell, about 1,800. Show progress on every ticket that has a number, such as "1,666 of 1,800". An overdue ticket must stop saying "1 mo" in Coming up.
+  Done when: over 1,000 games, Balanced finishes its first quick ticket by month 4 in at least 80%, and counting ignores tickets that were replaced.
+- [x] **T1.22 Never lose a run by accident.** `startOpening` in `src/ui/persist.ts` deletes slot 1 without asking. Ask first, naming the run's date and cash, with "Keep my run" as the main choice.
+  Done when: a browser test cancels and still has the old run, then confirms and gets a new one, and the scrapbook survives both.
+- [x] **T1.23 Practice Lunch Rush in the opening.** The first rush offer comes 3 to 5 months in, but `docs/game_design.md` section 2 promises a 10-second practice at 0:30. It pays nothing, so balance does not move.
+  Done when: a new player can tap in a rush within 45 seconds of choosing a situation, it can be skipped, and the fixed games and balance runs are unchanged.
+- [x] **T1.24 Make Lunch Rush feel good.** `RushScreen.tsx` has no sound, vibration, customers or streak effects. Add a serve sound that rises with the streak, a wrong-plate sound, a short buzz where the phone allows it, a customer who steps up and leaves happy, flames when on fire, and a clear Last Orders moment.
+  Done when: every tap gets a sight and sound response within 100 ms, the FX, Sound and reduced motion settings all work, and the test at eight taps a second still loses none.
+- [x] **T1.25 Put playing the rush first.** "Let the staff handle it" is the first, highlighted choice in `src/ui/rushDecision.ts`, even with nobody hired. Put "Serve them myself" first and focus it. With no staff, call the other choice "Skip this one", at the same half pay.
+  Done when: the new order shows with and without staff, and a rush that serves nobody ends in one plain line, with no confetti and no "$0" pay.
+- [x] **T1.26 Small screen fixes.** (a) At 4×, the month-end card shows zeros, because `.fx-rows` in `effects.css` overrides `hidden`. (b) The FX and Sound buttons cover the recipe "+" buttons while scrolling. (c) Changing tabs wipes an unfinished recipe split and side. (d) The Supplies tab shows an "Open demo decision" developer button. Move that test to `?sheet=demo` and say in one line what Supplies will hold.
+  Done when: each of the four has a browser test at 360 × 640.
+- [x] **T1.27 The right food on show.** Tasters praise chicken rice for its "wok hei", and `stallScene.ts` always draws a chicken rice stall. Give each dish its own praise lines, and draw the dish on sale and any hired helper.
+  Done when: each dish has suitable praise for all four areas, a char kway teow run shows its own sign and plate, and hiring someone puts a second person in the stall.
+- [x] **T1.28 Make danger loud.** Cash looks the same at -$7,938 as at $7,938. Below zero, mark it with colour and a word, and keep "Closes in 2 months unless cash is above zero" on screen, using the real count.
+  Done when: the warning shows from the first month below zero, stays readable during celebrations, matches the month the run really closes, and clears once cash recovers.
+- [x] **T1.29 See money arrive.** Coins pop, but no number moves until the month ends. Add "Takings this month" that rises with each coin and lands on the exact report figure. Cash itself still changes only at month end. Let the two-second tally finish before the next sheet opens.
+  Done when: takings match the report at 1×, 2× and 4×, no simulation result changes, and no decision sheet covers a running tally unless the player taps to skip it.
+- [x] **T1.30 Back to Gate A.** Rerun `npm run balance:m1`, the full browser tests and the clean-checkout steps, then update `docs/gate_a_guide.md` to match the new opening and how Pages is published now. Needs T1.19 to T1.29.
+  Done when: all five bots are inside the M1 bands, the guide has been followed at phone size, the header above says Gate A is waiting for the owner, and the stop file exists.
+- [x] **T1.31 Calm opening.** From the owner's play test: too much happens at once in the first fair month. Start each run paused with 1× marked (done with the paused start), and keep the order tickets out of sight until the first month ends, then introduce them in the month-1 tip. UI only.
+  Done when: after choosing a dish the clock waits for 1×, no ticket shows in the first fair month (scene, Coming up or swap tools), the tickets appear after it with progress counted, and the fixed games and balance are unchanged.
+
+## M2: The full 2015 situation (2015 to December 2026)
+
+The owner chose to start M2 on 2026-12-24 before answering the Gate A questions. H3 stays open: if its answers come back poor, M2 pauses for another M1 pass. The H7 ideas are still not built. Every task that changes the simulation raises the rules version, keeps saves loading and updates the fixed-game snapshots on purpose. The M1 balance runner keeps its 24-month bands and must stay green. `balance:2015` is added in T2.1 and reports the full-run bands; tuning to them is T2.24.
+
+- [x] **T2.1 Play to December 2026.** A 2015 run lasts until December 2026, then shows the ending. The 24-month summary becomes a one-time "two years in" card with Keep playing. Add `npm run balance:2015` with the five M1 bots over the full run.
+  Done when: a fixed game reaches December 2026 and shows the ending, M1 saves load and carry on, and both balance runners finish 1,000 games each in under 2 minutes.
+- [x] **T2.2 Scheduled events 2015 to 2026.** Events 37 to 59 from `docs/events.md` with their real dates, news hints one to three months ahead, two or three choices with a real trade-off where the table gives one, and a named reason in the monthly report.
+  Done when: a test per event shows it fires in its month, its hint arrives first, and its effect appears in the report reasons.
+- [ ] **T2.3 Random deck rules.** A shuffled deck filtered by year, stage and history, one card every four to eight months, no repeat until every other eligible card has been seen, and no more than two running at once.
+  Done when: tests cover each rule, and over 1,000 Balanced runs no event appears more than four times in one run.
+- [ ] **T2.4 Random cards for 2015.** Every random card in `docs/events.md` eligible from 2015, each with a cause or warning, a timed effect and a report reason. No choice is always right.
+  Done when: the content checker passes, and over 1,000 Balanced runs no single choice of any card is taken by the best tenth of runs more than 80% of the time.
+- [ ] **T2.5 Choices that come back.** At least three earlier choices return years later, such as the student you fed who becomes a food writer.
+  Done when: a fixed game shows each returning event only after its trigger choice, and the report names the earlier choice.
+- [ ] **T2.6 Hygiene.** A hygiene level that falls with volume and tired staff and rises with cleaning time, equipment and training. Lapses add 0, 4 or 6 demerit points, 12 within 12 months suspends the stall for one to three days, then trust recovers slowly. The grade A to D shows on the stall and in the report.
+  Done when: tests cover the points window and the suspension, and the grade is visible at 360 × 640.
+- [ ] **T2.7 Track-record grades from January 2026.** From 19 January 2026 the grade is A, B or C and reflects the past year, not one visit. Cleaning only before inspections is caught out.
+  Done when: a test shows a stall that cleaned only before visits drops a grade in 2026 while a steady one keeps its grade.
+- [ ] **T2.8 Supplier tiers and shortages.** Wet market uncle, wholesaler and importer as in `docs/game_design.md` section 10, with relationship, an optional backup supplier at a small monthly cost, and shortages that serve loyal and contracted buyers first. Supplies tab holds them.
+  Done when: in the 2022 chicken ban a stall with a backup supplier loses less than one without, in a fixed-game test.
+- [ ] **T2.9 Negotiation.** One screen: choose length, volume and one ask (price, quality or shortage priority). The supplier accepts, counters or walks away based on relationship, order size and the market.
+  Done when: tests cover all three answers, and the screen fits 360 × 640 with 44 px targets.
+- [ ] **T2.10 Fresh or frozen, premium or budget.** Ingredient choices that change cost and what customers and tasters say.
+  Done when: each choice moves cost and appeal in a test, and the report names it when it changed profit.
+- [ ] **T2.11 Staff traits and tiredness.** Workers get skill, speed, stamina, loyalty and one trait. Overwork lowers stamina, then quality, then loyalty. No nationality or race as a stat or a joke.
+  Done when: tests show the overwork chain in order, and the People tab shows each worker's stats and trait on a phone.
+- [ ] **T2.12 Training, leaving and the manpower shortage.** Training costs time now and saves money later. Trained staff may leave to open a rival stall. Fewer applicants come each year, family can help out, and from January 2025 more long-term visit pass holders can be hired.
+  Done when: tests show applicant numbers falling by year and rising in 2025, and a trained worker who leaves becomes a rival in a fixed game.
+- [ ] **T2.13 Fame.** Word of mouth, food blogs, the star guide from July 2016 and short videos from 2020, each with the effect in `docs/game_design.md` section 13. Fame brings customers whether or not you can serve them, so going viral with one tired cook becomes a crisis.
+  Done when: a test shows a viral spike beyond capacity costs reputation, and each channel names itself in the report.
+- [ ] **T2.14 All nine dishes.** Hokkien mee, laksa, bak chor mee, roti prata, nasi lemak, satay, and kopi and toast join chicken rice and char kway teow, with speed, skill, exposure, praise text, a stall front and a plate sprite.
+  Done when: every dish can be chosen and played, the contact sheet shows every new sprite, and over 1,000 Balanced runs no dish's median cash is more than 1.5 times the median across dishes.
+- [ ] **T2.15 Pairings and halal.** Three perfect pairings for every dish (27), each a find kept in the scrapbook, and halal certification with a yearly cost, a larger customer group and no pork or lard.
+  Done when: tests cover every pairing and the halal rules, and the scrapbook counts 27.
+- [ ] **T2.16 Regulars.** Twelve named regulars with a favourite dish, a look, a heart meter, a three-part story and a gift. One who has something to say waves from the queue and waits up to three months for a tap.
+  Done when: a fixed game fills one heart meter and receives its gift, and a waving regular can be tapped at 360 × 640.
+- [ ] **T2.17 Special Lunch Rush customers.** Fussy Uncle, Tourist and Food Writer, each changing a rush in a way the player can see and plan for, within the pay cap.
+  Done when: tests show each special customer's rule, no rush pays more than twice the usual amount, and every tap still responds within 100 ms.
+- [ ] **T2.18 Sixteen tricks and twenty ticket templates.** Eight more tricks from the table and design notes, each with a combination, and ten more ticket templates built from the player's own numbers.
+  Done when: no trick appears in more than 60% of the best tenth of Balanced runs, and every template finishes in at least one fixed game.
+- [ ] **T2.19 Second stall.** Stage 3: unlocks with a trusted cook and steady profit. Same dish or a new one, and quality slips at the stall you are not at. A site switcher on the Stall tab.
+  Done when: a fixed game opens a second stall, the report splits by site, and the switcher fits a phone.
+- [ ] **T2.20 Coffee shops and food courts.** Stage 4 at the two-stall limit: landlords, commission, managers with simple standing orders, and work permit hires allowed there.
+  Done when: Balanced reaches stage 4 between 2018 and 2021 in a balance run, and a business with four sites needs fewer taps a month than one stall.
+- [ ] **T2.21 Delivery apps, cashless and vouchers.** Delivery with commission and its own demand, cashless payment from June 2020, and the June 2026 vouchers that need cashless.
+  Done when: tests show the Covid months are survivable with delivery and much harder without, and vouchers lift demand only with cashless.
+- [ ] **T2.22 Endings and legacy score.** Wealth 40%, name 25%, heritage 20%, people 15%, with titles such as Neighbourhood Legend and Closed With Dignity. A happy single-stall life scores respectably. The summary shows what the player nearly did.
+  Done when: tests cover each score part and title, and a steady single-stall fixed game earns a named title, not a failure.
+- [ ] **T2.23 Scrapbook that carries over.** History pages, pairings, regulars, dish medals and endings kept across runs, with unlocked looks (signs, aprons, the stall cat's coat). The title screen shows how full it is. Unlocks never make a leaderboard run easier.
+  Done when: a lost run keeps its pages in a test, and an unlocked look changes the stall sprite without changing any simulation number.
+- [ ] **T2.24 Balance to the 2015 bands.** Add the Overexpander and Foresight bots, then tune to the "2015 full" column and every "Also check" line in `docs/game_design.md` section 18.
+  Done when: `npm run balance:2015` shows all seven bots inside their bands and each also-check line passes.
+- [ ] **T2.25 M2 exit check.** Full browser tests, a clean checkout, and a played run to December 2026 at phone size. Update the play guide.
+  Done when: 2015 plays to December 2026 with an ending and a legacy summary, the bots are inside the 2015 bands, and the header above names M3 as next.
 
 ## M3: The empire (outline)
 
@@ -139,10 +209,14 @@ Kiro cannot do these.
 
 - [ ] **H1. Supabase project** (before M6). Create a project on the free plan, which allows two active projects. In the Data API settings, turn the Data API off. Give Kiro the project URL and publishable key only. Enter secrets in the Supabase dashboard yourself.
 - [ ] **H2. Hosting account** (before Gate B). Any static host works. Cloudflare Pages is suggested. Check its current free terms first.
-- [ ] **H3. Gate A.** Play for 20 minutes on your phone and answer the questions in `roadmap.md`.
+- [ ] **H3. Gate A.** After T1.30, play for 20 minutes on your phone and answer the questions in `roadmap.md`.
 - [ ] **H4. Gate B.** Approve the public preview.
 - [ ] **H5. Gate C.** Approve release.
 - [ ] **H6. Name check** (before Gate B). Do a quick search for "Hawker Empire" as a game or trade mark. Research in December 2026 found no game with the name, but it was not a legal search.
+- [ ] **H7. Three bigger ideas** (answer with Gate A). Kiro should not build these until you say yes.
+  1. **Something to buy.** The playtest ended two years with $34,739 and nothing to spend it on. Add a few stall upgrades you can see, such as a new sign or a better fridge. Suggest: yes, first task in M2.
+  2. **Move the Daily Rush from M3 to M2.** It is the best reason to come back each day, and it reuses Lunch Rush. Suggest: yes, if you enjoyed Lunch Rush at Gate A.
+  3. **Deeper recipes.** Following the tasters' advice gave a 9.0, the most a recipe can score without a twist, on the second try. Suggest: decide after Gate A, because the seven other dishes in M2 may be enough.
 
 ## Blockers
 
@@ -150,6 +224,23 @@ None.
 
 ## Decisions
 
+- 2026-12-24: T2.2: events 39 to 59 live in src/content/events2015.ts (built by a small helper; text in events2015Strings.ts) beside the existing 37 and 38, each with a 1 to 3 month news hint, two or three choices and design-estimate effects on the existing targets; one test per event checks hint, event and report effect. New content hooks: an event may be limited to dishes (the 2022 chicken ban reaches chicken rice, nasi lemak and satay only) and a choice may change the menu price once (2023 rises, GST pass-on). Covid rent waivers use a rent effect that floors rent at zero. The three Covid events join the rush block list as the quiet months. Links to systems not built yet (cashless before vouchers, delivery, apprentices, hygiene grades) are left to T2.7, T2.12 and T2.21. Found and fixed: the reshuffle guard compared against the last event of any kind, so a random card could repeat back to back once scheduled events filled the history. Rules version 3; fixed-game snapshots updated; M1 balance unchanged.
+- 2026-12-24: T2.1: the simulation already ran to December 2026, so this is UI and tooling only (no rules version change). runOver now means closed or finished; twoYearsIn shows the old summary once at month 24 with Keep playing first and focused. December 2026 ends with 'The end of 2026' and Play again only (the legacy summary comes in T2.22). The month counter reads Jan 2027 once December is closed. ?at=N jumps a dev run N months in, saved with itself as the base. npm run balance:2015 reports the five bots over the full run, 1,000 games each in about 8 s (M1 runner about 3 s): passive 0%, random 4%, cheapskate 46%, quality first 57%, balanced 86%, so cheapskate, quality first and balanced sit just above their full-run bands until T2.24.
+- 2026-12-24: T1.31: order tickets stay hidden on the scene, in Coming up and in the swap tools for the first fair month (OPENING.ticketsFrom = 1). They are counted all along, so they appear with the fair's plates already on them, and the month-1 tip introduces them. With the paused start and the pulsing 1×, the first month now asks for one thing: set a price and press 1×. UI only; fixed games and balance untouched.
+- 2026-12-24: T1.30: back at Gate A. The loop stopped here (stop file created) because every remaining task belongs to the owner: H3 (play Gate A) and the H7 decisions, and M2 must not start before Gate A. Balance over 1,000 games each, all five bots in band: passive 27%, random 8%, cheapskate 47%, quality first 68%, balanced 87% (rhythm 99%, first quick ticket by month 4 in 97%). Clean clone: npm ci and npm run check pass; followed the guide at 375 × 812 in WebKit (title, dish, practice rush, tasting at 7.0, bid sheet with $7,488 set-up and $2,963 left). Following it showed the bid sheet opening over a running tally, so bids now wait for the tally too. The guide describes the new opening and publishing from main.
+- 2026-12-24: Owner play test: a new run now waits paused after the dish is chosen, as the first tip already said ("press 1× to start the day"), and 1× pulses until the clock first runs. This replaces "The clock starts at 1×" from the T1.16 opening. Decision sheets whose choices carry details, or that have more than three choices (the trick picker), stack them in a column at every width, so names like "Handwritten sign" no longer overflow a narrow column.
+- 2026-12-24: T1.29: a "Takings this month" badge on the scene rises with the month's coins (elapsed share of the month × last month's plates × price) and, at month end, shows the exact report figure for two seconds. Cash still changes only at month end, and the simulation is untouched. Decision sheets wait for the month-end tally (2 s at 1×, the 1.2 s banner at 2× and 4×) unless the player taps to skip it.
+- 2026-12-24: T1.28: below zero, cash shows in red with "in debt", and a red strip under the top bar reads "Closes in N months unless cash is above zero" (or "at the end of this month"), where N = 4 − month ends already below zero. That is the real close: a unit test runs a broke stall and sees 4, 3, 2, 1, then the close. The strip sits above the effects layer and clears once cash recovers. `?broke` starts a run below zero for testing.
+- 2026-12-24: T1.27: tasters praise each dish in its own words (chicken rice for silky chicken and fragrant rice, char kway teow for wok hei); all nine dishes have a line for each area, checked by the content check. The scene draws a char kway teow stall (teal sign, wok instead of hanging chickens) and its plate when that dish is on sale, and a second person behind the counter once an assistant is hired. `?scene=…&dish=…&helper` shows these demos.
+- 2026-12-24: T1.26: (a) `.fx-rows[hidden]` now hides, so the 4× banner shows no rows of zeros. (b) On phones the FX and Sound buttons show only on the Stall tab, with the scene they sit on. (c) An unfinished recipe split, twist and side are kept in memory across tab changes until the next tasting. (d) Supplies says what it will hold; the demo decision button only appears with a `?sheet` link. Touch-target checks in the browser tests skip hidden (zero-size) buttons.
+- 2026-12-24: T1.25: the rush offer lists "Serve them myself" first and focuses it, then Relaxed mode, then "Let the staff handle it", which reads "Skip this one" when nobody is hired (same half pay). A rush that pays nothing gives no reward moment, so no confetti, and its result is one plain line. Reward lists are not saved, so the rules version stays at 2. UI test helpers now send rush offers to the staff instead of clicking the first choice.
+- 2026-12-24: T1.24: Lunch Rush now answers every tap at once: a rising coin note and "+points" pop for a right plate, a low buzz and ✗ for a wrong one, a muted buzz for a tap during the lock, a short vibration where the phone allows, the served customer walking off with a heart, flames while on fire, and a bell with a pulsing red banner at Last Orders. Sound follows the Sound switch, pops and vibration follow FX, and reduced motion stops the animations. In the browser test each tap's response lands in under 100 ms.
+- 2026-12-24: T1.23: at the end of the first fair month the game offers a 10-second practice Lunch Rush ("Try it now" first, "Skip practice"). It runs only in the screen and sends nothing to the simulation, so it pays nothing and fixed games, saves and balance are unchanged. In the browser test the first tap lands well inside 45 seconds of choosing a situation.
+- 2026-12-24: T1.22: choosing a dish while a run is saved asks first, naming the run's date and cash. "Keep my run" is the first, focused choice and returns to the title with Continue; "Start a new run" replaces slot 1. The scrapbook is untouched either way.
+- 2026-12-24: T1.21: the first plate target is 1,600, what the fair sells in a typical month (best of months 1 to 4 was 1,652 at p10 for Balanced). At 1,700 Balanced finished its first quick ticket by month 4 in only 81% of games; at 1,600 it is 97% over 1,000 games, counting only the opening ticket and never a replacement. Tickets with a number show progress ("1,450 of 1,600"), and an overdue ticket says "due now" in Coming up. Rules version 2: older saves are migrated by filling new fields from a fresh game, and the run then replays from that migrated state (`Run.base`).
+- 2026-12-24: T1.20: a tasting scrolls the tasters block to the top of the panel, then brings each new score and the final score into view as it appears, so a short phone screen follows the reveal.
+- 2026-12-24: T1.19: one rule, setupDueCents, decides the set-up cost for the bid screen and the win. Moving from the fair pays it. The bid screen shows the cost, the cash left after winning, and a warning when that is under three months of the bid rent. `?fairbid` opens a tender at the fair for testing.
+- 2026-12-24: Beta test findings added as T1.19 to T1.30 and H7 at the owner's request, planned before Gate A. T1.25 replaces the 2026-12-23 choice to list "Let the staff handle it" first.
 - 2026-12-23: Owner chose three start eras, solo play plus leaderboards, a private Supabase backend, a free project, and code-made art.
 - 2026-12-23: Eras are built newest first, because each one contains the later ones.
 - 2026-12-23: Owner confirmed that real people, stalls and brands are fictionalised. Real dates, laws, public bodies and dish names are kept.

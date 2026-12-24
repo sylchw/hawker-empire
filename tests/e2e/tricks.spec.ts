@@ -14,7 +14,7 @@ async function expectFits(page: Page) {
       .map((el) => `${el.tagName}.${el.className}`);
     const small = [...document.querySelectorAll('button, a[href], [role="button"], [role="tab"]')]
       .map((el) => ({ name: (el.textContent ?? '').trim(), r: el.getBoundingClientRect() }))
-      .filter(({ r }) => r.width < min - 0.5 || r.height < min - 0.5)
+      .filter(({ r }) => r.width > 0 && r.height > 0 && (r.width < min - 0.5 || r.height < min - 0.5))
       .map(({ name, r }) => `${name}: ${r.width}x${r.height}`);
     return { scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth, sideways, small };
   }, MIN_TARGET);
@@ -49,6 +49,8 @@ test('a pick sheet offers three tricks and the pick shows in the owned list', as
   await expect(buttons.first()).toContainText('New trick');
   await expect(buttons.first()).toContainText('%');
   await expectFits(page);
+  for (const b of await buttons.all()) expect(await b.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  expect(await sheet.locator('.sheet-choices').evaluate((el) => getComputedStyle(el).flexDirection)).toBe('column');
   await shot(page, info, 'tricks-pick');
   const picked = ((await buttons.first().locator('.choice-name').textContent()) ?? '').split(' · ')[0]!;
   await buttons.first().click();

@@ -67,7 +67,7 @@ export const RECIPE = {
 } as const;
 
 export const reasonKeys = {
-  praise: (area: Area): TextKey => `recipe.praise.${area}`,
+  praise: (area: Area, dish?: string): TextKey => (dish ? `recipe.praise.${dish}.${area}` : `recipe.praise.${area}`),
   complaint: (area: Area, direction: Exclude<Direction, 'keep'>): TextKey => `recipe.complaint.${area}.${direction}`,
   keep: (area: Area): TextKey => `recipe.keep.${area}`,
 };

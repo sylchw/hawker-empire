@@ -19,6 +19,7 @@ export const SAVE_TEXT = {
   notes: {
     replayMismatch: 'The saved state did not match its history, so the history was used.',
     replayFailed: 'The history could not be replayed, so the saved state was used.',
+    migrated: 'This run was saved before an update. It carries on under the new rules.',
     needsMigration: 'This run was saved under older rules and needs updating before it can continue.',
   },
 } as const;

@@ -16,6 +16,10 @@ export interface SceneModel {
   readonly steam: boolean;
   readonly passersby: number;
   readonly lookSeed: number;
+  /** Dish on sale, which picks the stall front and plate. */
+  readonly dish: string;
+  /** A hired assistant stands beside the cook. */
+  readonly helper: boolean;
 }
 
 const QUIET_BELOW = 0.25;
@@ -60,5 +64,7 @@ export function sceneModel(game: GameState, width: number): SceneModel {
     steam: cook !== 'idle',
     passersby: Math.min(5, Math.round(1 + rep / 34 + Math.min(load, 1.5) * 2)),
     lookSeed: hashString(game.seed),
+    dish: game.stall?.dish ?? 'chickenRice',
+    helper: game.crew.assistant !== null,
   };
 }

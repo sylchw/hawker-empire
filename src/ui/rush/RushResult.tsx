@@ -7,15 +7,17 @@ import '../sheet.css';
 const T = UI_TEXT.rush;
 const fill = (t: string, v: Record<string, string>) => t.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '');
 
-export function RushResult({ summary, onClose }: { summary: RushSummary; onClose: () => void }) {
+export function RushResult({ summary, onClose, hasStaff }: { summary: RushSummary; onClose: () => void; hasStaff: boolean }) {
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => button.current?.focus(), []);
   return (
     <div class="sheet-backdrop">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rush-result-title">
         <h2 id="rush-result-title">{T.resultTitle}</h2>
-        {summary.mode === 'delegate' ? (
-          <p>{fill(T.staffResult, { pay: formatCash(summary.payCents) })}</p>
+        {summary.mode !== 'delegate' && summary.served === 0 ? (
+          <p>{T.nobody}</p>
+        ) : summary.mode === 'delegate' ? (
+          <p>{fill(hasStaff ? T.staffResult : T.skippedResult, { pay: formatCash(summary.payCents) })}</p>
         ) : (
           <>
             <p>{fill(T.result, { served: String(summary.served), streak: String(summary.bestStreak), points: String(summary.points) })}</p>

@@ -234,3 +234,13 @@ describe('recipe actions', () => {
     expect(launched.attracted).toBeGreaterThan(base.attracted);
   });
 });
+
+describe('praise fits the dish', () => {
+  it('has a line for every dish and area, and chicken rice is never praised for wok hei', async () => {
+    const { DISHES } = await import('../content/dishes');
+    const { STRINGS } = await import('../content/strings');
+    const { reasonKeys, AREAS } = await import('../content/recipe');
+    for (const d of DISHES) for (const a of AREAS) expect(STRINGS[reasonKeys.praise(a, d.id)], `${d.id} ${a}`).toBeTruthy();
+    for (const a of AREAS) expect(STRINGS[reasonKeys.praise(a, 'chickenRice')]).not.toMatch(/wok hei/i);
+  });
+});

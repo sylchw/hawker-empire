@@ -95,3 +95,42 @@
     min-width: 64px;
   }
 }
+
+.cash-danger dd {
+  color: #ff8a80;
+}
+
+.cash-word {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.danger-strip {
+  position: relative;
+  z-index: 8;
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 6px 10px;
+  background: var(--lantern-red);
+  color: var(--cream);
+  font-weight: 700;
+  text-align: center;
+}
+
+.clock-button.nudge {
+  border-color: var(--yolk);
+  box-shadow: inset 0 0 0 3px var(--yolk);
+  animation: nudge 1.2s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  50% {
+    box-shadow: inset 0 0 0 3px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-button.nudge {
+    animation: none;
+  }
+}

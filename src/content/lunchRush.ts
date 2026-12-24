@@ -52,8 +52,8 @@ export const RUSH = {
     { untilYear: 10, min: 5, max: 7 },
     { untilYear: 1000, min: 7, max: 11 },
   ],
-  /** Events that stop an offer while they are pending or active. */
-  blockedEvents: ['cookSick'],
+  /** Events that stop an offer while pending or active: the sick cook, and the quiet months of docs/events.md. */
+  blockedEvents: ['cookSick', 'covid2020', 'covid2021', 'seafoodCut2021'],
   scenes: ['officeLunch', 'nightMarket', 'festivalEve', 'coachParty'],
 } as const;
 

@@ -8,6 +8,8 @@ export interface Run {
   readonly seed: string;
   readonly rulesVersion: number;
   readonly actions: readonly Action[];
+  /** A save migrated from older rules replays from here instead of a new game. */
+  readonly base?: GameState;
 }
 
 export interface ReplayResult {
@@ -18,7 +20,7 @@ export interface ReplayResult {
 /** Replays a run from its first month. Throws on an illegal action or rules version. */
 export function replay(run: Run): ReplayResult {
   if (run.rulesVersion !== RULES_VERSION) throw new Error(`rules version ${run.rulesVersion} is not ${RULES_VERSION}`);
-  let state = newGame(run.situation, run.seed);
+  let state = run.base ?? newGame(run.situation, run.seed);
   const rewards: RewardMoment[] = [];
   run.actions.forEach((action, i) => {
     const result = applyAction(state, action);

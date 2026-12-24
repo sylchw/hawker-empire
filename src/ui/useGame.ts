@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { MONTH_MS } from '../content/timing';
 import { advance, type Speed } from './clock';
 import type { Decision } from './decision';
 import type { Action, RewardMoment, RushTap } from '../sim';
@@ -74,6 +75,8 @@ export function useGame(
 
   return {
     model,
+    /** Share of the current month that has passed, 0 to 1. */
+    monthProgress: (): number => elapsed.current / MONTH_MS,
     takeRewards: (): readonly RewardMoment[] => {
       const taken = game.takeRewards(ref.current);
       if (taken.rewards.length > 0) commit(taken.model);

@@ -308,3 +308,27 @@ describe('return screen', () => {
     expect(shouldSuggestBackup(3_600_000)).toBe(true);
   });
 });
+
+describe('saves from older rules', () => {
+  it('migrate, keep playing, and reload to the same state', () => {
+    const store = memoryStore();
+    const { run: r, state } = play('old-rules', [{ type: 'setPrice', priceCents: 420 }, ...months(5)]);
+    const old = { ...state, rulesVersion: RULES_VERSION - 1 } as GameState;
+    const stripped = { ...old } as Record<string, unknown>;
+    delete stripped.bests;
+    expect(saveGame(store, 1, { ...r, rulesVersion: RULES_VERSION - 1 }, stripped as unknown as GameState, 1).ok).toBe(true);
+    const first = loadGame(store, 1);
+    if (!first.ok) throw new Error(first.error);
+    expect(first.status).toBe('migrated');
+    expect(first.state.month).toBe(state.month);
+    expect(first.state.cashCents).toBe(state.cashCents);
+    expect(first.state.bests).toBeDefined();
+    const next = act(first.state, { type: 'endMonth' });
+    const run2 = { ...first.save.run, actions: next.taken };
+    expect(saveGame(store, 1, run2, next.state, 2).ok).toBe(true);
+    const again = loadGame(store, 1);
+    if (!again.ok) throw new Error(again.error);
+    expect(again.status).toBe('ok');
+    expect(stateHash(again.state)).toBe(stateHash(next.state));
+  });
+});

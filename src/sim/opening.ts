@@ -31,7 +31,11 @@ export function fairTender(state: GameState): GameState {
   return { ...state, tender: openTender(state.month), lastBid: null };
 }
 
-export const runOver = (state: GameState): boolean => state.closed || state.month - startMonthOf(state) >= OPENING.runMonths;
+/** The run is over when the business closes or December 2026 has ended. */
+export const runOver = (state: GameState): boolean => state.closed || state.finished;
+
+/** The month right after the first two years, when the two-years-in card shows once. */
+export const twoYearsIn = (state: GameState): boolean => !runOver(state) && state.month - startMonthOf(state) === OPENING.runMonths;
 
 /** Demand factor for the fair, the weeks after it, and a stall still building its name. */
 export function stallDemandPct(state: GameState): number {

@@ -7,16 +7,16 @@ const TOP_PCT = RUSH.payCurveHalves[RUSH.payCurveHalves.length - 1]![1];
 
 export const rushDecisionId = (month: number) => `rush:${month}`;
 
-export function rushDecision(month: number): Decision {
+export function rushDecision(month: number, hasStaff: boolean): Decision {
   return {
     id: rushDecisionId(month),
     rush: true,
     title: T.offerTitle,
-    body: T.offerBody.replace('{top}', `${TOP_PCT}%`),
+    body: (hasStaff ? T.offerBody : T.offerBodySolo).replace('{top}', `${TOP_PCT}%`),
     choices: [
-      { id: 'delegate', label: T.staff },
       { id: 'normal', label: T.play },
       { id: 'relaxed', label: T.relaxed },
+      { id: 'delegate', label: hasStaff ? T.staff : T.skipSolo },
     ],
   };
 }
