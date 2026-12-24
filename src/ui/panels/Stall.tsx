@@ -1,7 +1,7 @@
 import { CENTRES } from '../../content/centres';
-import { OFFER, OFFER_TEXT, PORTIONS, QUALITIES } from '../../content/offer';
+import { OFFER, OFFER_TEXT, PORTIONS, QUALITIES, STORAGES } from '../../content/offer';
 import { goingRateCents } from '../../sim';
-import { dollarsOf, portionLine, qualityLine } from '../offerText';
+import { dollarsOf, portionLine, qualityLine, storageLine } from '../offerText';
 import type { PanelProps } from './types';
 import './offer.css';
 
@@ -42,6 +42,17 @@ export function Stall({ model, dispatch }: PanelProps) {
           ))}
         </div>
         <p class="effect" aria-live="polite">{qualityLine(state.month, crowd, state.offer.quality)}</p>
+      </section>
+      <section aria-label={OFFER_TEXT.heading.storage}>
+        <h3>{OFFER_TEXT.heading.storage}</h3>
+        <div class="choices">
+          {STORAGES.map((x) => (
+            <button type="button" key={x} aria-pressed={(state.offer.storage ?? 'fresh') === x} onClick={() => dispatch({ type: 'setStorage', storage: x })}>
+              {OFFER_TEXT.short.storage[x]}
+            </button>
+          ))}
+        </div>
+        <p class="effect" aria-live="polite">{storageLine(state.month, crowd, state.offer.storage ?? 'fresh')}</p>
       </section>
     </div>
   );

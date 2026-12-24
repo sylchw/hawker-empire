@@ -1,5 +1,5 @@
-import { OFFER, OFFER_TEXT, type Crowd, type IngredientQuality, type Portion } from '../content/offer';
-import { ingredientPerPlateCents, ingredientQualityPct, portionCostPct, portionValuePct, qualityCostPct, yearOf } from '../sim';
+import { OFFER, OFFER_TEXT, type Crowd, type IngredientQuality, type Portion, type Storage } from '../content/offer';
+import { ingredientPerPlateCents, ingredientQualityPct, portionCostPct, portionValuePct, qualityCostPct, storageAppealPct, storageCostPct, yearOf } from '../sim';
 
 const verdict = (appealPct: number) => OFFER.reactions.find((r) => appealPct >= r.min)!.word;
 
@@ -15,5 +15,8 @@ export const portionLine = (month: number, crowd: Crowd, portion: Portion): stri
 
 export const qualityLine = (month: number, crowd: Crowd, quality: IngredientQuality): string =>
   line(OFFER_TEXT.quality[quality], costWords(yearOf(month), qualityCostPct(quality)), crowd, ingredientQualityPct(crowd, quality));
+
+export const storageLine = (month: number, crowd: Crowd, storage: Storage): string =>
+  line(OFFER_TEXT.storage[storage], costWords(yearOf(month), storageCostPct(storage)), crowd, storageAppealPct(crowd, storage));
 
 export const dollarsOf = (cents: number): string => `$${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, '0')}`;

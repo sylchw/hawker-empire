@@ -1,5 +1,5 @@
 import { COSTS } from '../content/costs';
-import { OFFER, PORTIONS, QUALITIES, type IngredientQuality, type Portion } from '../content/offer';
+import { OFFER, PORTIONS, QUALITIES, STORAGES, type IngredientQuality, type Portion, type Storage } from '../content/offer';
 import { updateBests } from './bests';
 import { FINAL_MONTH, yearOf } from './calendar';
 import { applyBidding, renewLease } from './biddingActions';
@@ -30,6 +30,7 @@ export type Action =
   | { readonly type: 'setPrice'; readonly priceCents: number }
   | { readonly type: 'setPortion'; readonly portion: Portion }
   | { readonly type: 'setQuality'; readonly quality: IngredientQuality }
+  | { readonly type: 'setStorage'; readonly storage: Storage }
   | { readonly type: 'hire'; readonly candidateId: string }
   | { readonly type: 'dismiss' }
   | { readonly type: 'choose'; readonly eventId: string; readonly choiceId: string }
@@ -74,6 +75,9 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'buyHygieneEquipment':
     case 'hygieneCourse':
       return applyHygiene(state, action);
+    case 'setStorage':
+      if (!STORAGES.includes(action.storage)) return { ok: false, error: 'bad-storage' };
+      return { ok: true, state: { ...state, offer: { ...state.offer, storage: action.storage } }, rewards: [] };
     case 'hire': {
       const r = hire(state, action.candidateId);
       return r.ok ? { ok: true, state: r.state, rewards: [{ size: 'small', reason: 'reward.hired' }] } : r;

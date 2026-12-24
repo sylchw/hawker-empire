@@ -178,7 +178,7 @@ export const UI_TEXT = {
       rivals: 'Rivals',
       price: 'Your price',
       ingredients: 'Ingredient prices',
-      offer: 'Portion and ingredients',
+      offer: 'Portion, ingredient quality, fresh or frozen',
       staff: 'Wages',
       utilities: 'Gas and electricity',
       rent: 'Rent',

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from './actions';
 import { goingRateCents, monthDemand } from './month';
-import { crowdValuePct, offerCostPct } from './offer';
+import { crowdValuePct, ingredientQualityPct, offerCostPct, storageAppealPct } from './offer';
+import { playMonth } from './autoplay';
 import { seedStream, Stream } from './rng';
 import { newGame } from './state';
 
@@ -38,5 +39,25 @@ describe('portion and ingredient quality', () => {
     const office = { ...estate, stall: { ...estate.stall!, centre: 'cbdFoodCentre' } };
     const premium = applyAction({ ...office, priceCents: 600 }, { type: 'setQuality', quality: 'premium' });
     expect(premium.ok && plates(premium.state)).toBeGreaterThan(plates({ ...office, priceCents: 600 }));
+  });
+});
+
+describe('fresh or frozen, premium or budget', () => {
+  it('each choice moves cost and appeal', () => {
+    const base = { portion: 'normal', quality: 'standard' } as const;
+    expect(offerCostPct({ ...base, storage: 'frozen' })).toBeLessThan(offerCostPct(base));
+    expect(storageAppealPct('mixed', 'frozen')).toBeLessThan(storageAppealPct('mixed', 'fresh'));
+    expect(offerCostPct({ ...base, quality: 'premium' })).toBeGreaterThan(offerCostPct(base));
+    expect(ingredientQualityPct('mixed', 'premium')).toBeGreaterThan(ingredientQualityPct('mixed', 'standard'));
+    expect(offerCostPct({ ...base, quality: 'budget' })).toBeLessThan(offerCostPct(base));
+    expect(ingredientQualityPct('mixed', 'budget')).toBeLessThan(ingredientQualityPct('mixed', 'standard'));
+  });
+
+  it('the report names the switch to frozen when it changed profit', () => {
+    let s = playMonth({ ...newGame('2015', 'frozen'), cashCents: 100_000_000 }).state;
+    const r = applyAction(s, { type: 'setStorage', storage: 'frozen' });
+    if (!r.ok) throw new Error(r.error);
+    s = playMonth(r.state).state;
+    expect(s.lastReport!.reasons.map((x) => x.key)).toContain('offer');
   });
 });

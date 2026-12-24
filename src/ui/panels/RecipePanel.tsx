@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { DISHES, SIDES } from '../../content/dishes';
+import { OFFER_TEXT } from '../../content/offer';
 import { AREAS, RECIPE, TASTERS, TWISTS, reasonKeys, type Area } from '../../content/recipe';
 import { text } from '../../content/strings';
 import { UI_TEXT } from '../../content/text';
@@ -135,6 +136,7 @@ export function RecipePanel({ model, dispatch }: PanelProps) {
             {T.projectTitle} {text(dish?.name ?? '')}
             {project.twist ? ` · ${text(TWISTS.find((t) => t.id === project.twist)?.name ?? '')}` : ''}
           </h3>
+          {state.offer.storage === 'frozen' && <p class="recipe-line">{OFFER_TEXT.tasterFrozen}</p>}
           <ul class="recipe-tasters">
             {TASTERS.map((t, i) => {
               const v = tasting.verdicts[i]!;

@@ -1,5 +1,5 @@
 import { CENTRES } from '../content/centres';
-import { OFFER, type IngredientQuality, type Offer, type Portion } from '../content/offer';
+import { OFFER, type IngredientQuality, type Offer, type Portion, type Storage } from '../content/offer';
 import type { Crowd } from '../content/offer';
 import { clamp, divRound, mulPct } from './intmath';
 import { valuePctFor } from './demand';
@@ -12,7 +12,9 @@ export function crowdOf(centreId: string): Crowd {
 
 export const portionCostPct = (portion: Portion): number => OFFER.portionCostPct[portion];
 export const qualityCostPct = (quality: IngredientQuality): number => OFFER.qualityCostPct[quality];
-export const offerCostPct = (offer: Offer): number => mulPct(portionCostPct(offer.portion), qualityCostPct(offer.quality));
+export const storageCostPct = (storage: Storage = 'fresh'): number => OFFER.storageCostPct[storage];
+export const offerCostPct = (offer: Offer): number => mulPct(mulPct(portionCostPct(offer.portion), qualityCostPct(offer.quality)), storageCostPct(offer.storage));
+export const storageAppealPct = (crowd: Crowd, storage: Storage = 'fresh'): number => OFFER.storageAppealPct[crowd][storage];
 
 export const portionValuePct = (crowd: Crowd, portion: Portion): number => OFFER.portionValuePct[crowd][portion];
 export const ingredientQualityPct = (crowd: Crowd, quality: IngredientQuality): number => OFFER.qualityAppealPct[crowd][quality];

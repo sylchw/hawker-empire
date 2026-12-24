@@ -4,13 +4,18 @@ export type Portion = 'small' | 'normal' | 'large';
 export type IngredientQuality = 'budget' | 'standard' | 'premium';
 export type Crowd = Centre['crowd'];
 
+export type Storage = 'fresh' | 'frozen';
+
 export interface Offer {
   readonly portion: Portion;
   readonly quality: IngredientQuality;
+  /** Fresh unless set; saves from before T2.10 have no value. */
+  readonly storage?: Storage;
 }
 
 export const PORTIONS: readonly Portion[] = ['small', 'normal', 'large'];
 export const QUALITIES: readonly IngredientQuality[] = ['budget', 'standard', 'premium'];
+export const STORAGES: readonly Storage[] = ['fresh', 'frozen'];
 export const DEFAULT_OFFER: Offer = { portion: 'normal', quality: 'standard' };
 export const CROWDS: readonly Crowd[] = ['office', 'estate', 'tourist', 'mixed'];
 
@@ -20,6 +25,14 @@ export const OFFER = {
   /** Ingredient cost per plate as a percentage of normal. */
   portionCostPct: { small: 82, normal: 100, large: 118 } satisfies Record<Portion, number>,
   qualityCostPct: { budget: 78, standard: 100, premium: 125 } satisfies Record<IngredientQuality, number>,
+  storageCostPct: { fresh: 100, frozen: 86 } satisfies Record<Storage, number>,
+  /** How each crowd takes frozen ingredients, 100 = fresh. */
+  storageAppealPct: {
+    estate: { fresh: 100, frozen: 95 },
+    office: { fresh: 100, frozen: 96 },
+    mixed: { fresh: 100, frozen: 94 },
+    tourist: { fresh: 100, frozen: 90 },
+  } satisfies ByCrowd<Storage>,
   /** How each crowd judges value for money by portion, 100 = normal. */
   portionValuePct: {
     estate: { small: 82, normal: 100, large: 120 },
@@ -50,7 +63,9 @@ export const OFFER = {
 } as const;
 
 export const OFFER_TEXT = {
-  heading: { price: 'Price a plate', portion: 'Portion', quality: 'Ingredients' },
+  heading: { price: 'Price a plate', portion: 'Portion', quality: 'Ingredients', storage: 'Fresh or frozen' },
+  storage: { fresh: 'Fresh ingredients', frozen: 'Frozen ingredients' },
+  tasterFrozen: 'The tasters can tell the meat was frozen.',
   goingRate: 'Going rate',
   lower: 'Lower the price by 10 cents',
   raise: 'Raise the price by 10 cents',
@@ -60,6 +75,7 @@ export const OFFER_TEXT = {
   short: {
     portion: { small: 'Small', normal: 'Normal', large: 'Large' },
     quality: { budget: 'Budget', standard: 'Standard', premium: 'Premium' },
+    storage: { fresh: 'Fresh', frozen: 'Frozen' },
   },
   crowd: { estate: 'estate', office: 'office', mixed: 'neighbourhood', tourist: 'tourist' } satisfies Record<Crowd, string>,
   same: 'the same cost a plate',

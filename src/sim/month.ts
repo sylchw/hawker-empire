@@ -7,7 +7,7 @@ import { MARKET } from '../content/market';
 import { yearOf } from './calendar';
 import { demand, reputationPctFor, type DemandResult } from './demand';
 import { clamp, divRound, lookup, mulPct } from './intmath';
-import { crowdValuePct, ingredientQualityPct, portionValuePct } from './offer';
+import { crowdValuePct, ingredientQualityPct, portionValuePct, storageAppealPct } from './offer';
 import { recipeQualityPct } from './recipe';
 import { stallDemandPct } from './opening';
 import { totalAppeal } from './rivals';
@@ -36,7 +36,7 @@ export function monthDemand(state: GameState, customers: Stream, eventDemandPct 
     footfall: centre.footfall,
     appetitePct: 100,
     eventDemandPct: mulPct(mulPct(mulPct(mulPct(eventDemandPct, crewDemandPct(state.crew)), trickDemandPct(state, centre.crowd)), stallDemandPct(state)), mulPct(openDaysPct(state.hygiene), supplyPct)),
-    qualityPct: mulPct(mulPct(mulPct(ingredientQualityPct(centre.crowd, state.offer.quality), supplyQualityPct(state)), recipeQualityPct(state)), mulPct(crewQualityPct(state.crew), trickQualityPct(state))),
+    qualityPct: mulPct(mulPct(mulPct(mulPct(ingredientQualityPct(centre.crowd, state.offer.quality), storageAppealPct(centre.crowd, state.offer.storage)), supplyQualityPct(state)), recipeQualityPct(state)), mulPct(crewQualityPct(state.crew), trickQualityPct(state))),
     reputationPct: reputationPctFor(state.reputation),
     valuePct: mulPct(crowdValuePct(centre.crowd, state.priceCents, goingRateCents(state.month)), portionValuePct(centre.crowd, state.offer.portion)),
     hygienePct: hygieneAppealPct(state.hygiene, state.month),
