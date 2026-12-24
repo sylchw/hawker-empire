@@ -220,7 +220,7 @@ Kiro cannot do these.
 
 ## Blockers
 
-None.
+- 2026-12-25: pushing develop fails with "Permission denied (publickey)" since T2.12; no SSH agent is reachable from the loop. Work continues on local develop and will be pushed once the owner's GitHub key is available again.
 
 ## Decisions
 
