@@ -1,3 +1,4 @@
+import { newRegulars, type RegularsState } from './regulars';
 import { newFame, type FameLine, type FameState } from './fame';
 import { newSupply, type SupplyNote, type SupplyState } from './supply';
 import { newHygiene, type HygieneNote, type HygieneState } from './hygiene';
@@ -19,7 +20,7 @@ import { newCrew, type Crew } from './staff';
 import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
 import { newTricks, type TricksState } from './tricks';
 
-export const RULES_VERSION = 15;
+export const RULES_VERSION = 16;
 
 export interface Stall {
   readonly centre: string;
@@ -99,6 +100,7 @@ export interface GameState {
   readonly fame: FameState;
   /** Halal certified; only dishes without pork or lard can be. */
   readonly halal: boolean;
+  readonly regulars: RegularsState;
   readonly rng: RngState;
 }
 
@@ -147,6 +149,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     supply: newSupply(),
     fame: newFame(),
     halal: false,
+    regulars: newRegulars(),
     rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state(), rushes: rushRng.state() },
   };
   const first = initTickets(game);

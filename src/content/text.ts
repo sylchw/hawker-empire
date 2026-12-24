@@ -194,6 +194,23 @@ export const UI_TEXT = {
     loan: 'Borrow $5,000 from family (once)',
     owed: 'Still owed to family: {owed}. You repay $250 a month.',
   },
+  regulars: {
+    heading: 'Regulars',
+    waving: '{name} is waving at you',
+    title: '{name}',
+    close: 'Thank them',
+    heart: 'Heart',
+    told: '{n} of 3 stories heard',
+    gifted: 'Gave you a gift',
+    none: 'Regulars start coming once you have a stall of your own.',
+    gift: {
+      pairingHint: '{name} gave you a tip: try your dish with {side}.',
+      customerGroup: '{name} brings a group of friends who now eat here too.',
+      helperCard: '{name} offers to help on a busy day. You get a helper card.',
+      photo: '{name} gives you a photo for the scrapbook.',
+    },
+    hint: 'Tip from a regular: try {side}.',
+  },
   people: {
     heading: 'Who will work the second wok?',
     intro: 'You are cooking alone. A lone cook tires when the queue is long, and a tired cook sells fewer plates.',

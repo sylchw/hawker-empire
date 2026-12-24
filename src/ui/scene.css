@@ -73,3 +73,37 @@
   text-align: center;
   pointer-events: none;
 }
+
+.regular-wave {
+  position: absolute;
+  bottom: 64px;
+  left: 6px;
+  z-index: 3;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--yolk);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* The hand waves; the button itself stays still so it is easy to tap. */
+.regular-wave::before {
+  content: '\1F44B';
+  display: inline-block;
+  margin-right: 4px;
+  animation: wave 1.4s ease-in-out infinite;
+}
+
+@keyframes wave {
+  50% {
+    transform: rotate(-20deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .regular-wave::before {
+    animation: none;
+  }
+}

@@ -15,6 +15,7 @@ import { runOver, startMonthOf, twoYearsIn } from '../sim/opening';
 import { ticketsShown } from './panels/Tickets';
 import { autosave, type Start } from './persist';
 import { Summary } from './Summary';
+import { WavingRegular } from './Regulars';
 import { Takings } from './Takings';
 
 const EXPECTED_PLATES = 3_000;
@@ -106,6 +107,7 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
               {shownGrade(model.state.hygiene, model.state.month)}
             </p>
           )}
+          <WavingRegular state={model.state} dispatch={dispatch} />
           <Takings state={model.state} expectedPlates={report?.plates ?? EXPECTED_PLATES} progress={monthProgress} />
         </Scene>
         <main class="panel" tabIndex={0} aria-label={UI_TEXT.panelTitles[tab]}>

@@ -26,7 +26,9 @@ export function startGame(search: string, store: KeyValueStore = localStorageSto
     const opened = dispatch(fresh, { type: 'openRun', dish: 'chickenRice' });
     const month = Math.min(opened.state.month + at, FINAL_MONTH);
     const { fair: _fair, ...stall } = opened.state.stall!;
-    const state = { ...opened.state, month, stall: { ...stall, leaseEndMonth: month + 36, rentCents: 125_000 } };
+    const base = { ...opened.state, month, stall: { ...stall, leaseEndMonth: month + 36, rentCents: 125_000 } };
+    // `&wave` starts with a regular waving, for testing.
+    const state = params.has('wave') ? { ...base, regulars: { ...base.regulars, since: month, list: [{ id: 'mdmTan', heart: 40, told: 0, wavingSince: month, gifted: false }] } } : base;
     return { model: fromRun(state, [], state), resume: null };
   }
   const rush = params.get('rush');

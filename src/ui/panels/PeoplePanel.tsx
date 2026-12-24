@@ -5,6 +5,7 @@ import { UI_TEXT } from '../../content/text';
 import type { StaffCandidate } from '../../content/types';
 import { candidateById, crewCapacityPct, monthlyWageCents, yearOf } from '../../sim';
 import { formatCash, formatDate } from '../format';
+import { regularById } from '../../sim/regulars';
 import type { PanelProps } from './types';
 import './people.css';
 
@@ -111,6 +112,20 @@ export function PeoplePanel({ model, dispatch }: PanelProps) {
           )}
         </section>
       )}
+      <section aria-label={UI_TEXT.regulars.heading}>
+        <h3>{UI_TEXT.regulars.heading}</h3>
+        {state.regulars.list.length === 0 ? (
+          <p>{UI_TEXT.regulars.none}</p>
+        ) : (
+          <ul class="regulars">
+            {state.regulars.list.map((r) => (
+              <li key={r.id}>
+                <Meter label={regularById(r.id).name} value={r.heart} words={r.gifted ? UI_TEXT.regulars.gifted : UI_TEXT.regulars.told.replace('{n}', String(r.told))} tone="good" />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section aria-label={people.you}>
         <h3>{people.you}</h3>
         <Meter label={people.tiredness} value={crew.ownerFatigue} words={fatigueWords(crew.ownerFatigue)} tone="bad" />

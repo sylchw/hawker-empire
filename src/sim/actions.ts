@@ -6,6 +6,7 @@ import { applyBidding, renewLease } from './biddingActions';
 import { choose, eventById, modifiersAt, startMonth } from './events';
 import { HYGIENE } from '../content/hygiene';
 import { fameLines, stepFame } from './fame';
+import { stepRegulars, talkToRegular, type RegularAction } from './regulars';
 import { applySupply, backupCostCents, stepSupply, supplyCostPct, supplyDemandPct, supplyNote, type SupplyAction } from './supply';
 import { applyHygiene, cleaningCostCents, shownGrade, stepHygiene, type HygieneAction } from './hygiene';
 import { computeLedger, topReasons } from './ledger';
@@ -48,7 +49,8 @@ export type Action =
   | OpeningAction
   | { readonly type: 'borrowFamily' }
   | HygieneAction
-  | SupplyAction;
+  | SupplyAction
+  | RegularAction;
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -79,6 +81,8 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'buyHygieneEquipment':
     case 'hygieneCourse':
       return applyHygiene(state, action);
+    case 'talkToRegular':
+      return talkToRegular(state, action.id);
     case 'setHalal':
       if (action.on && (!state.stall || !canBeHalal(state.stall.dish))) return { ok: false, error: 'not-halal-dish' };
       return { ok: true, state: { ...state, halal: action.on }, rewards: action.on && !state.halal ? [{ size: 'small', reason: 'reward.halal' }] : [] };
@@ -235,6 +239,7 @@ function endMonth(state: GameState): ActionResult {
     tricks: trickStep.tricks,
     hygiene: hygieneStep.hygiene,
     supply: stepSupply(state.supply, nextMonth),
+    regulars: stepRegulars(state),
     fame: state.stall ? stepFame(state.fame, { seed: state.seed, month: state.month, reputation: state.reputation, eventFame: mods.fame, grade: shownGrade(state.hygiene, state.month) }) : state.fame,
     rng: { ...state.rng, tricks: trickStep.tricksRng.state(), customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
