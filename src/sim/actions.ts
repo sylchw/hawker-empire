@@ -69,7 +69,7 @@ export function applyAction(state: GameState, action: Action): ActionResult {
       return r.ok ? { ok: true, state: r.state, rewards: [] } : r;
     }
     case 'choose': {
-      const r = choose(state.events, state.month, action.eventId, action.choiceId);
+      const r = choose(state.events, state.month, action.eventId, action.choiceId, state.seed);
       if (!r.ok) return r;
       const delta = eventById(action.eventId).choices.find((c) => c.id === action.choiceId)?.priceDeltaCents ?? 0;
       const priceCents = Math.max(OFFER.priceStepCents, state.priceCents + delta);

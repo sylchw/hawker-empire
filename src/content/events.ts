@@ -3,9 +3,10 @@ import { CARDS_B } from './cardsB';
 import { CARDS_C } from './cardsC';
 import { CARDS_D } from './cardsD';
 import { EVENTS_2015 } from './events2015';
+import { linkReturns, RETURN_EVENTS } from './returns';
 import type { EventDef } from './types';
 
-export const EVENTS: readonly EventDef[] = [
+const BASE: readonly EventDef[] = [
   {
     id: 'haze2015', ref: '37', kind: 'scheduled', title: 'event.haze2015.title', date: { year: 2015, month: 9 }, situations: ['1965', '1997', '2015'],
     warning: 'event.haze2015.warning', warningMonths: 1, texts: ['event.haze2015.text'], status: 'sourced', source: 'F', historyNote: 'event.haze2015.note',
@@ -62,4 +63,7 @@ export const EVENTS: readonly EventDef[] = [
   ...CARDS_B,
   ...CARDS_C,
   ...CARDS_D,
+  ...RETURN_EVENTS,
 ];
+
+export const EVENTS: readonly EventDef[] = linkReturns(BASE);

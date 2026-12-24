@@ -44,6 +44,8 @@ export interface EventState {
   readonly active: readonly ActiveEffect[];
   readonly news: readonly NewsItem[];
   readonly history: readonly EventOutcome[];
+  /** Choices that come back: the event and the month it returns. */
+  readonly returns: readonly { readonly eventId: string; readonly month: number }[];
 }
 
 export interface MonthModifiers {
@@ -78,6 +80,7 @@ export function newEventState(situation: SituationId, rng: Stream): EventState {
     active: [],
     news: [],
     history: [],
+    returns: [],
   };
 }
 
@@ -125,6 +128,11 @@ export function startMonth(ev: EventState, situation: SituationId, month: number
   const ctx: DrawContext = { situation, month, stage };
   const pending: PendingEvent[] = [...ev.pending];
   const news: NewsItem[] = [...ev.news];
+  const back = (ev.returns ?? []).filter((r) => r.month <= month);
+  for (const r of back) {
+    pending.push({ eventId: r.eventId, textIndex: 0, month });
+    news.push({ month, text: eventById(r.eventId).warning });
+  }
   for (const e of EVENTS) {
     if (e.kind !== 'scheduled' || !e.situations.includes(situation)) continue;
     if (e.dishes && !(dish && e.dishes.includes(dish))) continue;
@@ -158,6 +166,7 @@ export function startMonth(ev: EventState, situation: SituationId, month: number
 
   return {
     ...ev,
+    returns: (ev.returns ?? []).filter((r) => r.month > month),
     deck,
     nextRandomMonth,
     pending,
@@ -166,9 +175,22 @@ export function startMonth(ev: EventState, situation: SituationId, month: number
   };
 }
 
+/** FNV-1a: a fixed number from a string, so a return month needs no draw from the event stream. */
+function hash(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return h;
+}
+
+function returnOf(choice: EventDef['choices'][number], month: number, key: string): { eventId: string; month: number }[] {
+  const r = choice.returns;
+  if (!r) return [];
+  return [{ eventId: r.event, month: month + r.minMonths + (hash(`${key}/${month}`) % (r.maxMonths - r.minMonths + 1)) }];
+}
+
 export type ChooseResult = { readonly ok: true; readonly events: EventState; readonly outcome: EventOutcome } | { readonly ok: false; readonly error: string };
 
-export function choose(ev: EventState, month: number, eventId: string, choiceId: string): ChooseResult {
+export function choose(ev: EventState, month: number, eventId: string, choiceId: string, seed = ''): ChooseResult {
   const first = ev.pending[0];
   if (!first) return { ok: false, error: 'no-decision' };
   if (first.eventId !== eventId) return { ok: false, error: 'wrong-decision' };
@@ -193,6 +215,6 @@ export function choose(ev: EventState, month: number, eventId: string, choiceId:
   return {
     ok: true,
     outcome,
-    events: { ...ev, pending: ev.pending.slice(1), active: [...ev.active, ...added], history: [...ev.history, outcome] },
+    events: { ...ev, pending: ev.pending.slice(1), active: [...ev.active, ...added], history: [...ev.history, outcome], returns: [...(ev.returns ?? []), ...returnOf(choice, month, `${seed}/${eventId}/${choiceId}`)] },
   };
 }

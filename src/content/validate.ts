@@ -272,6 +272,11 @@ export function validateContent(b: ContentBundle): ContentError[] {
       if (e.kind !== 'random') c.at(f, `${at}.${key}`, 'only random cards filter on history');
       c.ref(f, `${at}.${key}.event`, cond.event, eventIds, 'event');
     }
+    if (e.kind === 'return') {
+      const from = e.recalls ? b.events.items.find((x) => x.id === e.recalls!.event) : undefined;
+      if (!e.recalls) c.at(f, `${at}.recalls`, 'return events need the choice that brings them back');
+      else if (!from?.choices.some((ch) => ch.id === e.recalls!.choice && ch.returns?.event === e.id)) c.at(f, `${at}.recalls`, `no choice ${e.recalls.event}.${e.recalls.choice} returns to this event`);
+    }
     if (e.choices.length < 2 || e.choices.length > 3) c.at(f, `${at}.choices`, `needs two or three choices, got ${e.choices.length}`);
     const choiceIds = new Set<string>();
     e.choices.forEach((ch, j) => {

@@ -3,6 +3,7 @@ import { UI_TEXT } from '../../content/text';
 import { eventById } from '../../sim/events';
 import type { Reason } from '../../sim/ledger';
 import { formatCash } from '../format';
+import { recallLines } from '../recall';
 import { ComingUp, TicketTools } from './Tickets';
 import type { PanelProps } from './types';
 import './report.css';
@@ -40,6 +41,7 @@ function Report({ model, dispatch }: PanelProps) {
   if (!r) return <p>{T.none}</p>;
   const prevProfit = r.reasons.length > 0 ? r.profitCents - r.reasons.reduce((s, x) => s + x.amountCents, 0) : null;
   const events = [...new Set(r.effects.map((e) => text(eventById(e.eventId).title)))];
+  const recalls = recallLines(state, r);
   return (
     <div class="report">
       <p class="report-tally">
@@ -64,6 +66,9 @@ function Report({ model, dispatch }: PanelProps) {
         </>
       )}
       {events.length > 0 && <p>{fill(T.events, { list: events.join(', ') })}</p>}
+      {recalls.map((line) => (
+        <p key={line} class="report-recall">{line}</p>
+      ))}
       {state.negativeMonths > 0 && <p class="report-warning">{fill(T.warning, { months: String(state.negativeMonths) })}</p>}
       {state.cashCents < 0 && !state.loan && (
         <button type="button" class="report-loan" onClick={() => dispatch({ type: 'borrowFamily' })}>

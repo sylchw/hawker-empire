@@ -145,6 +145,8 @@ export interface EventDef {
   readonly status: 'sourced' | 'check';
   readonly source?: string;
   readonly historyNote?: TextKey;
+  /** Return events: the earlier choice that brings this one back. */
+  readonly recalls?: { readonly event: string; readonly choice: string };
   /** Only stalls cooking one of these dishes see the event. */
   readonly dishes?: readonly string[];
 }
