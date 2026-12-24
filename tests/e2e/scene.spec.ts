@@ -64,3 +64,24 @@ test('scene redraws without creating canvases', async ({ page }) => {
   const after = await page.evaluate(() => document.querySelectorAll('.scene canvas').length);
   expect(after).toBe(before);
 });
+
+async function stallPixels(page: import('@playwright/test').Page, url: string): Promise<string> {
+  await page.goto(url);
+  await page.waitForTimeout(400);
+  return page.evaluate(() => {
+    const c = document.querySelector('.scene canvas') as HTMLCanvasElement;
+    const d = c.getContext('2d')!.getImageData(0, 0, Math.min(90, c.width), c.height).data;
+    let h = 0;
+    for (let i = 0; i < d.length; i += 16) h = (h * 31 + d[i]! + d[i + 1]! * 3 + d[i + 2]! * 7) >>> 0;
+    return String(h);
+  });
+}
+
+test('a char kway teow stall has its own sign and plate, and a hire adds a second person', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const chicken = await stallPixels(page, '/?scene=quiet');
+  const ckt = await stallPixels(page, '/?scene=quiet&dish=charKwayTeow');
+  const helper = await stallPixels(page, '/?scene=quiet&helper');
+  expect(ckt).not.toBe(chicken);
+  expect(helper).not.toBe(chicken);
+});

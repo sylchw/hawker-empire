@@ -315,6 +315,7 @@ export function validateContent(b: ContentBundle): ContentError[] {
   const dishIds = new Set(b.dishes.items.map((d) => d.id));
   for (const a of AREAS) {
     c.text(rf, `reasonKeys.praise(${a})`, reasonKeys.praise(a));
+    for (const d of b.dishes.items) c.text(rf, `reasonKeys.praise(${a}, ${d.id})`, reasonKeys.praise(a, d.id));
     c.text(rf, `reasonKeys.keep(${a})`, reasonKeys.keep(a));
     for (const dir of DIRECTIONS) if (dir !== 'keep') c.text(rf, `reasonKeys.complaint(${a}, ${dir})`, reasonKeys.complaint(a, dir));
   }

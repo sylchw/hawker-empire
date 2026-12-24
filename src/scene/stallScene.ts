@@ -64,8 +64,8 @@ export function createStallScene(canvas: HTMLCanvasElement, reducedMotion: () =>
   const cookIdle = [rect('hawker-cook'), rect('hawker-cook-idle-1')];
   const cookCook = [0, 1, 2, 3].map((i) => rect(`hawker-cook-cook-${i}`));
   const cookTired = [rect('hawker-cook-tired-0'), rect('hawker-cook-tired-1')];
-  const stall = rect('chicken-rice-stall');
-  const dish = rect('chicken-rice');
+  const stalls: Readonly<Record<string, ReturnType<typeof rect>>> = { chickenRice: rect('chicken-rice-stall'), charKwayTeow: rect('char-kway-teow-stall') };
+  const dishes: Readonly<Record<string, ReturnType<typeof rect>>> = { chickenRice: rect('chicken-rice'), charKwayTeow: rect('rush-charKwayTeow-1') };
   const steam = [0, 1, 2].map((i) => rect(`dish-steam-${i}`));
   const table = rect('table-stool');
   const floor = rect('floor-tile');
@@ -165,7 +165,13 @@ export function createStallScene(canvas: HTMLCanvasElement, reducedMotion: () =>
       floorTiles(w);
       lamps(w, light);
 
+      const stall = stalls[model.dish] ?? stalls.chickenRice!;
+      const dish = dishes[model.dish] ?? dishes.chickenRice!;
       spr(stall, STALL_X, STALL_Y);
+      if (model.helper) {
+        const helper = cookIdle[(Math.floor(tick / 3) + 1) % cookIdle.length];
+        if (helper) spr(helper, STALL_X + 14, COUNTER_Y - 18, 18);
+      }
       const cookFrames = model.cook === 'cooking' ? cookCook : model.cook === 'tired' ? cookTired : cookIdle;
       const beat = model.cook === 'cooking' ? Math.floor(tick / (3 - model.cookPace)) : Math.floor(tick / 3);
       const cook = cookFrames[beat % cookFrames.length];

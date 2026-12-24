@@ -20,10 +20,10 @@ const fresh = { reveal: false };
 const tenths = (t: number): string => `${Math.floor(t / 10)}.${t % 10}`;
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function reasonText(v: TasterVerdict): string {
+export function reasonText(v: TasterVerdict, dish?: string): string {
   if (v.direction === 'keep') return text(reasonKeys.keep(v.area));
   const complaint = text(reasonKeys.complaint(v.area, v.direction));
-  return v.praise ? `${text(reasonKeys.praise(v.praise))}, ${T.but} ${complaint}.` : `${capital(complaint)}.`;
+  return v.praise ? `${text(reasonKeys.praise(v.praise, dish))}, ${T.but} ${complaint}.` : `${capital(complaint)}.`;
 }
 
 function knownPairings(): readonly string[] {
@@ -145,7 +145,7 @@ export function RecipePanel({ model, dispatch }: PanelProps) {
                   {shown ? (
                     <>
                       <span class="recipe-taster-score">{tenths(v.scoreTenths)}</span>
-                      <span class="recipe-taster-reason">{reasonText(v)}</span>
+                      <span class="recipe-taster-reason">{reasonText(v, project.dish)}</span>
                       {v.direction !== 'keep' && (
                         <span class="recipe-chip">
                           {T.change[v.direction]} {T.areas[v.area]}

@@ -40,7 +40,15 @@ export function demoGame(kind: DemoKind): GameState {
   return { ...newGame('2015', 'scene'), lastReport: REPORTS[kind] };
 }
 
+/** `?scene=busy&dish=charKwayTeow&helper` varies the demo stall. */
 export function demoFromSearch(search: string): GameState | null {
-  const v = new URLSearchParams(search).get('scene');
-  return v === 'quiet' || v === 'busy' || v === 'over' ? demoGame(v) : null;
+  const q = new URLSearchParams(search);
+  const v = q.get('scene');
+  if (v !== 'quiet' && v !== 'busy' && v !== 'over') return null;
+  const g = demoGame(v);
+  const dish = q.get('dish');
+  const withDish = dish && g.stall ? { ...g, stall: { ...g.stall, dish } } : g;
+  if (!q.has('helper')) return withDish;
+  const crew = withDish.crew;
+  return { ...withDish, crew: { ...crew, assistant: { id: crew.offer[0] ?? 'auntieMei', hiredMonth: withDish.month, fatigue: 0, loyalty: 70, warned: false } } };
 }

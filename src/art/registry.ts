@@ -1,4 +1,5 @@
 import { chickenRice } from './sprites/chickenRice';
+import { charKwayTeowStall } from './sprites/charKwayTeowStall';
 import { chickenRiceStall } from './sprites/chickenRiceStall';
 import { cookFrames } from './sprites/cook';
 import { customerSprites } from './sprites/customers';
@@ -10,6 +11,7 @@ import type { SpriteDef } from './types';
 export const SPRITES: readonly SpriteDef[] = [
   hawkerCook,
   chickenRiceStall,
+  charKwayTeowStall,
   chickenRice,
   ...cookFrames,
   ...customerSprites,

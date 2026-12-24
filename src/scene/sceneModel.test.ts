@@ -69,3 +69,12 @@ describe('sceneModel', () => {
     expect(m.queue).toBe(0);
   });
 });
+
+it('carries the dish on sale and whether a helper is hired', async () => {
+  const { demoFromSearch } = await import('./demo');
+  const ckt = demoFromSearch('?scene=busy&dish=charKwayTeow&helper')!;
+  const m = sceneModel(ckt, 180);
+  expect(m.dish).toBe('charKwayTeow');
+  expect(m.helper).toBe(true);
+  expect(sceneModel(demoFromSearch('?scene=busy')!, 180).helper).toBe(false);
+});
