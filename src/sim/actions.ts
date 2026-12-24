@@ -5,6 +5,7 @@ import { FINAL_MONTH, yearOf } from './calendar';
 import { applyBidding, renewLease } from './biddingActions';
 import { choose, eventById, modifiersAt, startMonth } from './events';
 import { HYGIENE } from '../content/hygiene';
+import { applySupply, backupCostCents, stepSupply, supplyCostPct, supplyDemandPct, supplyNote, type SupplyAction } from './supply';
 import { applyHygiene, cleaningCostCents, stepHygiene, type HygieneAction } from './hygiene';
 import { computeLedger, topReasons } from './ledger';
 import { applyOpening, fairTender, type OpeningAction } from './opening';
@@ -41,7 +42,8 @@ export type Action =
   | TrickAction
   | OpeningAction
   | { readonly type: 'borrowFamily' }
-  | HygieneAction;
+  | HygieneAction
+  | SupplyAction;
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -63,6 +65,9 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'setQuality':
       if (!QUALITIES.includes(action.quality)) return { ok: false, error: 'bad-quality' };
       return { ok: true, state: { ...state, offer: { ...state.offer, quality: action.quality } }, rewards: [] };
+    case 'setSupplier':
+    case 'setBackup':
+      return applySupply(state, action);
     case 'setCleaning':
     case 'buyHygieneEquipment':
     case 'hygieneCourse':
@@ -118,9 +123,10 @@ export function applyAction(state: GameState, action: Action): ActionResult {
 function endMonth(state: GameState): ActionResult {
   const customers = new Stream(state.rng.customers);
   const mods = modifiersAt(state.events, state.month);
-  const d = monthDemand(state, customers, mods.demandPct);
+  const supply = supplyNote(state);
+  const d = monthDemand(state, customers, mods.demandPct, undefined, supplyDemandPct(supply));
   const lastRivals = state.rivals.lastAppeal;
-  const held = d && rivalAppealOf(state) !== lastRivals ? monthDemand(state, new Stream(state.rng.customers), mods.demandPct, lastRivals) : d;
+  const held = d && rivalAppealOf(state) !== lastRivals ? monthDemand(state, new Stream(state.rng.customers), mods.demandPct, lastRivals, supplyDemandPct(supply)) : d;
   const rivalPlates = d && held ? d.sold - held.sold : 0;
   const year = yearOf(state.month);
   const ledger = computeLedger({
@@ -129,10 +135,10 @@ function endMonth(state: GameState): ActionResult {
     priceCents: state.priceCents,
     rentCents: state.stall ? Math.max(0, state.stall.rentCents + mods.rentCents) : 0,
     staffWagesCents: state.staffWagesCents,
-    ingredientCostPct: divRound(mods.ingredientCostPct * trickIngredientPct(state, d ? isQuiet(d.sold, d.capacity) : false), 100),
+    ingredientCostPct: divRound(divRound(mods.ingredientCostPct * trickIngredientPct(state, d ? isQuiet(d.sold, d.capacity) : false), 100) * supplyCostPct(state, supply), 100),
     offerCostPct: offerCostPct(state.offer),
     utilityCostPct: mods.utilityCostPct,
-    cleaningCents: state.stall ? cleaningCostCents(state.hygiene) : 0,
+    cleaningCents: state.stall ? cleaningCostCents(state.hygiene) + backupCostCents(state) : 0,
   });
   const fatigue = Math.max(state.crew.ownerFatigue, state.crew.assistant ? state.crew.assistant.fatigue : 0);
   const hygieneStep = d
@@ -161,6 +167,7 @@ function endMonth(state: GameState): ActionResult {
     effects: mods.sources,
     rivalNotes: state.rivals.notes,
     hygiene: hygieneStep.note,
+    supply,
   };
   const negativeMonths = cashAfterCents < 0 ? state.negativeMonths + 1 : 0;
   const closed = negativeMonths > COSTS.cashWarningMonths;
@@ -208,6 +215,7 @@ function endMonth(state: GameState): ActionResult {
     knowHow: trickStep.knowHow,
     tricks: trickStep.tricks,
     hygiene: hygieneStep.hygiene,
+    supply: stepSupply(state.supply),
     rng: { ...state.rng, tricks: trickStep.tricksRng.state(), customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
   const improved = state.lastReport !== null && report.profitCents > state.lastReport.profitCents;

@@ -51,10 +51,10 @@ test('(c) changing tabs keeps an unfinished recipe split and side', async ({ pag
   await expect(page.getByRole('button', { name: /^Barley water/ })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('(d) Supplies says what it will hold and has no developer button', async ({ page }) => {
+test('(d) Supplies shows the suppliers and has no developer button', async ({ page }) => {
   await page.goto('/?new');
   await nav(page, 'Supplies').click();
-  await expect(page.getByRole('main')).toContainText('Supplies will hold your suppliers');
+  await expect(page.getByRole('region', { name: 'Wholesaler' })).toContainText('Main supplier');
   await expect(page.getByRole('button', { name: 'Open demo decision' })).toHaveCount(0);
   await page.goto('/?new&sheet=demo');
   await expect(page.getByRole('dialog')).toBeVisible();

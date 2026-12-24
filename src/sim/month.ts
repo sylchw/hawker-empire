@@ -1,3 +1,4 @@
+import { supplyQualityPct } from './supply';
 import { hygieneAppealPct, openDaysPct } from './hygiene';
 import { CENTRES } from '../content/centres';
 import { DISHES } from '../content/dishes';
@@ -27,15 +28,15 @@ export function capacityFor(dishId: string): number {
 
 export const rivalAppealOf = (state: GameState) => totalAppeal(state.rivals, goingRateCents(state.month));
 
-export function monthDemand(state: GameState, customers: Stream, eventDemandPct = 100, rivalAppeal = rivalAppealOf(state)): DemandResult | null {
+export function monthDemand(state: GameState, customers: Stream, eventDemandPct = 100, rivalAppeal = rivalAppealOf(state), supplyPct = 100): DemandResult | null {
   if (!state.stall) return null;
   const centre = CENTRES.find((c) => c.id === state.stall?.centre);
   if (!centre) throw new Error(`unknown centre ${state.stall.centre}`);
   return demand({
     footfall: centre.footfall,
     appetitePct: 100,
-    eventDemandPct: mulPct(mulPct(mulPct(mulPct(eventDemandPct, crewDemandPct(state.crew)), trickDemandPct(state, centre.crowd)), stallDemandPct(state)), openDaysPct(state.hygiene)),
-    qualityPct: mulPct(mulPct(ingredientQualityPct(centre.crowd, state.offer.quality), recipeQualityPct(state)), mulPct(crewQualityPct(state.crew), trickQualityPct(state))),
+    eventDemandPct: mulPct(mulPct(mulPct(mulPct(eventDemandPct, crewDemandPct(state.crew)), trickDemandPct(state, centre.crowd)), stallDemandPct(state)), mulPct(openDaysPct(state.hygiene), supplyPct)),
+    qualityPct: mulPct(mulPct(mulPct(ingredientQualityPct(centre.crowd, state.offer.quality), supplyQualityPct(state)), recipeQualityPct(state)), mulPct(crewQualityPct(state.crew), trickQualityPct(state))),
     reputationPct: reputationPctFor(state.reputation),
     valuePct: mulPct(crowdValuePct(centre.crowd, state.priceCents, goingRateCents(state.month)), portionValuePct(centre.crowd, state.offer.portion)),
     hygienePct: hygieneAppealPct(state.hygiene, state.month),

@@ -73,6 +73,7 @@ function Report({ model, dispatch }: PanelProps) {
       ) : r.hygiene?.inspected ? (
         <p>{r.hygiene.points > 0 ? UI_TEXT.hygiene.inspectedPoints.replace('{points}', String(r.hygiene.points)) : UI_TEXT.hygiene.inspectedClean}</p>
       ) : null}
+      {r.supply?.short && <p>{r.supply.covered ? UI_TEXT.supplies.covered : UI_TEXT.supplies.short}</p>}
       {recalls.map((line) => (
         <p key={line} class="report-recall">{line}</p>
       ))}

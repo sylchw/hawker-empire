@@ -14,7 +14,7 @@ export interface LedgerInput {
   readonly utilityCostPct: number;
   /** Portion and ingredient quality, 100 = normal portion, standard ingredients. */
   readonly offerCostPct?: number;
-  /** Extra cleaning spend, or savings from cutting back. */
+  /** Extra cleaning and standby supplier spend, or savings from cutting back. */
   readonly cleaningCents?: number;
 }
 
