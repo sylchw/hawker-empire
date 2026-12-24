@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { UI_TEXT, type TabId } from '../content/text';
 import { DecisionSheet } from './DecisionSheet';
-import { createFxController, EffectsLayer, FxToggles, rewardItems, tallyItem, tickGapMs } from './effects';
+import { createFxController, DURATION_MS, EffectsLayer, FxToggles, rewardItems, tallyItem, tickGapMs } from './effects';
 import { text } from '../content/strings';
 import type { BidResult } from '../sim/bidding';
 import { BidScreen } from './bidding/BidScreen';
@@ -13,6 +13,7 @@ import { OPENING } from '../content/opening';
 import { runOver, startMonthOf } from '../sim/opening';
 import { autosave, type Start } from './persist';
 import { Summary } from './Summary';
+import { Takings } from './Takings';
 
 const EXPECTED_PLATES = 3_000;
 import { Scene } from './Scene';
@@ -28,7 +29,7 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
   const overRef = useRef(false);
   const practiceRef = useRef(false);
   const [practice, setPractice] = useState<'offered' | 'playing' | { served: number; streak: number } | 'done' | null>(null);
-  const { model, setSpeed, enqueue: queueDecisions, answer, dispatch, takeRewards, finishRush } = useGame(
+  const { model, setSpeed, enqueue: queueDecisions, answer, dispatch, takeRewards, finishRush, monthProgress } = useGame(
     () => start.model,
     autosave,
     () => fx.holdsClock() || overRef.current || practiceRef.current,
@@ -50,7 +51,18 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
   const rushing = model.playing !== null || rushResult;
   const bidding = model.state.tender !== null || (lastBid !== null && lastBid.won && lastBid !== seenWin && lastBid.month === model.state.month);
   const shell = useRef<HTMLDivElement>(null);
-  const current = model.pending[0];
+  const [tallyHold, setTallyHold] = useState<{ ms: number; n: number } | null>(null);
+  useEffect(() => {
+    if (tallyHold === null) return;
+    const skip = () => setTallyHold(null);
+    const id = window.setTimeout(skip, tallyHold.ms);
+    window.addEventListener('pointerdown', skip, { once: true });
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('pointerdown', skip);
+    };
+  }, [tallyHold]);
+  const current = tallyHold !== null ? undefined : model.pending[0];
   practiceRef.current = practice === 'playing' || (typeof practice === 'object' && practice !== null);
 
   useEffect(() => {
@@ -70,6 +82,8 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
     const items = report !== seenReport.current && report ? [tallyItem(report, rewards, model.speed)] : [];
     seenReport.current = report;
     fx.push([...items, ...rewardItems(rewards)]);
+    const tally = items[0];
+    if (tally && fx.settings().effects) setTallyHold((h) => ({ ms: DURATION_MS[tally.kind], n: (h?.n ?? 0) + 1 }));
   }, [model.rewards, report]);
 
   useEffect(() => {
@@ -83,6 +97,7 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
         <Tabs active={tab} onSelect={setTab} />
         <Scene game={model.state} ticker={ticker}>
           <FxToggles controller={fx} />
+          <Takings state={model.state} expectedPlates={report?.plates ?? EXPECTED_PLATES} progress={monthProgress} />
         </Scene>
         <main class="panel" tabIndex={0} aria-label={UI_TEXT.panelTitles[tab]}>
           <h2>{UI_TEXT.panelTitles[tab]}</h2>

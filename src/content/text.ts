@@ -19,6 +19,10 @@ export const UI_TEXT = {
     reputation: 'Reputation',
     belowZero: 'in debt',
   },
+  takings: {
+    live: 'Takings this month: {cash}',
+    final: 'Takings in {month}: {cash}',
+  },
   danger: {
     closesIn: 'Closes in {n} months unless cash is above zero',
     closesNext: 'Closes at the end of this month unless cash is above zero',
