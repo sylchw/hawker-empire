@@ -1,0 +1,28 @@
+import { expect, test } from '@playwright/test';
+
+test('open a second stall, then switch between sites on a phone', async ({ page }, info) => {
+  await page.clock.install();
+  await page.goto('/?at=26&branch');
+  const open = page.getByRole('region', { name: 'Open a second stall' });
+  await open.scrollIntoViewIfNeeded();
+  await open.getByRole('combobox').selectOption('laksa');
+  await open.getByRole('button', { name: /Open at/ }).first().click();
+  const sites = page.getByRole('region', { name: 'Your stalls' });
+  await page.getByRole('group', { name: 'Game speed' }).getByRole('button', { name: '4×', exact: true }).click();
+  await sites.getByRole('button').nth(1).click();
+  for (let i = 0; i < 40 && !/plates, profit/.test((await sites.textContent()) ?? ''); i++) {
+    const sheet = page.getByRole('dialog');
+    if ((await sheet.count()) > 0) {
+      const away = sheet.first().getByRole('button', { name: /staff|Skip this one/ });
+      await ((await away.count()) > 0 ? away.first() : sheet.first().getByRole('button').first()).click();
+    }
+    await page.clock.runFor(1000);
+  }
+  await sites.scrollIntoViewIfNeeded();
+  await expect(sites).toContainText(/plates, profit/);
+  await expect(sites).toContainText('Quality slips');
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  expect(fits).toBe(true);
+  for (const b of await sites.getByRole('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  if (info.project.name === 'chromium-phone') await sites.screenshot({ path: '/tmp/sites-phone.png' });
+});

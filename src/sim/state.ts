@@ -1,3 +1,4 @@
+import type { Branch, SiteLine } from './branches';
 import { newRegulars, type RegularsState } from './regulars';
 import { newFame, type FameLine, type FameState } from './fame';
 import { newSupply, type SupplyNote, type SupplyState } from './supply';
@@ -20,7 +21,7 @@ import { newCrew, type Crew } from './staff';
 import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
 import { newTricks, type TricksState } from './tricks';
 
-export const RULES_VERSION = 18;
+export const RULES_VERSION = 19;
 
 export interface Stall {
   readonly centre: string;
@@ -63,6 +64,8 @@ export interface MonthReport {
   readonly supply?: SupplyNote;
   /** Fame channels that moved demand this month. */
   readonly fame?: readonly FameLine[];
+  /** Each site's month, home stall first, once there is more than one. */
+  readonly sites?: readonly SiteLine[];
 }
 
 export interface GameState {
@@ -101,6 +104,10 @@ export interface GameState {
   /** Halal certified; only dishes without pork or lard can be. */
   readonly halal: boolean;
   readonly regulars: RegularsState;
+  /** Second and later stalls. */
+  readonly branches: readonly Branch[];
+  /** Months in a row with a profit. */
+  readonly profitStreak: number;
   readonly rng: RngState;
 }
 
@@ -150,6 +157,8 @@ export function newGame(situation: SituationId, seed: string): GameState {
     fame: newFame(),
     halal: false,
     regulars: newRegulars(),
+    branches: [],
+    profitStreak: 0,
     rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state(), rushes: rushRng.state() },
   };
   const first = initTickets(game);

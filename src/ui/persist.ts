@@ -1,5 +1,6 @@
 import { addPairing, deleteGame, loadGame, loadScrapbook, localStorageStore, saveScrapbook, resumeLine, saveAfterMonth, type KeyValueStore } from '../platform';
 import { FINAL_MONTH } from '../sim/calendar';
+import { withBaselineAssistant } from '../sim/staff';
 import { decisionsFromQuery } from './demoDecisions';
 import { dispatch, enqueue, fromRun, newModel, runOf, type GameModel } from './game';
 
@@ -28,7 +29,8 @@ export function startGame(search: string, store: KeyValueStore = localStorageSto
     const { fair: _fair, ...stall } = opened.state.stall!;
     const base = { ...opened.state, month, stall: { ...stall, leaseEndMonth: month + 36, rentCents: 125_000 } };
     // `&wave` starts with a regular waving, for testing.
-    const state = params.has('wave') ? { ...base, regulars: { ...base.regulars, since: month, list: [{ id: 'mdmTan', heart: 40, told: 0, wavingSince: month, gifted: false }] } } : base;
+    const grown = params.has('branch') ? { ...base, cashCents: 3_000_000, profitStreak: 4, crew: { ...withBaselineAssistant(base).crew, assistant: { ...withBaselineAssistant(base).crew.assistant!, trained: 1, loyalty: 70 } } } : base;
+    const state = params.has('wave') ? { ...grown, regulars: { ...grown.regulars, since: month, list: [{ id: 'mdmTan', heart: 40, told: 0, wavingSince: month, gifted: false }] } } : grown;
     return { model: fromRun(state, [], state), resume: null };
   }
   const rush = params.get('rush');

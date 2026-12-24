@@ -58,3 +58,15 @@
   margin: 4px 0 0;
   font-size: 0.9rem;
 }
+
+.site-dish {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.site-dish select {
+  min-height: 44px;
+  font: inherit;
+}

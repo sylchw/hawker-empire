@@ -105,6 +105,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'reward.hygieneUpgrade': 'A cleaner stall',
   'reward.contract': 'A supply deal',
   'reward.halal': 'Halal certified',
+  'reward.secondStall': 'A second stall',
   'reward.regularStory': 'A regular told you a story',
   'reward.regularGift': 'A gift from a regular',
   'rival.formerAssistant': 'Your old assistant\u2019s stall',

@@ -5,6 +5,7 @@ import type { Reason } from '../../sim/ledger';
 import { formatCash } from '../format';
 import { recallLines } from '../recall';
 import { HygienePanel } from './HygienePanel';
+import { Sites } from './Sites';
 import { ComingUp, TicketTools } from './Tickets';
 import type { PanelProps } from './types';
 import './report.css';
@@ -31,6 +32,7 @@ export function ReportPanel(props: PanelProps) {
     <>
       <ComingUp state={props.model.state} />
       <Report {...props} />
+      <Sites {...props} />
       <HygienePanel {...props} />
       <TicketTools {...props} />
     </>
