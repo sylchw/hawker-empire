@@ -29,7 +29,7 @@ import { addRival, formerAssistantRival, stepRivals } from './rivals';
 import { Stream } from './rng';
 import { applyTicketAction, spendArmed, stepTickets, type TicketAction } from './tickets';
 import { applyTrick, isQuiet, stepTricks, trickBonus, trickIngredientPct, trickTirePct, type TrickAction } from './tricks';
-import type { GameState, MonthReport } from './state';
+import { HISTORY_MONTHS, type GameState, type MonthReport } from './state';
 
 export type Action =
   | { readonly type: 'endMonth' }
@@ -265,6 +265,17 @@ function endMonth(state: GameState): ActionResult {
     hygiene: hygieneStep.hygiene,
     supply: stepSupply(state.supply, nextMonth, trickBonus(state, 'relationshipGain')),
     regulars: stepRegulars(state),
+    history: [
+      ...(state.history ?? []),
+      {
+        month: state.month,
+        plates: ledger.plates + siteLines.reduce((n, l) => n + l.plates, 0),
+        takingsCents: ledger.revenueCents + siteLines.reduce((n, l) => n + l.revenueCents, 0),
+        costsCents: ledger.revenueCents - ledger.profitCents + siteLines.reduce((n, l) => n + l.revenueCents - l.profitCents, 0),
+        profitCents: ledger.profitCents + branchProfit,
+        cashCents: cashAfterCents,
+      },
+    ].slice(-HISTORY_MONTHS),
     profitStreak: ledger.profitCents + branchProfit > 0 ? (state.profitStreak ?? 0) + 1 : 0,
     fame: state.stall ? stepFame(state.fame, { seed: state.seed, month: state.month, reputation: state.reputation, eventFame: mods.fame, grade: shownGrade(state.hygiene, state.month), bonus: trickBonus(state, 'buzz') }) : state.fame,
     rng: { ...state.rng, tricks: trickStep.tricksRng.state(), customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
@@ -278,7 +289,10 @@ function endMonth(state: GameState): ActionResult {
         : [];
   const ticketed = finished ? { state: next, rewards: [] } : stepTickets(next, report);
   const marked = stepMilestones(state, ticketed.state, ledger.plates + siteLines.reduce((n, l) => n + l.plates, 0));
-  return { ok: true, state: finished ? marked.state : followOrders(fairTender(offerRush(marked.state))), rewards: [...rewards, ...best.rewards, ...ticketed.rewards, ...marked.rewards] };
+  // The books show cash after ticket and milestone payouts, as the top bar does.
+  const h = marked.state.history;
+  const booked: GameState = { ...marked.state, history: [...h.slice(0, -1), { ...h[h.length - 1]!, cashCents: marked.state.cashCents }] };
+  return { ok: true, state: finished ? booked : followOrders(fairTender(offerRush(booked))), rewards: [...rewards, ...best.rewards, ...ticketed.rewards, ...marked.rewards] };
 }
 
 /** Managers carry out the standing orders: rush offers to the staff, random cards answered with their first choice. */

@@ -14,12 +14,18 @@ export interface FxItem {
   readonly reason?: string;
   readonly amountCents?: number;
   readonly tally?: TallyData;
+  /** Extra time the finished card stays on screen; Infinity waits for a tap. */
+  readonly holdMs?: number;
+  /** Lines under the tally that explain each figure, for a first look. */
+  readonly explain?: boolean;
 }
 
 export interface Playing {
   readonly item: FxItem;
   readonly startedMs: number;
   readonly durationMs: number;
+  /** Animation plus hold; the item ends after this. */
+  readonly totalMs: number;
 }
 
 export const DURATION_MS: Readonly<Record<FxKind, number>> = { tick: 350, small: 600, medium: 3000, big: 5000, tally: 2000, banner: 1200 };
@@ -80,14 +86,14 @@ export class FxQueue {
   update(now: number): { started: Playing | null; ended: Playing | null } {
     let ended: Playing | null = null;
     const a = this.active;
-    if (a && (now - a.startedMs >= a.durationMs || (a.item.kind === 'tick' && this.waiting.length > 0))) {
+    if (a && (now - a.startedMs >= a.totalMs || (a.item.kind === 'tick' && this.waiting.length > 0))) {
       ended = a;
       this.active = null;
     }
     let started: Playing | null = null;
     const next = this.active ? undefined : this.waiting.shift();
     if (next) {
-      started = { item: next, startedMs: now, durationMs: DURATION_MS[next.kind] };
+      started = { item: next, startedMs: now, durationMs: DURATION_MS[next.kind], totalMs: DURATION_MS[next.kind] + (next.holdMs ?? 0) };
       this.active = started;
     }
     return { started, ended };

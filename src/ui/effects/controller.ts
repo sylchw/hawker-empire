@@ -17,6 +17,7 @@ export interface FxElements {
   readonly title: HTMLElement;
   readonly rows: HTMLElement;
   readonly stamp: HTMLElement;
+  readonly explain: HTMLElement;
 }
 
 export interface FxController {
@@ -74,6 +75,7 @@ export function createFxController(store: KeyValueStore = localStorageStore()): 
     e.dim.hidden = true;
     e.card.hidden = true;
     e.stamp.hidden = true;
+    e.explain.hidden = true;
     e.root.dataset.active = '';
     const block = document.querySelector<HTMLElement>('.scene-block');
     if (block) block.style.transform = '';
@@ -252,7 +254,10 @@ export function createFxController(store: KeyValueStore = localStorageStore()): 
             e.title.textContent = `${t.label}: ${Math.round(t.plates * ease(seg(p, 0, 0.6)))} ${UI_TEXT.fx.rows.plates.toLowerCase()}, ${profit}`;
             setStamp(e, t.best, UI_TEXT.fx.stamps.best, a);
           }
-          e.card.style.opacity = String(1 - seg(p, 0.9, 1));
+          // Without a hold the card fades as its numbers finish; with one it fades in its last 300 ms.
+          const left = a.totalMs - (now - a.startedMs);
+          e.card.style.opacity = String(a.totalMs === a.durationMs ? 1 - seg(p, 0.9, 1) : Math.min(1, Math.max(0, left / 300)));
+          e.explain.hidden = !item.explain;
         }
       }
     }
@@ -311,7 +316,7 @@ export function createFxController(store: KeyValueStore = localStorageStore()): 
   const onHidden = () => sound.suspend(document.hidden);
 
   return {
-    holdsClock: () => queue.active?.item.kind === 'medium' || queue.active?.item.kind === 'big',
+    holdsClock: () => queue.active?.item.kind === 'medium' || queue.active?.item.kind === 'big' || queue.active?.item.holdMs === Number.POSITIVE_INFINITY,
     attach(elements) {
       el = elements;
       lastFrame = 0;

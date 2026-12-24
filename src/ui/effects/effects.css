@@ -161,3 +161,13 @@
     display: none;
   }
 }
+
+.fx-explain {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.fx-explain p {
+  margin: 4px 0;
+}

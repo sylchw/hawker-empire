@@ -11,11 +11,12 @@ export function EffectsLayer({ controller }: { controller: FxController }) {
   const title = useRef<HTMLParagraphElement>(null);
   const rows = useRef<HTMLDivElement>(null);
   const stamp = useRef<HTMLDivElement>(null);
+  const explain = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const els = { root: root.current, canvas: canvas.current, dim: dim.current, card: card.current, title: title.current, rows: rows.current, stamp: stamp.current };
-    if (!els.root || !els.canvas || !els.dim || !els.card || !els.title || !els.rows || !els.stamp) return;
-    return controller.attach({ ...els, root: els.root, canvas: els.canvas, dim: els.dim, card: els.card, title: els.title, rows: els.rows, stamp: els.stamp });
+    const els = { root: root.current, canvas: canvas.current, dim: dim.current, card: card.current, title: title.current, rows: rows.current, stamp: stamp.current, explain: explain.current };
+    if (!els.root || !els.canvas || !els.dim || !els.card || !els.title || !els.rows || !els.stamp || !els.explain) return;
+    return controller.attach({ ...els, root: els.root, canvas: els.canvas, dim: els.dim, card: els.card, title: els.title, rows: els.rows, stamp: els.stamp, explain: els.explain });
   }, [controller]);
 
   return (
@@ -25,6 +26,11 @@ export function EffectsLayer({ controller }: { controller: FxController }) {
       <div class="fx-card" ref={card} role="status" hidden>
         <p class="fx-title" ref={title} />
         <div class="fx-rows" ref={rows} />
+        <div class="fx-explain" ref={explain} hidden>
+          {UI_TEXT.fx.explain.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
         <div class="fx-stamp" ref={stamp} hidden />
       </div>
     </div>

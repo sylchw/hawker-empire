@@ -11,7 +11,11 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
-  use: { baseURL: `http://127.0.0.1:${port}` },
+  // Most tests start as a returning player who has already seen the first month-end explanation.
+  use: {
+    baseURL: `http://127.0.0.1:${port}`,
+    storageState: { cookies: [], origins: [{ origin: `http://127.0.0.1:${port}`, localStorage: [{ name: 'he.tallyExplained', value: '1' }] }] },
+  },
   webServer: {
     command: `npm run build && npx vite preview --host 127.0.0.1 --port ${port} --strictPort`,
     url: `http://127.0.0.1:${port}`,

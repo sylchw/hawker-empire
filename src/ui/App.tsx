@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { UI_TEXT, type TabId } from '../content/text';
 import { DecisionSheet } from './DecisionSheet';
-import { createFxController, DURATION_MS, EffectsLayer, FxToggles, rewardItems, tallyItem, tickGapMs } from './effects';
+import { createFxController, DURATION_MS, EffectsLayer, FxToggles, rewardItems, tallyItem, tickGapMs, type FxItem } from './effects';
+import { localStorageStore } from '../platform';
+
+const TALLY_SEEN_KEY = 'he.tallyExplained';
+const TALLY_HOLD_MS = 1000;
 import { text } from '../content/strings';
 import type { BidResult } from '../sim/bidding';
 import { BidScreen } from './bidding/BidScreen';
@@ -24,6 +28,17 @@ import { Tabs } from './Tabs';
 import { TopBar } from './TopBar';
 import { useGame } from './useGame';
 import './shell.css';
+
+/** The first month-end tally a player sees waits for a tap and explains itself; later ones stay a second after the numbers land. */
+function withHold(item: FxItem): FxItem {
+  const store = localStorageStore();
+  const seen = store.get(TALLY_SEEN_KEY);
+  if (seen.ok && seen.value === null) {
+    store.set(TALLY_SEEN_KEY, '1');
+    return { ...item, kind: 'tally', holdMs: Number.POSITIVE_INFINITY, explain: true };
+  }
+  return { ...item, holdMs: TALLY_HOLD_MS };
+}
 
 export function App({ start, onRestart }: { start: Start; onRestart: () => void }) {
   const [tab, setTab] = useState<TabId>('stall');
@@ -60,7 +75,7 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
   useEffect(() => {
     if (tallyHold === null) return;
     const skip = () => setTallyHold(null);
-    const id = window.setTimeout(skip, tallyHold.ms);
+    const id = Number.isFinite(tallyHold.ms) ? window.setTimeout(skip, tallyHold.ms) : 0;
     window.addEventListener('pointerdown', skip, { once: true });
     return () => {
       window.clearTimeout(id);
@@ -84,11 +99,11 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
   useEffect(() => {
     if (model.rewards.length === 0 && report === seenReport.current) return;
     const rewards = takeRewards();
-    const items = report !== seenReport.current && report ? [tallyItem(report, rewards, model.speed)] : [];
+    const items = report !== seenReport.current && report ? [withHold(tallyItem(report, rewards, model.speed))] : [];
     seenReport.current = report;
     fx.push([...items, ...rewardItems(rewards)]);
     const tally = items[0];
-    if (tally && fx.settings().effects) setTallyHold((h) => ({ ms: DURATION_MS[tally.kind], n: (h?.n ?? 0) + 1 }));
+    if (tally && fx.settings().effects) setTallyHold((h) => ({ ms: DURATION_MS[tally.kind] + (tally.holdMs ?? 0), n: (h?.n ?? 0) + 1 }));
   }, [model.rewards, report]);
 
   useEffect(() => {

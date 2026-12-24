@@ -1,0 +1,69 @@
+.books-year {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 12px;
+  margin: 0 0 8px;
+}
+
+.books-year dt {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.books-year dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.books-months {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.books-months li {
+  display: grid;
+  grid-template-columns: 5.5em 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(43, 31, 46, 0.15);
+}
+
+.books-month,
+.books-profit {
+  font-variant-numeric: tabular-nums;
+}
+
+.books-profit {
+  font-weight: 700;
+  text-align: right;
+}
+
+.books-bar {
+  height: 10px;
+  border-radius: 3px;
+  background: rgba(43, 31, 46, 0.1);
+}
+
+.books-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--pandan, #7db35a);
+}
+
+.books .loss {
+  color: var(--lantern-red);
+}
+
+.books-fill.loss {
+  background: var(--lantern-red);
+}
+
+.books-sub {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}

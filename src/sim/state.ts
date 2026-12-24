@@ -21,7 +21,7 @@ import { newCrew, type Crew } from './staff';
 import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
 import { newTricks, type TricksState } from './tricks';
 
-export const RULES_VERSION = 25;
+export const RULES_VERSION = 26;
 
 export interface Stall {
   readonly centre: string;
@@ -67,6 +67,19 @@ export interface MonthReport {
   /** Each site's month, home stall first, once there is more than one. */
   readonly sites?: readonly SiteLine[];
 }
+
+/** One month in the books, across every site. */
+export interface BookLine {
+  readonly month: number;
+  readonly plates: number;
+  readonly takingsCents: number;
+  readonly costsCents: number;
+  readonly profitCents: number;
+  /** Cash at the end of the month, after family costs and loans. */
+  readonly cashCents: number;
+}
+
+export const HISTORY_MONTHS = 36;
 
 export interface GameState {
   readonly rulesVersion: number;
@@ -115,6 +128,8 @@ export interface GameState {
   readonly cashless: boolean;
   /** Plates sold across every site over the run. */
   readonly platesServed: number;
+  /** The last three years of month ends, oldest first, for the books. */
+  readonly history: readonly BookLine[];
   readonly rng: RngState;
 }
 
@@ -170,6 +185,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     delivery: false,
     cashless: false,
     platesServed: 0,
+    history: [],
     rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state(), rushes: rushRng.state() },
   };
   const first = initTickets(game);

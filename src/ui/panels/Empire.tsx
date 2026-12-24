@@ -3,16 +3,18 @@ import { text } from '../../content/strings';
 import { UI_TEXT } from '../../content/text';
 import { goingRateCents, rivalLine, rivalPriceCents } from '../../sim';
 import { formatPrice } from '../format';
+import { Books } from './Books';
 import './empire.css';
 import type { PanelProps } from './types';
 
-export function Empire({ model, dispatch }: PanelProps) {
+export function Empire({ model, dispatch, enqueue }: PanelProps) {
   const { state } = model;
   const going = goingRateCents(state.month);
   const step = UI_TEXT.empire.priceStepCents;
   const setPrice = (priceCents: number) => dispatch({ type: 'setPrice', priceCents });
   return (
     <>
+      <Books model={model} dispatch={dispatch} enqueue={enqueue} />
       <section aria-label={UI_TEXT.empire.rivals}>
         <h3>{UI_TEXT.empire.rivals}</h3>
         <ul class="rivals">
