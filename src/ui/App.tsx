@@ -11,6 +11,7 @@ import { PracticeResult, PRACTICE_ID, practiceDecision } from './rush/practice';
 import { PANELS } from './panels';
 import { OPENING } from '../content/opening';
 import { runOver, startMonthOf } from '../sim/opening';
+import { ticketsShown } from './panels/Tickets';
 import { autosave, type Start } from './persist';
 import { Summary } from './Summary';
 import { Takings } from './Takings';
@@ -97,7 +98,7 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
       <div class="shell" ref={shell} data-tab={tab}>
         <TopBar state={model.state} speed={model.speed} onSpeed={setSpeed} nudge={!started && model.pending.length === 0} />
         <Tabs active={tab} onSelect={setTab} />
-        <Scene game={model.state} ticker={ticker}>
+        <Scene game={model.state} ticker={ticker} chits={ticketsShown(model.state)}>
           <FxToggles controller={fx} />
           <Takings state={model.state} expectedPlates={report?.plates ?? EXPECTED_PLATES} progress={monthProgress} />
         </Scene>

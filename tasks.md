@@ -98,6 +98,8 @@ If a task changes the simulation, raise the rules version, keep existing saves l
   Done when: takings match the report at 1×, 2× and 4×, no simulation result changes, and no decision sheet covers a running tally unless the player taps to skip it.
 - [x] **T1.30 Back to Gate A.** Rerun `npm run balance:m1`, the full browser tests and the clean-checkout steps, then update `docs/gate_a_guide.md` to match the new opening and how Pages is published now. Needs T1.19 to T1.29.
   Done when: all five bots are inside the M1 bands, the guide has been followed at phone size, the header above says Gate A is waiting for the owner, and the stop file exists.
+- [x] **T1.31 Calm opening.** From the owner's play test: too much happens at once in the first fair month. Start each run paused with 1× marked (done with the paused start), and keep the order tickets out of sight until the first month ends, then introduce them in the month-1 tip. UI only.
+  Done when: after choosing a dish the clock waits for 1×, no ticket shows in the first fair month (scene, Coming up or swap tools), the tickets appear after it with progress counted, and the fixed games and balance are unchanged.
 
 ## M2: The full 2015 situation (outline)
 
@@ -185,6 +187,7 @@ None.
 
 ## Decisions
 
+- 2026-12-24: T1.31: order tickets stay hidden on the scene, in Coming up and in the swap tools for the first fair month (OPENING.ticketsFrom = 1). They are counted all along, so they appear with the fair's plates already on them, and the month-1 tip introduces them. With the paused start and the pulsing 1×, the first month now asks for one thing: set a price and press 1×. UI only; fixed games and balance untouched.
 - 2026-12-24: T1.30: back at Gate A. The loop stopped here (stop file created) because every remaining task belongs to the owner: H3 (play Gate A) and the H7 decisions, and M2 must not start before Gate A. Balance over 1,000 games each, all five bots in band: passive 27%, random 8%, cheapskate 47%, quality first 68%, balanced 87% (rhythm 99%, first quick ticket by month 4 in 97%). Clean clone: npm ci and npm run check pass; followed the guide at 375 × 812 in WebKit (title, dish, practice rush, tasting at 7.0, bid sheet with $7,488 set-up and $2,963 left). Following it showed the bid sheet opening over a running tally, so bids now wait for the tally too. The guide describes the new opening and publishing from main.
 - 2026-12-24: Owner play test: a new run now waits paused after the dish is chosen, as the first tip already said ("press 1× to start the day"), and 1× pulses until the clock first runs. This replaces "The clock starts at 1×" from the T1.16 opening. Decision sheets whose choices carry details, or that have more than three choices (the trick picker), stack them in a column at every width, so names like "Handwritten sign" no longer overflow a narrow column.
 - 2026-12-24: T1.29: a "Takings this month" badge on the scene rises with the month's coins (elapsed share of the month × last month's plates × price) and, at month end, shows the exact report figure for two seconds. Cash still changes only at month end, and the simulation is untouched. Decision sheets wait for the month-end tally (2 s at 1×, the 1.2 s banner at 2× and 4×) unless the player taps to skip it.

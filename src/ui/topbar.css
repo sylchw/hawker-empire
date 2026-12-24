@@ -118,14 +118,14 @@
 }
 
 .clock-button.nudge {
-  outline: 3px solid var(--yolk);
-  outline-offset: 2px;
+  border-color: var(--yolk);
+  box-shadow: inset 0 0 0 3px var(--yolk);
   animation: nudge 1.2s ease-in-out infinite;
 }
 
 @keyframes nudge {
   50% {
-    outline-color: transparent;
+    box-shadow: inset 0 0 0 3px transparent;
   }
 }
 

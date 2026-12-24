@@ -20,7 +20,7 @@ Tip: in Safari, Share, then "Add to Home Screen", gives a full-screen game, and 
 ## What to play
 
 1. Tap **2015 Going Viral**, then choose a family dish. If a run is already saved, the game asks first; "Keep my run" takes you back to Continue.
-2. You sell at a weekend community fair. The first order ticket asks for about one fair month's plates, and every ticket with a number shows its progress.
+2. You sell at a weekend community fair. The game waits paused, with 1× pulsing, until you press it. The order tickets appear after the first month, with the plates you have already served counted. The first one asks for about one fair month's plates.
 3. At the end of the first month the game offers a 10-second practice Lunch Rush. It pays nothing. Try it.
 4. Taste your dish on the Menu tab. The taster scores stay on screen as they appear.
 5. When the fair ends, a bid sheet opens. It shows the set-up cost and the cash you will have left before you bid.

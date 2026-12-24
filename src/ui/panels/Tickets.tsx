@@ -2,6 +2,8 @@ import { HELPER_CARDS } from '../../content/tickets';
 import { text } from '../../content/strings';
 import { UI_TEXT } from '../../content/text';
 import { canSwap, comingUp, ticketLabel, ticketProgress } from '../../sim';
+import { OPENING } from '../../content/opening';
+import { startMonthOf } from '../../sim/opening';
 import { formatCash } from '../format';
 import type { GameState } from '../../sim';
 import type { PanelProps } from './types';
@@ -9,8 +11,12 @@ import './tickets.css';
 
 const T = UI_TEXT.tickets;
 
+/** Tickets stay out of sight in the first fair months, until the guide introduces them. */
+export const ticketsShown = (state: GameState): boolean =>
+  state.stall?.fair === undefined || state.month - startMonthOf(state) >= OPENING.ticketsFrom;
+
 export function ComingUp({ state }: { state: GameState }) {
-  const items = comingUp(state);
+  const items = comingUp(state).filter((x) => x.kind !== 'ticket' || ticketsShown(state));
   return (
     <p class="coming-up" aria-label={T.comingLabel}>
       <strong>{T.comingUp}</strong>
@@ -44,6 +50,7 @@ export function Chits({ state }: { state: GameState }) {
 
 export function TicketTools({ model, dispatch }: PanelProps) {
   const { state } = model;
+  if (!ticketsShown(state)) return null;
   const tk = state.tickets;
   const armed = HELPER_CARDS.find((c) => c.id === tk.armed);
   return (
