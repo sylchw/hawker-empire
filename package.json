@@ -19,7 +19,8 @@
     "content": "tsx tools/check-content.ts",
     "balance:hiring": "tsx tools/hiringCompare.ts",
     "balance:m1": "tsx tools/m1Balance.ts",
-    "balance:2015": "tsx tools/balance2015.ts"
+    "balance:2015": "tsx tools/balance2015.ts",
+    "balance:dishes": "tsx tools/dishBalance.ts"
   },
   "dependencies": {
     "preact": "^11.3.0"

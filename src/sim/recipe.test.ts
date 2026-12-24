@@ -142,7 +142,7 @@ describe('recipe actions', () => {
       const r = applyAction(fresh(), a);
       return r.ok ? 'ok' : r.error;
     };
-    expect(err({ ...base, dish: 'laksa' })).toBe('bad-dish');
+    expect(err({ ...base, dish: 'pizza' })).toBe('bad-dish');
     expect(err({ ...base, twist: 'drierWok' })).toBe('bad-twist');
     expect(err({ ...base, split: { technique: 5, ingredients: 5, speed: 5, value: 5 } })).toBe('bad-split');
     expect(err({ ...base, side: 'nope' })).toBe('bad-side');

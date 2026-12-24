@@ -33,6 +33,20 @@ export const TWISTS: readonly Twist[] = [
   { id: 'gingerChilli', dish: 'chickenRice', name: 'twist.gingerChilli', shift: { technique: 0, ingredients: 1, speed: -1, value: 0 } },
   { id: 'drierWok', dish: 'charKwayTeow', name: 'twist.drierWok', shift: { technique: 1, ingredients: 0, speed: 0, value: -1 } },
   { id: 'extraCockles', dish: 'charKwayTeow', name: 'twist.extraCockles', shift: { technique: 0, ingredients: 1, speed: -1, value: 0 } },
+  { id: 'prawnStock', dish: 'hokkienMee', name: 'twist.prawnStock', shift: { technique: 1, ingredients: 0, speed: 0, value: -1 } },
+  { id: 'wetterNoodles', dish: 'hokkienMee', name: 'twist.wetterNoodles', shift: { technique: 0, ingredients: 1, speed: -1, value: 0 } },
+  { id: 'thickerGravy', dish: 'laksa', name: 'twist.thickerGravy', shift: { technique: 0, ingredients: 1, speed: 0, value: -1 } },
+  { id: 'moreLaksaLeaf', dish: 'laksa', name: 'twist.moreLaksaLeaf', shift: { technique: 1, ingredients: 0, speed: -1, value: 0 } },
+  { id: 'dryTossed', dish: 'bakChorMee', name: 'twist.dryTossed', shift: { technique: 1, ingredients: 0, speed: 0, value: -1 } },
+  { id: 'extraLiver', dish: 'bakChorMee', name: 'twist.extraLiver', shift: { technique: 0, ingredients: 1, speed: -1, value: 0 } },
+  { id: 'crispier', dish: 'rotiPrata', name: 'twist.crispier', shift: { technique: 1, ingredients: 0, speed: -1, value: 0 } },
+  { id: 'eggOnion', dish: 'rotiPrata', name: 'twist.eggOnion', shift: { technique: 0, ingredients: 1, speed: 0, value: -1 } },
+  { id: 'fragrantRice', dish: 'nasiLemak', name: 'twist.fragrantRice', shift: { technique: 0, ingredients: 1, speed: 0, value: -1 } },
+  { id: 'friedChicken', dish: 'nasiLemak', name: 'twist.friedChicken', shift: { technique: 1, ingredients: 0, speed: -1, value: 0 } },
+  { id: 'charred', dish: 'satay', name: 'twist.charred', shift: { technique: 1, ingredients: 0, speed: -1, value: 0 } },
+  { id: 'richerSauce', dish: 'satay', name: 'twist.richerSauce', shift: { technique: 0, ingredients: 1, speed: 0, value: -1 } },
+  { id: 'thickKopi', dish: 'kopiToast', name: 'twist.thickKopi', shift: { technique: 1, ingredients: 0, speed: 0, value: -1 } },
+  { id: 'homemadeKaya', dish: 'kopiToast', name: 'twist.homemadeKaya', shift: { technique: 0, ingredients: 1, speed: -1, value: 0 } },
 ];
 
 /** How each crowd moves the ideal balance. Each shift adds up to zero. */

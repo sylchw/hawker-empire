@@ -1,6 +1,6 @@
 import { CENTRES } from '../../content/centres';
 import { OFFER, OFFER_TEXT, PORTIONS, QUALITIES, STORAGES } from '../../content/offer';
-import { goingRateCents } from '../../sim';
+import { dishRateCents } from '../../sim';
 import { dollarsOf, portionLine, qualityLine, storageLine } from '../offerText';
 import type { PanelProps } from './types';
 import './offer.css';
@@ -8,7 +8,7 @@ import './offer.css';
 export function Stall({ model, dispatch }: PanelProps) {
   const { state } = model;
   const crowd = CENTRES.find((c) => c.id === state.stall?.centre)?.crowd ?? 'mixed';
-  const rate = goingRateCents(state.month);
+  const rate = dishRateCents(state.month, state.stall?.dish ?? 'chickenRice');
   const step = (dir: 1 | -1) => dispatch({ type: 'setPrice', priceCents: Math.max(OFFER.priceStepCents, state.priceCents + dir * OFFER.priceStepCents) });
   return (
     <div class="offer-panel">

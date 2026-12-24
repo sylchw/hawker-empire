@@ -4,7 +4,7 @@ import { OPENING } from '../src/content/opening';
 import { applyAction, type Action } from '../src/sim/actions';
 import { eventById } from '../src/sim/events';
 import { rushOrders, rushPrep, setupFor } from '../src/sim/lunchRush';
-import { goingRateCents } from '../src/sim/month';
+import { dishRateCents } from '../src/sim/month';
 import { idealFor } from '../src/sim/recipe';
 import type { RewardMoment } from '../src/sim/rewards';
 import { seedStream, Stream } from '../src/sim/rng';
@@ -31,7 +31,7 @@ const round10 = (c: number) => Math.max(10, Math.round(c / 10) * 10);
 
 function setOffer(s: GameState, pricePct: number, portion: Portion, quality: IngredientQuality): Action[] {
   const out: Action[] = [];
-  const price = round10((goingRateCents(s.month) * pricePct) / 100);
+  const price = round10((dishRateCents(s.month, s.stall?.dish ?? 'chickenRice') * pricePct) / 100);
   if (s.priceCents !== price) out.push({ type: 'setPrice', priceCents: price });
   if (s.offer.portion !== portion) out.push({ type: 'setPortion', portion });
   if (s.offer.quality !== quality) out.push({ type: 'setQuality', quality });
@@ -123,7 +123,7 @@ export const M1_BOTS: readonly M1Bot[] = [
     },
     decide: (s, rng) => {
       const r = s.lastReport;
-      const pct = Math.round((s.priceCents * 100) / goingRateCents(s.month));
+      const pct = Math.round((s.priceCents * 100) / dishRateCents(s.month, s.stall?.dish ?? 'chickenRice'));
       const quarter = (s.month - 600) % 2 === 1 ? 5 : 0;
       const raise = r !== null && r.attracted > r.capacity && rng.chance(50) ? 5 : quarter;
       return [...setOffer(s, Math.min(140, Math.max(100, pct + raise)), 'large', 'premium'), ...recipe(s, 0), ...hireWhenBusy(s, false)];

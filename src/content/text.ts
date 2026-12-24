@@ -293,6 +293,13 @@ export const UI_TEXT = {
     dishes: {
       chickenRice: 'Fast to serve, and everyone loves it.',
       charKwayTeow: 'Slow and smoky, and it rewards skill.',
+      hokkienMee: 'Slow and rich, for a cook with patience.',
+      laksa: 'Fast, spicy and loved by office crowds.',
+      bakChorMee: 'Steady work, and estates eat it every day.',
+      rotiPrata: 'Hard to master, cheap to make.',
+      nasiLemak: 'Fast and forgiving, a good first dish.',
+      satay: 'Slow over charcoal, and a crowd puller at night.',
+      kopiToast: 'Quick and cheap, with thin margins.',
     },
   },
   guide: {

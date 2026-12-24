@@ -1,4 +1,6 @@
+import { OFFER } from '../content/offer';
 import { OPENING } from '../content/opening';
+import { dishRateCents } from './month';
 import { SITUATIONS } from '../content/situations';
 import type { ActionResult } from './actions';
 import { lookup } from './intmath';
@@ -14,10 +16,14 @@ export const startMonthOf = (state: GameState): number => monthIndex(SITUATIONS[
 export function applyOpening(state: GameState, action: OpeningAction): ActionResult {
   if (state.month !== startMonthOf(state) || state.lastReport) return { ok: false, error: 'run-started' };
   if (!(OPENING.dishes as readonly string[]).includes(action.dish)) return { ok: false, error: 'bad-dish' };
+  // A new stall opens at its own dish's going rate, rounded to the price step.
+  const rate = dishRateCents(state.month, action.dish);
+  const priceCents = Math.round(rate / OFFER.priceStepCents) * OFFER.priceStepCents;
   return {
     ok: true,
     state: {
       ...state,
+      priceCents,
       stall: { centre: OPENING.fairCentre, dish: action.dish, rentCents: 0, bidCents: 0, leaseEndMonth: state.month + OPENING.fairMonths, fair: true },
     },
     rewards: [],

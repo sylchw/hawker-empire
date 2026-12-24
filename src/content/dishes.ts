@@ -29,18 +29,18 @@ export const SIDES: readonly Side[] = [
 
 export const DISHES: readonly Dish[] = [
   {
-    id: 'chickenRice', name: 'dish.chickenRice', exposure: ['chicken', 'rice'], pace: 'fast', skill: 'medium', canBeHalal: true,
+    id: 'chickenRice', name: 'dish.chickenRice', exposure: ['chicken', 'rice'], pace: 'fast', pricePct: 100, skill: 'medium', canBeHalal: true,
     idealSplit: { technique: 3, ingredients: 3, speed: 3, value: 1 }, pairings: ['barley', 'braisedEgg', 'kailan'], fromYear: 1965,
   },
   {
-    id: 'charKwayTeow', name: 'dish.charKwayTeow', exposure: ['oil', 'seafood', 'lard'], pace: 'slow', skill: 'high', canBeHalal: false,
+    id: 'charKwayTeow', name: 'dish.charKwayTeow', exposure: ['oil', 'seafood', 'lard'], pace: 'slow', pricePct: 101, skill: 'high', canBeHalal: false,
     idealSplit: { technique: 5, ingredients: 2, speed: 1, value: 2 }, pairings: ['limeJuice', 'otah', 'sugarcane'], fromYear: 1965,
   },
-  { id: 'hokkienMee', name: 'dish.hokkienMee', exposure: ['seafood', 'pork'], pace: 'slow', skill: 'high', canBeHalal: false, idealSplit: { technique: 4, ingredients: 3, speed: 1, value: 2 }, pairings: [], fromYear: 1965 },
-  { id: 'laksa', name: 'dish.laksa', exposure: ['coconut', 'seafood'], pace: 'fast', skill: 'medium', canBeHalal: true, idealSplit: { technique: 3, ingredients: 4, speed: 2, value: 1 }, pairings: [], fromYear: 1965 },
-  { id: 'bakChorMee', name: 'dish.bakChorMee', exposure: ['pork', 'flour'], pace: 'medium', skill: 'medium', canBeHalal: false, idealSplit: { technique: 3, ingredients: 3, speed: 2, value: 2 }, pairings: [], fromYear: 1965 },
-  { id: 'rotiPrata', name: 'dish.rotiPrata', exposure: ['flour', 'oil'], pace: 'medium', skill: 'high', canBeHalal: true, idealSplit: { technique: 5, ingredients: 1, speed: 2, value: 2 }, pairings: [], fromYear: 1965 },
-  { id: 'nasiLemak', name: 'dish.nasiLemak', exposure: ['coconut', 'rice', 'chicken'], pace: 'fast', skill: 'low', canBeHalal: true, idealSplit: { technique: 2, ingredients: 3, speed: 2, value: 3 }, pairings: [], fromYear: 1965 },
-  { id: 'satay', name: 'dish.satay', exposure: ['chicken', 'beef', 'charcoal'], pace: 'slow', skill: 'medium', canBeHalal: true, idealSplit: { technique: 4, ingredients: 3, speed: 1, value: 2 }, pairings: [], fromYear: 1965 },
-  { id: 'kopiToast', name: 'dish.kopiToast', exposure: ['coffee', 'sugar', 'eggs'], pace: 'fast', skill: 'low', canBeHalal: true, idealSplit: { technique: 2, ingredients: 2, speed: 3, value: 3 }, pairings: [], fromYear: 1965 },
+  { id: 'hokkienMee', name: 'dish.hokkienMee', exposure: ['seafood', 'pork'], pace: 'slow', pricePct: 112, skill: 'high', canBeHalal: false, idealSplit: { technique: 4, ingredients: 3, speed: 1, value: 2 }, pairings: [], fromYear: 1965 },
+  { id: 'laksa', name: 'dish.laksa', exposure: ['coconut', 'seafood'], pace: 'fast', pricePct: 100, skill: 'medium', canBeHalal: true, idealSplit: { technique: 3, ingredients: 4, speed: 2, value: 1 }, pairings: [], fromYear: 1965 },
+  { id: 'bakChorMee', name: 'dish.bakChorMee', exposure: ['pork', 'flour'], pace: 'medium', pricePct: 102, skill: 'medium', canBeHalal: false, idealSplit: { technique: 3, ingredients: 3, speed: 2, value: 2 }, pairings: [], fromYear: 1965 },
+  { id: 'rotiPrata', name: 'dish.rotiPrata', exposure: ['flour', 'oil'], pace: 'medium', pricePct: 106, skill: 'high', canBeHalal: true, idealSplit: { technique: 5, ingredients: 1, speed: 2, value: 2 }, pairings: [], fromYear: 1965 },
+  { id: 'nasiLemak', name: 'dish.nasiLemak', exposure: ['coconut', 'rice', 'chicken'], pace: 'fast', pricePct: 100, skill: 'low', canBeHalal: true, idealSplit: { technique: 2, ingredients: 3, speed: 2, value: 3 }, pairings: [], fromYear: 1965 },
+  { id: 'satay', name: 'dish.satay', exposure: ['chicken', 'beef', 'charcoal'], pace: 'slow', pricePct: 112, skill: 'medium', canBeHalal: true, idealSplit: { technique: 4, ingredients: 3, speed: 1, value: 2 }, pairings: [], fromYear: 1965 },
+  { id: 'kopiToast', name: 'dish.kopiToast', exposure: ['coffee', 'sugar', 'eggs'], pace: 'fast', pricePct: 100, skill: 'low', canBeHalal: true, idealSplit: { technique: 2, ingredients: 2, speed: 3, value: 3 }, pairings: [], fromYear: 1965 },
 ];

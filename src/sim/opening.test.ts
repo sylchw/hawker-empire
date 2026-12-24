@@ -43,7 +43,8 @@ describe('opening at the fair', () => {
   it('refuses a second opening and unknown dishes', () => {
     const s = ok(newGame('2015', 'twice'), { type: 'openRun', dish: 'chickenRice' });
     expect(applyAction(playMonth(s).state, { type: 'openRun', dish: 'chickenRice' }).ok).toBe(false);
-    expect(applyAction(newGame('2015', 'x'), { type: 'openRun', dish: 'laksa' }).ok).toBe(false);
+    expect(applyAction(newGame('2015', 'x'), { type: 'openRun', dish: 'pizza' }).ok).toBe(false);
+    expect(applyAction(newGame('2015', 'x'), { type: 'openRun', dish: 'laksa' }).ok).toBe(true);
   });
 
   it('marks two years in at 24 months and ends the run only when it finishes or closes', () => {

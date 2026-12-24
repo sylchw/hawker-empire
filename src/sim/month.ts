@@ -21,6 +21,12 @@ export function goingRateCents(month: number): number {
   return divRound(MARKET.basePlateCents * lookup(PRICE_LEVEL, yearOf(month)), 100);
 }
 
+/** The going rate for one dish: slow, skilled dishes command more. */
+export function dishRateCents(month: number, dishId: string): number {
+  const dish = DISHES.find((d) => d.id === dishId);
+  return divRound(goingRateCents(month) * (dish ? dish.pricePct : 100), 100);
+}
+
 export function capacityFor(dishId: string): number {
   const dish = DISHES.find((d) => d.id === dishId);
   if (!dish) throw new Error(`unknown dish ${dishId}`);
@@ -39,7 +45,7 @@ export function monthDemand(state: GameState, customers: Stream, eventDemandPct 
     eventDemandPct: mulPct(mulPct(mulPct(mulPct(eventDemandPct, crewDemandPct(state.crew)), trickDemandPct(state, centre.crowd)), stallDemandPct(state)), mulPct(mulPct(openDaysPct(state.hygiene), supplyPct), fameDemandPct(state.fame, state.month))),
     qualityPct: mulPct(mulPct(mulPct(mulPct(ingredientQualityPct(centre.crowd, state.offer.quality), storageAppealPct(centre.crowd, state.offer.storage)), supplyQualityPct(state)), recipeQualityPct(state)), mulPct(mulPct(crewQualityPct(state.crew), trickQualityPct(state)), fameQualityPct(state.fame))),
     reputationPct: reputationPctFor(state.reputation),
-    valuePct: mulPct(crowdValuePct(centre.crowd, state.priceCents, goingRateCents(state.month)), portionValuePct(centre.crowd, state.offer.portion)),
+    valuePct: mulPct(crowdValuePct(centre.crowd, state.priceCents, dishRateCents(state.month, state.stall.dish)), portionValuePct(centre.crowd, state.offer.portion)),
     hygienePct: hygieneAppealPct(state.hygiene, state.month),
     rivalAppeal,
     elsewhereAppeal: MARKET.elsewhereAppeal,

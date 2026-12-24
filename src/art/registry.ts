@@ -3,6 +3,7 @@ import { charKwayTeowStall } from './sprites/charKwayTeowStall';
 import { chickenRiceStall } from './sprites/chickenRiceStall';
 import { cookFrames } from './sprites/cook';
 import { customerSprites } from './sprites/customers';
+import { dishPlates, dishStalls } from './sprites/dishStalls';
 import { hawkerCook } from './sprites/hawkerCook';
 import { floorTile, steamFrames, tableStool, wallTile } from './sprites/props';
 import { rushPlates } from './sprites/rushPlates';
@@ -20,4 +21,6 @@ export const SPRITES: readonly SpriteDef[] = [
   wallTile,
   ...steamFrames,
   ...rushPlates,
+  ...dishStalls,
+  ...dishPlates,
 ];

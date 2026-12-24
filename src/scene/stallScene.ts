@@ -1,3 +1,4 @@
+import { DISHES } from '../content/dishes';
 import { SPRITES } from '../art/registry';
 import { PALETTE } from '../art/palette';
 import { drawSheet, type Rect, type Sheet } from './spriteSheet';
@@ -64,8 +65,9 @@ export function createStallScene(canvas: HTMLCanvasElement, reducedMotion: () =>
   const cookIdle = [rect('hawker-cook'), rect('hawker-cook-idle-1')];
   const cookCook = [0, 1, 2, 3].map((i) => rect(`hawker-cook-cook-${i}`));
   const cookTired = [rect('hawker-cook-tired-0'), rect('hawker-cook-tired-1')];
-  const stalls: Readonly<Record<string, ReturnType<typeof rect>>> = { chickenRice: rect('chicken-rice-stall'), charKwayTeow: rect('char-kway-teow-stall') };
-  const dishes: Readonly<Record<string, ReturnType<typeof rect>>> = { chickenRice: rect('chicken-rice'), charKwayTeow: rect('rush-charKwayTeow-1') };
+  const kebab = (id: string) => id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  const stalls: Readonly<Record<string, ReturnType<typeof rect>>> = Object.fromEntries(DISHES.map((d) => [d.id, rect(`${kebab(d.id)}-stall`)]));
+  const dishes: Readonly<Record<string, ReturnType<typeof rect>>> = Object.fromEntries(DISHES.map((d) => [d.id, rect(d.id === 'chickenRice' ? 'chicken-rice' : `rush-${d.id}-1`)]));
   const steam = [0, 1, 2].map((i) => rect(`dish-steam-${i}`));
   const table = rect('table-stool');
   const floor = rect('floor-tile');

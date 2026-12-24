@@ -42,6 +42,8 @@ export interface Dish {
   readonly name: TextKey;
   readonly exposure: readonly string[];
   readonly pace: Pace;
+  /** What customers expect to pay for this dish, as a percentage of the going plate rate. */
+  readonly pricePct: number;
   readonly skill: Level3;
   readonly canBeHalal: boolean;
   readonly idealSplit: EffortSplit;

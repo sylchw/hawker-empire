@@ -72,7 +72,8 @@ export type RecipeResult =
 export const pairingId = (dish: string, side: string): string => `${dish}:${side}`;
 
 /** Dishes the player can work on: those with three perfect pairings built out. */
-export const recipeDishes = (): readonly string[] => DISHES.filter((d) => d.pairings.length === 3).map((d) => d.id);
+/** Every dish can be developed; pairings may still be missing for some. */
+export const recipeDishes = (): readonly string[] => DISHES.map((d) => d.id);
 
 export function crowdAt(state: GameState): Crowd | null {
   const centre = state.stall ? CENTRES.find((c) => c.id === state.stall?.centre) : undefined;
