@@ -3,7 +3,7 @@ import { EVENTS } from '../content/events';
 import { applyAction } from './actions';
 import { playMonth, type Chooser } from './autoplay';
 import { monthIndex } from './calendar';
-import { eventById, modifiersAt } from './events';
+import { eligible, eventById, modifiersAt } from './events';
 import { seedStream, Stream } from './rng';
 import { withBaselineAssistant } from './staff';
 import { newGame as freshGame, type GameState } from './state';
@@ -113,5 +113,37 @@ describe('event engine', () => {
     expect(applyAction(s, { type: 'choose', eventId: 'starGuide2016', choiceId: 'polish' })).toEqual({ ok: false, error: 'wrong-decision' });
     expect(applyAction(s, { type: 'choose', eventId: 'haze2015', choiceId: 'nope' })).toEqual({ ok: false, error: 'bad-choice' });
     expect(applyAction(newGame('2015', 'none'), { type: 'choose', eventId: 'haze2015', choiceId: 'masks' }).ok).toBe(false);
+  });
+});
+
+describe('deck filters', () => {
+  const card = eventById('waitArgument');
+  const base = newGame('2015', 'filters').events;
+  const ctx = { situation: '2015' as const, month: monthIndex(2017, 1), stage: 'stall' as const };
+  const seen = (n: number, choiceId = 'apologise') => ({ ...base, history: Array.from({ length: n }, (_, i) => ({ eventId: card.id, choiceId, month: i, result: '' })) });
+
+  it('filters by year and situation', () => {
+    expect(eligible(card, base, ctx)).toBe(true);
+    expect(eligible({ ...card, years: { from: 2020, to: 2026 } }, base, ctx)).toBe(false);
+    expect(eligible({ ...card, situations: ['1965'] }, base, ctx)).toBe(false);
+  });
+
+  it('filters by stage', () => {
+    expect(eligible({ ...card, stages: ['stall'] }, base, { ...ctx, stage: 'fair' })).toBe(false);
+    expect(eligible({ ...card, stages: ['stall'] }, base, ctx)).toBe(true);
+  });
+
+  it('filters by what the player has done', () => {
+    const after = { ...card, id: 'x', after: { event: card.id, choice: 'joke' } };
+    expect(eligible(after, seen(1), ctx)).toBe(false);
+    expect(eligible(after, seen(1, 'joke'), ctx)).toBe(true);
+    const notAfter = { ...card, id: 'x', notAfter: { event: card.id } };
+    expect(eligible(notAfter, base, ctx)).toBe(true);
+    expect(eligible(notAfter, seen(1), ctx)).toBe(false);
+  });
+
+  it('retires a card after four showings in one run', () => {
+    expect(eligible(card, seen(3), ctx)).toBe(true);
+    expect(eligible(card, seen(4), ctx)).toBe(false);
   });
 });

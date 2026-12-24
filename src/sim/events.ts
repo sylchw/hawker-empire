@@ -1,7 +1,7 @@
 import { EVENTS } from '../content/events';
 import { EVENT_RULES } from '../content/eventRules';
 import { SITUATIONS, type SituationId } from '../content/situations';
-import type { EffectTarget, EventDef } from '../content/types';
+import type { EffectTarget, EventDef, Stage } from '../content/types';
 import { monthIndex, yearOf } from './calendar';
 import { clamp } from './intmath';
 import type { Stream } from './rng';
@@ -96,9 +96,23 @@ export function modifiersAt(ev: EventState, month: number): MonthModifiers {
   };
 }
 
-function eligible(e: EventDef, situation: SituationId, month: number): boolean {
-  const year = yearOf(month);
-  return e.situations.includes(situation) && !!e.years && e.years.from <= year && year <= e.years.to;
+const made = (ev: EventState, c: { readonly event: string; readonly choice?: string }): boolean =>
+  ev.history.some((o) => o.eventId === c.event && (c.choice === undefined || o.choiceId === c.choice));
+
+/** Draw context: who is playing, when, at what stage, and what they have already done. */
+export interface DrawContext {
+  readonly situation: SituationId;
+  readonly month: number;
+  readonly stage: Stage;
+}
+
+export function eligible(e: EventDef, ev: EventState, ctx: DrawContext): boolean {
+  const year = yearOf(ctx.month);
+  if (!e.situations.includes(ctx.situation) || !e.years || year < e.years.from || year > e.years.to) return false;
+  if (e.stages && !e.stages.includes(ctx.stage)) return false;
+  if (e.after && !made(ev, e.after)) return false;
+  if (e.notAfter && made(ev, e.notAfter)) return false;
+  return ev.history.filter((o) => o.eventId === e.id).length < EVENT_RULES.maxPerRun;
 }
 
 function activeRandomCount(ev: EventState, month: number): number {
@@ -107,7 +121,8 @@ function activeRandomCount(ev: EventState, month: number): number {
 }
 
 /** Runs at the start of `month`: queues scheduled events, posts warnings, draws a random card. */
-export function startMonth(ev: EventState, situation: SituationId, month: number, rng: Stream, dish?: string): EventState {
+export function startMonth(ev: EventState, situation: SituationId, month: number, rng: Stream, dish?: string, stage: Stage = 'stall'): EventState {
+  const ctx: DrawContext = { situation, month, stage };
   const pending: PendingEvent[] = [...ev.pending];
   const news: NewsItem[] = [...ev.news];
   for (const e of EVENTS) {
@@ -121,12 +136,15 @@ export function startMonth(ev: EventState, situation: SituationId, month: number
   let deck = ev.deck;
   let nextRandomMonth = ev.nextRandomMonth;
   if (month >= nextRandomMonth && activeRandomCount(ev, month) < EVENT_RULES.maxActiveRandom) {
-    let index = deck.findIndex((id) => eligible(eventById(id), situation, month));
+    let index = deck.findIndex((id) => eligible(eventById(id), ev, ctx));
     if (index < 0) {
       const last = [...ev.history].reverse().find((o) => eventById(o.eventId).kind === 'random')?.eventId ?? '';
       const fresh = rng.shuffle(randomIds());
-      deck = fresh[0] === last && fresh.length > 1 ? [...fresh.slice(1), fresh[0]!] : fresh;
-      index = deck.findIndex((id) => eligible(eventById(id), situation, month));
+      deck = fresh;
+      // A fresh deck never opens with the card just played, if another one is eligible.
+      const ok = (id: string) => eligible(eventById(id), ev, ctx);
+      index = deck.findIndex((id) => id !== last && ok(id));
+      if (index < 0) index = deck.findIndex(ok);
     }
     if (index >= 0) {
       const id = deck[index]!;

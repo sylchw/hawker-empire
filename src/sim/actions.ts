@@ -167,7 +167,7 @@ function endMonth(state: GameState): ActionResult {
     playerAppeal: d ? d.appeal : 0,
     sharePm: d && d.interested > 0 ? divRound(d.attracted * 1000, d.interested) : null,
   });
-  const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng, state.stall?.dish);
+  const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng, state.stall?.dish, !state.stall || state.stall.fair ? 'fair' : 'stall');
   const news: readonly NewsItem[] = finished ? started.news : [...started.news, ...step.news].slice(-EVENT_RULES.newsKept);
   const staffRng = new Stream(state.rng.staff);
   const crewStep = stepCrew(state.crew, state.month, d ? d.attracted : 0, d ? d.capacity : 0, staffRng, trickTirePct(state));

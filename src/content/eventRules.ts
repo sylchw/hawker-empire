@@ -4,5 +4,7 @@ export const EVENT_RULES = {
   /** First random card waits at least this long after the run starts. */
   firstRandomDelay: 3,
   maxActiveRandom: 2,
+  /** A random card is retired once it has come up this many times in one run. */
+  maxPerRun: 4,
   newsKept: 5,
 } as const;

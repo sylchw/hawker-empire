@@ -118,6 +118,9 @@ export interface Choice {
   readonly priceDeltaCents?: number;
 }
 
+/** Business stage for event filtering; later stages arrive with growth. */
+export type Stage = 'fair' | 'stall';
+
 export interface EventDef {
   readonly id: string;
   /** The number in docs/events.md, e.g. "37" or "R5". */
@@ -128,6 +131,12 @@ export interface EventDef {
   readonly date?: YearMonth;
   /** Random events: years the card may be drawn. */
   readonly years?: { readonly from: number; readonly to: number };
+  /** Random events: business stages the card may be drawn in; all stages when absent. */
+  readonly stages?: readonly Stage[];
+  /** Random events: drawn only after this earlier choice was made. */
+  readonly after?: { readonly event: string; readonly choice?: string };
+  /** Random events: never drawn after this earlier choice was made. */
+  readonly notAfter?: { readonly event: string; readonly choice?: string };
   readonly situations: readonly SituationId[];
   readonly warning: TextKey;
   readonly warningMonths: number;

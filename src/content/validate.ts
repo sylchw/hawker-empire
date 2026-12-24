@@ -263,6 +263,15 @@ export function validateContent(b: ContentBundle): ContentError[] {
       if (e.date) c.at(f, `${at}.date`, `${e.kind} events use years, not date`);
     }
 
+    e.stages?.forEach((st, j) => {
+      if (st !== 'fair' && st !== 'stall') c.at(f, `${at}.stages[${j}]`, `unknown stage "${st}"`);
+    });
+    for (const key of ['after', 'notAfter'] as const) {
+      const cond = e[key];
+      if (!cond) continue;
+      if (e.kind !== 'random') c.at(f, `${at}.${key}`, 'only random cards filter on history');
+      c.ref(f, `${at}.${key}.event`, cond.event, eventIds, 'event');
+    }
     if (e.choices.length < 2 || e.choices.length > 3) c.at(f, `${at}.choices`, `needs two or three choices, got ${e.choices.length}`);
     const choiceIds = new Set<string>();
     e.choices.forEach((ch, j) => {
