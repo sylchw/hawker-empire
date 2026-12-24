@@ -223,9 +223,10 @@ export function RushScreen({ state, mode, onDone, practiceMs }: Props) {
           ))}
         {front && <Customer key={`c${run.index}`} index={run.index} scale={4} />}
         {front && (
-          <div class={`rush-order rush-front${shake % 2 ? ' shake-a' : shake ? ' shake-b' : ''}`}>
+          <div class={`rush-order rush-front${shake % 2 ? ' shake-a' : shake ? ' shake-b' : ''}`} data-plate={front.plate}>
             <Picture name={spriteFor(dish, front.plate)} scale={5} />
             {front.big && <strong class="rush-big">{T.big.replace('{n}', String(setup.bigTaps - run.progress))}</strong>}
+            {front.special && <strong class="rush-special" data-special={front.special}>{UI_TEXT.specials.names[front.special]}</strong>}
           </div>
         )}
         {ahead.map((o, i) => (

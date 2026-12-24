@@ -245,3 +245,12 @@
 .rush-pop-ignored {
   color: var(--zinc);
 }
+
+.rush-special {
+  display: block;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--yolk);
+  color: var(--ink);
+  font-size: 0.9rem;
+}

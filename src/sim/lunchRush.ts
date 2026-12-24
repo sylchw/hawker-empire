@@ -1,8 +1,8 @@
-import { RUSH } from '../content/lunchRush';
+import { RUSH, type SpecialCustomer } from '../content/lunchRush';
 import { SITUATIONS } from '../content/situations';
 import type { ActionResult } from './actions';
 import { monthIndex } from './calendar';
-import { divRound, lookup, mulPct } from './intmath';
+import { divRound, hashText, lookup, mulPct } from './intmath';
 import type { RewardMoment } from './rewards';
 import { Stream } from './rng';
 import type { GameState } from './state';
@@ -64,6 +64,17 @@ export function setupFor(mode: 'normal' | 'relaxed', prep: RushPrep): RushSetup 
 export interface RushOrder {
   readonly plate: number;
   readonly big: boolean;
+  readonly special?: SpecialCustomer;
+}
+
+/** Today's special customer and their place in the queue, fixed by the seed and month. */
+export function specialFor(state: Pick<GameState, 'seed' | 'month'>): { readonly kind: SpecialCustomer; readonly index: number } {
+  const h = hashText(`${state.seed}/rush-special/${state.month}`);
+  return { kind: RUSH.specials[h % RUSH.specials.length]!, index: RUSH.specialFirst + (Math.floor(h / 7) % RUSH.specialSpread) };
+}
+
+export function withSpecial(orders: readonly RushOrder[], special: { readonly kind: SpecialCustomer; readonly index: number }): RushOrder[] {
+  return orders.map((o, i) => (i === special.index ? { ...o, special: special.kind, big: special.kind === 'tourist' ? true : o.big } : o));
 }
 
 export interface RushOrders {
@@ -85,7 +96,8 @@ export function drawOrders(stream: Stream, plates: number): RushOrders {
 
 /** The orders a rush started now would get, without using up the stream. */
 export function rushOrders(state: GameState, mode: 'normal' | 'relaxed', prep: RushPrep = rushPrep(state)): RushOrders {
-  return drawOrders(new Stream(state.rng.rushes), setupFor(mode, prep).plates);
+  const drawn = drawOrders(new Stream(state.rng.rushes), setupFor(mode, prep).plates);
+  return { ...drawn, orders: withSpecial(drawn.orders, specialFor(state)) };
 }
 
 /** Returns null if the taps are possible, or the reason they are not. */
@@ -118,6 +130,8 @@ export interface RushRun {
   readonly lockedUntilMs: number;
   readonly wokUsed: boolean;
   readonly caughtFire: boolean;
+  /** How the special customer went: not yet met, pleased or upset. */
+  readonly special?: 'pleased' | 'upset';
 }
 
 export const START_RUN: RushRun = {
@@ -164,13 +178,16 @@ export function tapRun(setup: RushSetup, orders: readonly RushOrder[], run: Rush
   const factor = isLastOrders(tap.ms, setup) ? 2 : 1;
   if (tap.plate !== order.plate) {
     const keep = setup.keepFirstWrong && !run.wokUsed;
+    const uncle = order.special === 'uncle';
     return {
       run: {
         ...run,
         wrongs: run.wrongs + 1,
         streak: keep ? run.streak : 0,
         wokUsed: run.wokUsed || setup.keepFirstWrong,
-        lockedUntilMs: tap.ms + setup.lockMs,
+        lockedUntilMs: tap.ms + setup.lockMs * (uncle ? RUSH.uncleLockFactor : 1),
+        pointsX2: uncle ? Math.max(0, run.pointsX2 - RUSH.uncleLossHalves) : run.pointsX2,
+        ...(order.special ? { special: 'upset' as const } : {}),
       },
       kind: 'wrong',
       gainX2: 0,
@@ -183,6 +200,9 @@ export function tapRun(setup: RushSetup, orders: readonly RushOrder[], run: Rush
   if (order.big && progress < setup.bigTaps) {
     return { run: { ...run, progress, pointsX2: run.pointsX2 + gain }, kind: 'right', gainX2: gain, helperServed: false, streakLost: false };
   }
+  const bonus = order.special === 'uncle' ? RUSH.uncleBonusHalves : order.special === 'tourist' ? RUSH.touristBonusHalves : order.special === 'writer' ? gain * (RUSH.writerFactor - 1) : 0;
+  gain += bonus;
+  const special = order.special && run.special !== 'upset' ? ('pleased' as const) : run.special;
   let streak = run.streak + 1;
   let served = run.served + 1;
   let index = run.index + 1;
@@ -206,6 +226,7 @@ export function tapRun(setup: RushSetup, orders: readonly RushOrder[], run: Rush
       pointsX2,
       served,
       caughtFire: run.caughtFire || isOnFire(streak),
+      ...(special ? { special } : {}),
     },
     kind: 'served',
     gainX2: gain,
@@ -227,6 +248,7 @@ export interface RushResult {
   readonly caughtFire: boolean;
   /** Share of usual pay, including the Perfect bonus and the relaxed cap. */
   readonly payPct: number;
+  readonly special?: 'pleased' | 'upset';
 }
 
 export const stars = (pointsX2: number): number =>
@@ -238,7 +260,7 @@ export function payPct(run: RushRun, mode: RushMode): number {
   if (mode === 'delegate') return RUSH.delegatePct;
   let pct = lookup(RUSH.payCurveHalves, run.pointsX2);
   if (isPerfect(run)) pct = divRound(pct * (100 + RUSH.perfectBonusPct), 100);
-  return mode === 'relaxed' ? Math.min(pct, RUSH.relaxedCapPct) : pct;
+  return Math.min(mode === 'relaxed' ? Math.min(pct, RUSH.relaxedCapPct) : pct, RUSH.maxPayPct);
 }
 
 export function resultOf(run: RushRun, mode: RushMode): RushResult {
@@ -253,6 +275,7 @@ export function resultOf(run: RushRun, mode: RushMode): RushResult {
     perfect: isPerfect(run),
     caughtFire: run.caughtFire,
     payPct: payPct(run, mode),
+    ...(run.special ? { special: run.special } : {}),
   };
 }
 
@@ -293,6 +316,7 @@ export interface RushSummary {
   readonly stars: number;
   readonly perfect: boolean;
   readonly payCents: number;
+  readonly special?: { readonly kind: SpecialCustomer; readonly outcome: 'pleased' | 'upset' };
 }
 
 export interface RushState {
@@ -349,7 +373,7 @@ export function applyRush(state: GameState, action: RushAction): ActionResult {
     const stream = new Stream(state.rng.rushes);
     const drawn = drawOrders(stream, setup.plates);
     rng = { ...state.rng, rushes: stream.state() };
-    result = scoreRush(setup, drawn.orders, action.taps);
+    result = scoreRush(setup, withSpecial(drawn.orders, specialFor(state)), action.taps);
   } else {
     return { ok: false, error: 'bad-mode' };
   }
@@ -365,13 +389,17 @@ export function applyRush(state: GameState, action: RushAction): ActionResult {
     stars: result.stars,
     perfect: result.perfect,
     payCents,
+    ...(result.special ? { special: { kind: specialFor(state).kind, outcome: result.special } } : {}),
   };
+  const writer = specialFor(state).kind === 'writer' ? result.special : undefined;
   return {
     ok: true,
     state: {
       ...state,
       cashCents: state.cashCents + payCents,
       rng,
+      fame: writer === 'pleased' ? { ...state.fame, buzz: Math.min(100, state.fame.buzz + RUSH.writerBuzz) } : state.fame,
+      reputation: writer === 'upset' ? Math.max(0, state.reputation + RUSH.writerReputation) : state.reputation,
       rush: { ...state.rush, offer: null, played: state.rush.played + 1, last: summary },
     },
     rewards,

@@ -55,7 +55,25 @@ export const RUSH = {
   /** Events that stop an offer while pending or active: the sick cook, and the quiet months of docs/events.md. */
   blockedEvents: ['cookSick', 'covid2020', 'covid2021', 'seafoodCut2021'],
   scenes: ['officeLunch', 'nightMarket', 'festivalEve', 'coachParty'],
+  /** One special customer joins each rush, somewhere in this stretch of the queue. */
+  specialFirst: 4,
+  specialSpread: 10,
+  specials: ['uncle', 'tourist', 'writer'] as const,
+  /** Fussy Uncle: a right plate earns extra halves; a wrong one costs halves and a longer lock. */
+  uncleBonusHalves: 2,
+  uncleLossHalves: 2,
+  uncleLockFactor: 2,
+  /** Tourist: always a big order, and a bonus when it is done. */
+  touristBonusHalves: 4,
+  /** Food Writer: points for serving them count double; a clean serve adds fame, a wrong plate costs reputation. */
+  writerFactor: 2,
+  writerBuzz: 8,
+  writerReputation: -1,
+  /** No rush pays more than twice the usual amount. */
+  maxPayPct: 200,
 } as const;
+
+export type SpecialCustomer = (typeof RUSH.specials)[number];
 
 /** Names of a dish's three plates, in position order. */
 export const PLATE_NAMES: Readonly<Record<string, readonly [string, string, string]>> = {

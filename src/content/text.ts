@@ -256,6 +256,16 @@ export const UI_TEXT = {
     result: 'You served {served}, best streak {streak}. Real rushes come every few months and earn money.',
     done: 'Back to the fair',
   },
+  specials: {
+    names: { uncle: 'Fussy Uncle', tourist: 'Tourist', writer: 'Food Writer' },
+    today: {
+      uncle: 'A fussy uncle is in the queue today. Get his plate right for a bonus; a wrong plate costs points and a longer wait.',
+      tourist: 'A tourist is in the queue today with a big order, and a bonus once it is done.',
+      writer: 'A food writer is in the queue today. Their plate counts double, and a clean serve gets you written about.',
+    },
+    pleased: { uncle: 'The fussy uncle nodded. High praise.', tourist: 'The tourist took photos of every plate.', writer: 'The food writer loved it. Expect people to read about you.' },
+    upset: { uncle: 'The fussy uncle walked off grumbling.', tourist: 'The tourist looked confused by the wrong plate.', writer: 'The food writer got the wrong plate. That will not read well.' },
+  },
   rush: {
     offerTitle: 'Lunch Rush!',
     offerBody: 'The office crowd is coming. Serve them yourself for up to {top} of your usual pay, or let the staff handle it for half.',

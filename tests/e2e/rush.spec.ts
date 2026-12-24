@@ -134,3 +134,17 @@ test('a rush that serves nobody ends in one plain line, with no celebration and 
   await expect(result).not.toContainText('$0');
   await expect(page.getByTestId('fx-layer')).not.toHaveAttribute('data-active', /medium|big/);
 });
+
+test('a special customer shows by name in the queue', async ({ page }) => {
+  await page.goto('/?new&rush=normal');
+  const rush = page.getByRole('dialog', { name: 'Lunch Rush' });
+  await expect(rush.getByRole('status')).toHaveText('', { timeout: 5_000 });
+  const front = rush.locator('.rush-front');
+  const special = rush.locator('.rush-special');
+  for (let i = 0; i < 60 && !(await special.isVisible()); i++) {
+    const plate = Number(await front.getAttribute('data-plate'));
+    await rush.locator('.rush-plate').nth(plate).click();
+  }
+  await expect(special).toBeVisible();
+  await expect(special).toHaveText(/Fussy Uncle|Tourist|Food Writer/);
+});

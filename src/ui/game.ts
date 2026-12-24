@@ -1,3 +1,4 @@
+import { specialFor } from '../sim/lunchRush';
 import { applyAction, newGame, RULES_VERSION, type Action, type GameState, type RewardMoment, type Run, type RushTap } from '../sim';
 import { rushDecision, rushDecisionId } from './rushDecision';
 import { trickDecision, trickDecisionId } from './trickDecision';
@@ -41,7 +42,7 @@ export function syncEvents(model: GameModel): GameModel {
   const shown = new Set(model.pending.map((d) => d.id));
   const fresh = model.state.events.pending.filter((p) => !shown.has(eventDecisionId(p))).map(eventDecision);
   const offer = model.state.rush.offer;
-  const rush = offer && model.playing === null && !shown.has(rushDecisionId(offer.month)) ? [rushDecision(offer.month, model.state.crew.assistant !== null)] : [];
+  const rush = offer && model.playing === null && !shown.has(rushDecisionId(offer.month)) ? [rushDecision(offer.month, model.state.crew.assistant !== null, specialFor(model.state).kind)] : [];
   const trick = model.state.tricks.offer && !shown.has(trickDecisionId(model.state.tricks.offers)) ? [trickDecision(model.state)] : [];
   return enqueue(model, [...fresh, ...rush, ...trick]);
 }

@@ -25,6 +25,7 @@ export function RushResult({ summary, onClose, hasStaff }: { summary: RushSummar
               <strong>{T.stars[summary.stars]}</strong>
               {summary.perfect && <strong> {T.perfect}</strong>}
             </p>
+            {summary.special && <p>{UI_TEXT.specials[summary.special.outcome][summary.special.kind]}</p>}
             <p>{fill(T.pay, { pay: formatCash(summary.payCents) })}</p>
           </>
         )}
