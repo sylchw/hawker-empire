@@ -6,6 +6,8 @@ import { applyBidding, renewLease } from './biddingActions';
 import { choose, eventById, modifiersAt, startMonth } from './events';
 import { HYGIENE } from '../content/hygiene';
 import { fameLines, stepFame } from './fame';
+import { DELIVERY } from '../content/delivery';
+import { applyPayment, commissionCents, paymentDemandPct, type PaymentAction } from './delivery';
 import { applyUnit, branchMonth, openSecondStall, stageOf, type BranchAction, type UnitAction } from './branches';
 import { stepRegulars, talkToRegular, type RegularAction } from './regulars';
 import { applySupply, backupCostCents, stepSupply, supplyCostPct, supplyDemandPct, supplyNote, type SupplyAction } from './supply';
@@ -53,7 +55,8 @@ export type Action =
   | SupplyAction
   | RegularAction
   | BranchAction
-  | UnitAction;
+  | UnitAction
+  | PaymentAction;
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -84,6 +87,9 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'buyHygieneEquipment':
     case 'hygieneCourse':
       return applyHygiene(state, action);
+    case 'setDelivery':
+    case 'goCashless':
+      return applyPayment(state, action);
     case 'openUnit':
     case 'closeSite':
     case 'setOrders':
@@ -116,7 +122,10 @@ export function applyAction(state: GameState, action: Action): ActionResult {
       if (!r.ok) return r;
       const delta = eventById(action.eventId).choices.find((c) => c.id === action.choiceId)?.priceDeltaCents ?? 0;
       const priceCents = Math.max(OFFER.priceStepCents, state.priceCents + delta);
-      return { ok: true, state: { ...state, events: r.events, priceCents }, rewards: [{ size: 'medium', reason: 'reward.eventResult' }] };
+      // Going on the apps in a dine-in stop, or accepting QR payment, switches those on for good.
+      const delivery = state.delivery || (action.choiceId === 'delivery' && (DELIVERY.dineInStopEvents as readonly string[]).includes(action.eventId));
+      const cashless = state.cashless || (action.eventId === 'cashless2020' && action.choiceId === 'accept');
+      return { ok: true, state: { ...state, events: r.events, priceCents, delivery, cashless }, rewards: [{ size: 'medium', reason: 'reward.eventResult' }] };
     }
     case 'openTender':
     case 'placeBid':
@@ -155,9 +164,10 @@ function endMonth(state: GameState): ActionResult {
   const customers = new Stream(state.rng.customers);
   const mods = modifiersAt(state.events, state.month);
   const supply = supplyNote(state);
-  const d = monthDemand(state, customers, mods.demandPct, undefined, supplyDemandPct(supply));
+  const demandPct = paymentDemandPct(state, mods);
+  const d = monthDemand(state, customers, demandPct, undefined, supplyDemandPct(supply));
   const lastRivals = state.rivals.lastAppeal;
-  const held = d && rivalAppealOf(state) !== lastRivals ? monthDemand(state, new Stream(state.rng.customers), mods.demandPct, lastRivals, supplyDemandPct(supply)) : d;
+  const held = d && rivalAppealOf(state) !== lastRivals ? monthDemand(state, new Stream(state.rng.customers), demandPct, lastRivals, supplyDemandPct(supply)) : d;
   const rivalPlates = d && held ? d.sold - held.sold : 0;
   const year = yearOf(state.month);
   const ledger = computeLedger({
@@ -169,7 +179,7 @@ function endMonth(state: GameState): ActionResult {
     ingredientCostPct: divRound(divRound(mods.ingredientCostPct * trickIngredientPct(state, d ? isQuiet(d.sold, d.capacity) : false), 100) * supplyCostPct(state, supply), 100),
     offerCostPct: offerCostPct(state.offer),
     utilityCostPct: mods.utilityCostPct,
-    cleaningCents: state.stall ? cleaningCostCents(state.hygiene) + backupCostCents(state) + (state.halal ? halalMonthlyCents(year) : 0) : 0,
+    cleaningCents: state.stall ? cleaningCostCents(state.hygiene) + backupCostCents(state) + (state.halal ? halalMonthlyCents(year) : 0) + commissionCents(state, demandPct, (d ? d.sold : 0) * state.priceCents) : 0,
   });
   const fatigue = Math.max(state.crew.ownerFatigue, state.crew.assistant ? state.crew.assistant.fatigue : 0);
   const hygieneStep = d

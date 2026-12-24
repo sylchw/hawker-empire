@@ -21,7 +21,7 @@ import { newCrew, type Crew } from './staff';
 import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
 import { newTricks, type TricksState } from './tricks';
 
-export const RULES_VERSION = 20;
+export const RULES_VERSION = 21;
 
 export interface Stall {
   readonly centre: string;
@@ -109,6 +109,10 @@ export interface GameState {
   /** Months in a row with a profit. */
   readonly profitStreak: number;
   readonly orders: StandingOrders;
+  /** Selling through the delivery apps. */
+  readonly delivery: boolean;
+  /** Taking cashless payment. */
+  readonly cashless: boolean;
   readonly rng: RngState;
 }
 
@@ -161,6 +165,8 @@ export function newGame(situation: SituationId, seed: string): GameState {
     branches: [],
     profitStreak: 0,
     orders: { rushToStaff: false, cardsToManager: false },
+    delivery: false,
+    cashless: false,
     rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state(), rushes: rushRng.state() },
   };
   const first = initTickets(game);

@@ -1,6 +1,7 @@
 import { CENTRES } from '../../content/centres';
 import { OFFER, OFFER_TEXT, PORTIONS, QUALITIES, STORAGES } from '../../content/offer';
-import { canBeHalal, dishRateCents, halalMonthlyCents, yearOf } from '../../sim';
+import { DELIVERY } from '../../content/delivery';
+import { canBeHalal, dishRateCents, halalMonthlyCents, monthIndex, yearOf } from '../../sim';
 import { dollarsOf, portionLine, qualityLine, storageLine } from '../offerText';
 import type { PanelProps } from './types';
 import './offer.css';
@@ -54,6 +55,30 @@ export function Stall({ model, dispatch }: PanelProps) {
         </div>
         <p class="effect" aria-live="polite">{storageLine(state.month, crowd, state.offer.storage ?? 'fresh')}</p>
       </section>
+      {state.stall && (
+        <section aria-label={OFFER_TEXT.payment.heading}>
+          <h3>{OFFER_TEXT.payment.heading}</h3>
+          {yearOf(state.month) >= DELIVERY.fromYear ? (
+            <>
+              <p>{OFFER_TEXT.payment.deliveryAbout}</p>
+              <button type="button" class="action" aria-pressed={state.delivery} onClick={() => dispatch({ type: 'setDelivery', on: !state.delivery })}>
+                {OFFER_TEXT.payment.delivery}
+              </button>
+            </>
+          ) : (
+            <p>{OFFER_TEXT.payment.deliveryNotYet}</p>
+          )}
+          {state.cashless ? (
+            <p>{OFFER_TEXT.payment.cashlessOn}</p>
+          ) : state.month >= monthIndex(DELIVERY.cashlessFrom.year, DELIVERY.cashlessFrom.month) ? (
+            <button type="button" class="action" onClick={() => dispatch({ type: 'goCashless' })}>
+              {OFFER_TEXT.payment.cashless}
+            </button>
+          ) : (
+            <p>{OFFER_TEXT.payment.cashlessNotYet}</p>
+          )}
+        </section>
+      )}
       {state.stall && (
         <section aria-label={OFFER_TEXT.heading.halal}>
           <h3>{OFFER_TEXT.heading.halal}</h3>

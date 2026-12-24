@@ -1,3 +1,5 @@
+import { DELIVERY } from '../src/content/delivery';
+import { deliveryPct } from '../src/sim/delivery';
 import { setupCostCents } from '../src/sim/bidding';
 import { secondStallBlocker, stageOf, unitBlocker } from '../src/sim/branches';
 import { startMonthOf } from '../src/sim/opening';
@@ -161,6 +163,8 @@ export const M1_BOTS: readonly M1Bot[] = [
 /** Sensible growth after the first two years: train the assistant, open a second stall, then a coffee shop. */
 function grow(s: GameState): Action[] {
   if (!s.stall || s.stall.fair || s.month - startMonthOf(s) < OPENING.runMonths) return [];
+  // Delivery pays while dine-in is stopped; back to the counter afterwards.
+  if (s.delivery && deliveryPct(s) === DELIVERY.normalBoostPct) return [{ type: 'setDelivery', on: false }];
   const losing = s.lastReport?.sites?.slice(1).find((l) => l.profitCents < 0);
   if (losing && s.cashCents < 1_000_000) return [{ type: 'closeSite', centre: losing.centre }];
   const a = s.crew.assistant;

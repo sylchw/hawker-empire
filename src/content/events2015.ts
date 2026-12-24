@@ -61,7 +61,7 @@ export const EVENTS_2015: readonly EventDef[] = [
     { id: 'notNow', effects: [fx('demandPct', -2, 6, 6)] },
   ] }),
   scheduled({ id: 'covid2020', ref: '41', date: [2020, 4], warningMonths: 2, status: 'sourced', source: 'U', choices: [
-    { id: 'delivery', effects: [fx('rentCents', -1_000_000, 4), fx('demandPct', -45, 4), fx('cashCents', -30_000, 4)] },
+    { id: 'delivery', effects: [fx('rentCents', -1_000_000, 4), fx('demandPct', -90, 4)] },
     { id: 'cutHours', effects: [fx('rentCents', -1_000_000, 4), fx('demandPct', -60, 4), fx('utilityCostPct', -40, 4)] },
     { id: 'rest', effects: [fx('rentCents', -1_000_000, 4), fx('demandPct', -95, 4), fx('utilityCostPct', -80, 4), fx('reputation', -1, 2, 4)] },
   ] }),
@@ -74,7 +74,7 @@ export const EVENTS_2015: readonly EventDef[] = [
     { id: 'carryOn', effects: [fx('demandPct', 3, 18, 12)] },
   ] }),
   scheduled({ id: 'covid2021', ref: '44', date: [2021, 5], warningMonths: 1, status: 'sourced', source: 'U', choices: [
-    { id: 'delivery', effects: [fx('rentCents', -1_000_000, 2), fx('demandPct', -40, 2), fx('cashCents', -25_000, 2)] },
+    { id: 'delivery', effects: [fx('rentCents', -1_000_000, 2), fx('demandPct', -90, 2)] },
     { id: 'rest', effects: [fx('rentCents', -1_000_000, 2), fx('demandPct', -95, 2), fx('utilityCostPct', -80, 2)] },
   ] }),
   scheduled({ id: 'seafoodCut2021', ref: '45', date: [2021, 7], warningMonths: 1, status: 'sourced', source: 'U', choices: [
