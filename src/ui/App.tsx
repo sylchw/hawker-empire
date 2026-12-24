@@ -151,7 +151,7 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
           }}
         />
       )}
-      {!rushing && !current && bidding && <BidScreen state={model.state} dispatch={dispatch} onDone={setSeenWin} />}
+      {!rushing && !current && tallyHold === null && bidding && <BidScreen state={model.state} dispatch={dispatch} onDone={setSeenWin} />}
     </>
   );
 }

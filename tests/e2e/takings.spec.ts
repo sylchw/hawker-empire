@@ -34,3 +34,20 @@ test('no decision sheet covers a running tally unless the player taps', async ({
   }
   expect(sawTally).toBe(true);
 });
+
+test('the bid sheet at the end of the fair also waits for the tally', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  await page.getByRole('button', { name: /2015 Going Viral/ }).click();
+  await page.getByRole('button', { name: /Chicken rice/ }).click();
+  const layer = page.getByTestId('fx-layer');
+  const bid = page.getByRole('dialog', { name: 'Bid for a stall' });
+  for (let i = 0; i < 700 && !(await bid.isVisible()); i++) {
+    if ((await layer.getAttribute('data-active')) === 'tally') expect(await bid.isVisible()).toBe(false);
+    const other = page.getByRole('dialog');
+    if ((await other.count()) > 0 && (await layer.getAttribute('data-active')) !== 'tally') await other.first().getByRole('button').last().click();
+    await page.clock.runFor(100);
+  }
+  await expect(bid).toBeVisible();
+  expect(await layer.getAttribute('data-active')).not.toBe('tally');
+});

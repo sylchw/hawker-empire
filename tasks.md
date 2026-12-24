@@ -1,7 +1,7 @@
 # Tasks
 
 **Current milestone:** M1
-**Next owner gate:** Gate A (H3), after the beta test fixes T1.19 to T1.30. Play guide: `docs/gate_a_guide.md`
+**Next owner gate:** Gate A is waiting for the owner (H3). The beta test fixes T1.19 to T1.30 are done. Play guide: `docs/gate_a_guide.md`
 
 ## How to use this file
 
@@ -96,7 +96,7 @@ If a task changes the simulation, raise the rules version, keep existing saves l
   Done when: the warning shows from the first month below zero, stays readable during celebrations, matches the month the run really closes, and clears once cash recovers.
 - [x] **T1.29 See money arrive.** Coins pop, but no number moves until the month ends. Add "Takings this month" that rises with each coin and lands on the exact report figure. Cash itself still changes only at month end. Let the two-second tally finish before the next sheet opens.
   Done when: takings match the report at 1×, 2× and 4×, no simulation result changes, and no decision sheet covers a running tally unless the player taps to skip it.
-- [ ] **T1.30 Back to Gate A.** Rerun `npm run balance:m1`, the full browser tests and the clean-checkout steps, then update `docs/gate_a_guide.md` to match the new opening and how Pages is published now. Needs T1.19 to T1.29.
+- [x] **T1.30 Back to Gate A.** Rerun `npm run balance:m1`, the full browser tests and the clean-checkout steps, then update `docs/gate_a_guide.md` to match the new opening and how Pages is published now. Needs T1.19 to T1.29.
   Done when: all five bots are inside the M1 bands, the guide has been followed at phone size, the header above says Gate A is waiting for the owner, and the stop file exists.
 
 ## M2: The full 2015 situation (outline)
@@ -185,6 +185,7 @@ None.
 
 ## Decisions
 
+- 2026-12-24: T1.30: back at Gate A. The loop stopped here (stop file created) because every remaining task belongs to the owner: H3 (play Gate A) and the H7 decisions, and M2 must not start before Gate A. Balance over 1,000 games each, all five bots in band: passive 27%, random 8%, cheapskate 47%, quality first 68%, balanced 87% (rhythm 99%, first quick ticket by month 4 in 97%). Clean clone: npm ci and npm run check pass; followed the guide at 375 × 812 in WebKit (title, dish, practice rush, tasting at 7.0, bid sheet with $7,488 set-up and $2,963 left). Following it showed the bid sheet opening over a running tally, so bids now wait for the tally too. The guide describes the new opening and publishing from main.
 - 2026-12-24: T1.29: a "Takings this month" badge on the scene rises with the month's coins (elapsed share of the month × last month's plates × price) and, at month end, shows the exact report figure for two seconds. Cash still changes only at month end, and the simulation is untouched. Decision sheets wait for the month-end tally (2 s at 1×, the 1.2 s banner at 2× and 4×) unless the player taps to skip it.
 - 2026-12-24: T1.28: below zero, cash shows in red with "in debt", and a red strip under the top bar reads "Closes in N months unless cash is above zero" (or "at the end of this month"), where N = 4 − month ends already below zero. That is the real close: a unit test runs a broke stall and sees 4, 3, 2, 1, then the close. The strip sits above the effects layer and clears once cash recovers. `?broke` starts a run below zero for testing.
 - 2026-12-24: T1.27: tasters praise each dish in its own words (chicken rice for silky chicken and fragrant rice, char kway teow for wok hei); all nine dishes have a line for each area, checked by the content check. The scene draws a char kway teow stall (teal sign, wok instead of hanging chickens) and its plate when that dish is on sale, and a second person behind the counter once an assistant is hired. `?scene=…&dish=…&helper` shows these demos.

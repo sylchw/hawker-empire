@@ -6,11 +6,7 @@ Play for about 20 minutes on your phone, then answer the Gate A questions in `ro
 
 Pick one of these.
 
-**A. Through GitHub Pages (simplest).**
-
-1. On GitHub, open the repository, then Settings, then Pages, and set Source to "GitHub Actions".
-2. Merge the `feat/pages` branch into `develop`. The "Publish to GitHub Pages" workflow runs the checks and publishes the game.
-3. On your phone, open https://sylchw.github.io/hawker-empire/.
+**A. GitHub Pages (simplest).** Open https://sylchw.github.io/hawker-empire/. The site is rebuilt by the "Publish to GitHub Pages" workflow whenever `main` is pushed, so merge `develop` into `main` first to get the latest build. Pushes to `develop` also start the workflow, but their deploy step is refused because the github-pages environment only accepts `main`.
 
 **B. From your computer, over your home Wi-Fi.**
 
@@ -23,22 +19,26 @@ Tip: in Safari, Share, then "Add to Home Screen", gives a full-screen game, and 
 
 ## What to play
 
-1. Tap **2015 Going Viral**, then choose a family dish.
-2. Sell at the fair for two months, taste your dish on the Menu tab, then bid for a stall when the bid sheet appears.
-3. Play on until the two-year summary, at any speed you like. Every decision pauses the clock.
-4. Play at least two Lunch Rushes yourself. The first offer arrives 3 to 5 months in. Choose "Serve them myself".
+1. Tap **2015 Going Viral**, then choose a family dish. If a run is already saved, the game asks first; "Keep my run" takes you back to Continue.
+2. You sell at a weekend community fair. The first order ticket asks for about one fair month's plates, and every ticket with a number shows its progress.
+3. At the end of the first month the game offers a 10-second practice Lunch Rush. It pays nothing. Try it.
+4. Taste your dish on the Menu tab. The taster scores stay on screen as they appear.
+5. When the fair ends, a bid sheet opens. It shows the set-up cost and the cash you will have left before you bid.
+6. Play on until the two-year summary, at any speed. Every decision pauses the clock, and decision sheets wait for the month-end tally. "Takings this month" on the scene rises with the coins.
+7. Play at least two real Lunch Rushes yourself. The first offer arrives 3 to 5 months in, with "Serve them myself" first.
+8. If cash goes below zero, a red strip says how many months are left before the stall closes. The Stall tab offers a family loan once.
 
 ## Check Lunch Rush for late or missed taps
 
-Do this once with one thumb, and once with two thumbs.
+Do this once with one thumb, and once with two thumbs, with Sound on.
 
 1. In a rush, tap a plate as fast as you can, about eight times a second.
-2. Watch the "Served" number and the customer at the front. Every right tap should count straight away, with no delay you can feel.
-3. Note anything that felt late, missed, double-counted, or that zoomed, scrolled or selected text.
+2. Every tap should answer at once: a coin note and "+1" for a right plate, a buzz and ✗ for a wrong one, and the front customer walking off when served.
+3. Note anything that felt late, missed, double-counted, silent, or that zoomed, scrolled or selected text.
 4. Switch the phone away and back during a rush. It should pause, then restart with a 3-2-1 countdown.
 
-The automated test already sends eight taps a second in Chromium, WebKit and Firefox and loses none, but WebKit on a computer is not an iPhone. Your report on a real phone is the check that matters here.
+The automated tests send eight taps a second in Chromium, WebKit and Firefox and lose none, and each tap's response lands within 100 ms. WebKit on a computer is not an iPhone, so your report on a real phone is the check that matters.
 
 ## Questions
 
-Answer the seven Gate A questions in `roadmap.md`. Then tick H3 in `tasks.md` and delete the stop file (`~/.kiro/crew/workspace/.stop-chat-32-1798019731`) to restart the loop, or tell me what needs another pass.
+Answer the seven Gate A questions in `roadmap.md`, and the three ideas under H7 in `tasks.md`. Then tick H3 and delete the stop file (`~/.kiro/crew/workspace/.stop-chat-32-1798019731`) to restart the loop, or tell me what needs another pass.
