@@ -64,7 +64,8 @@ export function applyUnit(state: GameState, action: UnitAction): ActionResult {
     const list = state.branches ?? [];
     if (!list.some((b) => b.centre === action.centre)) return { ok: false, error: 'no-site' };
     // Closing a site hands back the lease; the set-up money is gone.
-    return { ok: true, state: { ...state, branches: list.filter((b) => b.centre !== action.centre) }, rewards: [] };
+    const i = list.findIndex((b) => b.centre === action.centre);
+    return { ok: true, state: { ...state, branches: [...list.slice(0, i), ...list.slice(i + 1)] }, rewards: [] };
   }
   if (action.type === 'setOrders') {
     if (stageOf(state) < 4) return { ok: false, error: 'no-managers' };

@@ -10,7 +10,8 @@ import { newGame, type GameState } from '../sim/state';
 /** Long returns, like the student's 8 to 15 years, only fit the 1997 and 1965 runs. */
 const start = (long = false): GameState => {
   const s = withBaselineAssistant(newGame(long ? '1997' : '2015', 'returns'));
-  return { ...s, cashCents: 1_000_000_000, events: { ...s.events, deck: [], nextRandomMonth: Number.MAX_SAFE_INTEGER } };
+  // Spotless, so a long wait never costs the licence.
+  return { ...s, cashCents: 1_000_000_000, hygiene: { ...s.hygiene, level: 100, cleaning: 'thorough', equipment: true, course: true }, events: { ...s.events, deck: [], nextRandomMonth: Number.MAX_SAFE_INTEGER } };
 };
 
 /** A state with one card waiting to be answered. */

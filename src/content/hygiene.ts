@@ -30,6 +30,9 @@ export const HYGIENE = {
   trustLossPct: 20,
   trustRecoverPct: 4,
   suspendReputation: -2,
+  /** Repeated suspensions cost the licence: this many within this many months. Design estimate. */
+  cancelAfterSuspensions: 4,
+  cancelWindowMonths: 36,
   /** Grades A to D from April 1998, by level, with the appeal each brings. */
   gradesFrom: { year: 1998, month: 4 },
   grades: [

@@ -8,7 +8,11 @@ import { seedStream, Stream } from './rng';
 import { withBaselineAssistant } from './staff';
 import { newGame as freshGame, type GameState } from './state';
 
-const newGame = (...a: Parameters<typeof freshGame>): GameState => ({ ...withBaselineAssistant(freshGame(...a)), cashCents: 1_000_000_000 });
+/** A rich stall that keeps itself spotless, so decades of play never lose the licence. */
+const newGame = (...a: Parameters<typeof freshGame>): GameState => {
+  const s = withBaselineAssistant(freshGame(...a));
+  return { ...s, cashCents: 1_000_000_000, hygiene: { ...s.hygiene, level: 100, cleaning: 'thorough', equipment: true, course: true } };
+};
 
 const noRandom = (s: GameState): GameState => ({ ...s, events: { ...s.events, deck: [], nextRandomMonth: 1_000_000 } });
 

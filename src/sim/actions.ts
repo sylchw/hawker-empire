@@ -217,7 +217,7 @@ function endMonth(state: GameState): ActionResult {
       : {}),
   };
   const negativeMonths = cashAfterCents < 0 ? state.negativeMonths + 1 : 0;
-  const closed = negativeMonths > COSTS.cashWarningMonths;
+  const closed = negativeMonths > COSTS.cashWarningMonths || hygieneStep.note.licenceLost === true;
   const nextMonth = state.month + 1;
   const lease = renewLease(state.stall, nextMonth);
   const finished = closed || state.month >= FINAL_MONTH;

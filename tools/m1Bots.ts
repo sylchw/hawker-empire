@@ -1,3 +1,4 @@
+import { canSwap } from '../src/sim/tickets';
 import { DELIVERY } from '../src/content/delivery';
 import { deliveryPct } from '../src/sim/delivery';
 import { setupCostCents } from '../src/sim/bidding';
@@ -67,6 +68,32 @@ function hireWhenBusy(s: GameState, always: boolean): Action[] {
   return [];
 }
 
+/** The lowest-cost choice in the systems added in M2: light cleaning and the cheapest supplier. */
+function cheapest(s: GameState): Action[] {
+  if (!s.stall || s.stall.fair) return [];
+  const out: Action[] = [];
+  if (s.hygiene.level < 70 && s.hygiene.cleaning !== 'normal') out.push({ type: 'setCleaning', cleaning: 'normal' });
+  else if (s.hygiene.level >= 70 && s.hygiene.cleaning !== 'light') out.push({ type: 'setCleaning', cleaning: 'light' });
+  if (s.supply.main !== 'importer') out.push({ type: 'setSupplier', id: 'importer' });
+  return out;
+}
+
+/** Uses the free yearly swap on a ticket that has sat for two years. */
+function swapStale(s: GameState): Action[] {
+  const stale = [...s.tickets.live].sort((a, b) => (a.size === 'long' ? -1 : 0) - (b.size === 'long' ? -1 : 0)).find((t) => s.month - t.startMonth >= 24 && canSwap(s, t.id));
+  return stale ? [{ type: 'swapTicket', id: stale.id }] : [];
+}
+
+/** Keeps the stall clean: thorough cleaning when the level slips, normal once it is high. */
+function keepClean(s: GameState, always = false): Action[] {
+  if (!s.stall || s.stall.fair) return [];
+  const want = always || s.hygiene.level < 75 ? 'thorough' : s.hygiene.level > 90 ? 'normal' : s.hygiene.cleaning;
+  const out: Action[] = want !== s.hygiene.cleaning ? [{ type: 'setCleaning', cleaning: want }] : [];
+  if (!s.hygiene.course && s.cashCents >= 300_000) out.push({ type: 'hygieneCourse' });
+  else if (!s.hygiene.equipment && s.cashCents >= 800_000) out.push({ type: 'buyHygieneEquipment' });
+  return out;
+}
+
 export const M1_BOTS: readonly M1Bot[] = [
   {
     name: 'passive',
@@ -110,7 +137,7 @@ export const M1_BOTS: readonly M1Bot[] = [
       if (s.tender!.triedCentres.includes(o.centre)) return null;
       return { centre: o.centre, cents: round10(o.lastWinningBidCents) };
     },
-    decide: (s) => [...setOffer(s, 100, 'small', 'budget'), ...recipe(s, 2)],
+    decide: (s) => [...setOffer(s, 100, 'small', 'budget'), ...recipe(s, 2), ...cheapest(s)],
     choose: (_s, ids) => ids[ids.length - 1]!,
     playsRush: true,
     picksTricks: true,
@@ -131,7 +158,7 @@ export const M1_BOTS: readonly M1Bot[] = [
       const pct = Math.round((s.priceCents * 100) / dishRateCents(s.month, s.stall?.dish ?? 'chickenRice'));
       const quarter = (s.month - 600) % 2 === 1 ? 5 : 0;
       const raise = r !== null && r.attracted > r.capacity && rng.chance(50) ? 5 : quarter;
-      return [...setOffer(s, Math.min(140, Math.max(100, pct + raise)), 'large', 'premium'), ...recipe(s, 0), ...hireWhenBusy(s, false)];
+      return [...setOffer(s, Math.min(140, Math.max(100, pct + raise)), 'large', 'premium'), ...recipe(s, 0), ...hireWhenBusy(s, false), ...keepClean(s, true)];
     },
     choose: (_s, ids) => ids[0]!,
     playsRush: true,
@@ -152,7 +179,7 @@ export const M1_BOTS: readonly M1Bot[] = [
       const busy = r ? r.attracted > r.capacity : false;
       const quiet = r ? r.attracted * 100 < r.capacity * 80 : false;
       const pct = busy ? 108 : quiet ? 95 : 100;
-      return [...setOffer(s, pct, 'normal', 'standard'), ...recipe(s, 1), ...hireWhenBusy(s, false), ...grow(s)];
+      return [...setOffer(s, pct, 'normal', 'standard'), ...recipe(s, 1), ...hireWhenBusy(s, false), ...keepClean(s), ...swapStale(s), ...grow(s)];
     },
     choose: (_s, ids) => ids[0]!,
     playsRush: true,

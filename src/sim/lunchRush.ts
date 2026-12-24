@@ -303,7 +303,10 @@ export const DELEGATED: RushResult = {
 
 /** Usual pay for a rush: a share of a normal month's profit, more with each upgrade. */
 export function usualPayCents(state: GameState, prep: RushPrep): number {
-  const basis = Math.max(state.lastReport?.profitCents ?? 0, RUSH.minBasisCents);
+  const r = state.lastReport;
+  // A rush is judged against the whole business's month, all sites together.
+  const profit = r?.sites ? r.sites.reduce((n, x) => n + x.profitCents, 0) : (r?.profitCents ?? 0);
+  const basis = Math.max(profit, RUSH.minBasisCents);
   return divRound(basis * (RUSH.usualPayTenths + RUSH.upgradeTenths * prepCount(prep)), 1000);
 }
 

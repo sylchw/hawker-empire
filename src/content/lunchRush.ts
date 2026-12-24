@@ -41,8 +41,8 @@ export const RUSH = {
   ],
   delegatePct: 50,
   relaxedCapPct: 100,
-  /** Usual pay is 10% of a normal month's profit, in tenths of a percent, plus 2.5 points per upgrade. */
-  usualPayTenths: 100,
+  /** Usual pay is 12% of a normal month's profit for the whole business, in tenths of a percent, plus 2.5 points per upgrade. */
+  usualPayTenths: 120,
   upgradeTenths: 25,
   /** A month's profit below this counts as this much when working out usual pay. */
   minBasisCents: 20_000,

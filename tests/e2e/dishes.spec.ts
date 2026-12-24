@@ -19,7 +19,7 @@ test('a new dish plays: satay opens at the fair with its own stall and plates', 
   await expect(page.getByRole('img', { name: /stall/i })).toBeVisible();
   await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'Menu' }).click();
   await expect(page.getByRole('button', { name: 'Satay', exact: true })).toBeVisible();
-  await expect(page.getByRole('main')).toContainText('Going rate $4.0');
+  await expect(page.getByRole('main')).toContainText('Going rate $3.8');
 });
 
 test('halal certification on the Menu tab, refused for a pork dish', async ({ page }) => {

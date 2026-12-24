@@ -18,6 +18,8 @@ export interface HygieneState {
   readonly history?: readonly number[];
   /** Grade from the last yearly visit, before track-record grades. */
   readonly visitGrade?: Grade | null;
+  /** Months of past suspensions. */
+  readonly suspensions?: readonly number[];
 }
 
 /** What happened to hygiene in one month, for the report. */
@@ -26,6 +28,8 @@ export interface HygieneNote {
   readonly points: number;
   readonly suspendedDays: number;
   readonly levelChange: number;
+  /** Too many suspensions: the licence is cancelled. */
+  readonly licenceLost?: boolean;
 }
 
 export const newHygiene = (): HygieneState => ({ level: HYGIENE.startLevel, cleaning: 'normal', equipment: false, course: false, points: [], suspendDays: 0, trustPct: 100 });
@@ -94,6 +98,8 @@ export function stepHygiene(h: HygieneState, m: HygieneMonth): { hygiene: Hygien
   const kept = points.filter((p) => p.month > m.month - HYGIENE.windowMonths);
   const suspend = kept.reduce((s, p) => s + p.points, 0) >= HYGIENE.suspendAtPoints;
   const days = suspend ? HYGIENE.suspendDaysMin + (roll('days') % (HYGIENE.suspendDaysMax - HYGIENE.suspendDaysMin + 1)) : 0;
+  const suspensions = [...(h.suspensions ?? []), ...(suspend ? [m.month] : [])].filter((x) => x > m.month - HYGIENE.cancelWindowMonths);
+  const licenceLost = suspend && suspensions.length >= HYGIENE.cancelAfterSuspensions;
   const trustPct = suspend ? Math.max(0, h.trustPct - HYGIENE.trustLossPct) : Math.min(100, h.trustPct + HYGIENE.trustRecoverPct);
   return {
     hygiene: {
@@ -104,8 +110,9 @@ export function stepHygiene(h: HygieneState, m: HygieneMonth): { hygiene: Hygien
       trustPct,
       history: [...(h.history ?? []), level].slice(-HYGIENE.trackRecordMonths),
       visitGrade: (m.month % 12) + 1 === HYGIENE.gradingMonth ? gradeOf(level, m.month) : (h.visitGrade ?? null),
+      suspensions,
     },
-    note: { inspected, points: given, suspendedDays: days, levelChange: level - h.level },
+    note: { inspected, points: given, suspendedDays: days, levelChange: level - h.level, ...(licenceLost ? { licenceLost } : {}) },
   };
 }
 
