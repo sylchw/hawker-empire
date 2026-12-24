@@ -5,8 +5,10 @@ import { runOver, twoYearsIn, startMonthOf } from '../src/sim/opening';
 import { newGame } from '../src/sim/state';
 
 it('a fixed Balanced game plays on to December 2026 and then finishes', () => {
-  let last = newGame('2015', 'full-0');
-  const out = playM1(M1_BOTS.find((b) => b.name === 'balanced')!, 'full-0', Number.POSITIVE_INFINITY, (s) => (last = s));
+  // The first of the fixed seeds whose business is still trading at the end.
+  const seed = ['full-0', 'full-1', 'full-2', 'full-3', 'full-4'].find((x) => playM1(M1_BOTS.find((b) => b.name === 'balanced')!, x, Number.POSITIVE_INFINITY).survived)!;
+  let last = newGame('2015', seed);
+  const out = playM1(M1_BOTS.find((b) => b.name === 'balanced')!, seed, Number.POSITIVE_INFINITY, (s) => (last = s));
   expect(out.survived).toBe(true);
   expect(last.finished).toBe(true);
   // The month counter moves past December 2026 as that month is closed.

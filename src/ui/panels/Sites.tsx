@@ -4,7 +4,7 @@ import { DISHES } from '../../content/dishes';
 import { text } from '../../content/strings';
 import { UI_TEXT } from '../../content/text';
 import { setupCostCents } from '../../sim/bidding';
-import { secondStallBlocker } from '../../sim/branches';
+import { secondStallBlocker, stageOf, unitBlocker } from '../../sim/branches';
 import { formatCash } from '../format';
 import type { PanelProps } from './types';
 
@@ -33,12 +33,42 @@ export function Sites({ model, dispatch }: PanelProps) {
         {!shown && <p>{T.firstMonth}</p>}
         {shown && <p>{T.line.replace('{plates}', shown.plates.toLocaleString('en-SG')).replace('{profit}', formatCash(shown.profitCents))}</p>}
         {site > 0 && <p class="effect">{T.away}</p>}
+        {site > 0 && (
+          <button type="button" class="action" onClick={() => dispatch({ type: 'closeSite', centre: state.branches[site - 1]!.centre })}>
+            {T.close.replace('{centre}', centreName(state.branches[site - 1]!.centre))}
+          </button>
+        )}
+        <h3>{T.units}</h3>
+        <p>{T.unitAbout}</p>
+        <div class="choices">
+          {CENTRES.filter((c) => c.kind && !state.branches.some((b) => b.centre === c.id)).map((c) => {
+            const why = unitBlocker(state, c.id);
+            return (
+              <button type="button" key={c.id} disabled={why !== null} title={why ? T.blockers[why] : undefined} onClick={() => dispatch({ type: 'openUnit', centre: c.id, dish: state.stall!.dish })}>
+                {T.openUnit.replace('{centre}', text(c.name)).replace('{cost}', formatCash(setupCostCents(state.month)))}
+              </button>
+            );
+          })}
+        </div>
+        {stageOf(state) >= 4 && (
+          <fieldset class="orders">
+            <legend>{T.orders}</legend>
+            <label>
+              <input type="checkbox" checked={state.orders.rushToStaff} onChange={() => dispatch({ type: 'setOrders', orders: { ...state.orders, rushToStaff: !state.orders.rushToStaff } })} />
+              {T.ordersRush}
+            </label>
+            <label>
+              <input type="checkbox" checked={state.orders.cardsToManager} onChange={() => dispatch({ type: 'setOrders', orders: { ...state.orders, cardsToManager: !state.orders.cardsToManager } })} />
+              {T.ordersCards}
+            </label>
+          </fieldset>
+        )}
       </section>
     );
   }
   const blocker = secondStallBlocker(state);
   const cost = formatCash(setupCostCents(state.month));
-  const others = CENTRES.filter((c) => c.id !== state.stall!.centre && c.id !== 'quietNewTown');
+  const others = CENTRES.filter((c) => !c.kind && c.id !== state.stall!.centre && c.id !== 'quietNewTown');
   return (
     <section class="offer-panel sites" aria-label={T.open}>
       <h3>{T.open}</h3>

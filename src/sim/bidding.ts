@@ -1,5 +1,5 @@
 import { BIDDING } from '../content/bidding';
-import { CENTRES } from '../content/centres';
+import { HAWKER_CENTRES as CENTRES } from '../content/centres';
 import { COSTS } from '../content/costs';
 import { PRICE_LEVEL } from '../content/eras';
 import { monthIndex, yearOf } from './calendar';

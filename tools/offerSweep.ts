@@ -1,4 +1,4 @@
-import { CENTRES } from '../src/content/centres';
+import { HAWKER_CENTRES as CENTRES } from '../src/content/centres';
 import { PORTIONS, QUALITIES, type IngredientQuality, type Portion } from '../src/content/offer';
 import { fixedOfferBot } from './bots.ts';
 import { playGame } from './balanceRunner.ts';

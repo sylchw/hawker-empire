@@ -106,6 +106,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'reward.contract': 'A supply deal',
   'reward.halal': 'Halal certified',
   'reward.secondStall': 'A second stall',
+  'reward.unit': 'A new unit opens',
   'reward.regularStory': 'A regular told you a story',
   'reward.regularGift': 'A gift from a regular',
   'rival.formerAssistant': 'Your old assistant\u2019s stall',
@@ -116,6 +117,8 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'centre.cbdFoodCentre': 'Market Street Food Centre',
   'centre.estateMarket': 'Block 22 Market',
   'centre.quietNewTown': 'Lorong Hijau Food Centre',
+  'centre.estateCoffeeShop': 'Corner coffee shop',
+  'centre.mallFoodCourt': 'Mall food court',
 
   'rival.priceFighter': 'Lucky Wok',
   'rival.oldMaster': 'Uncle Teo’s',

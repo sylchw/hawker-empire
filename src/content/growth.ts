@@ -13,3 +13,15 @@ export const SECOND_STALL = {
   qualityPerTraining: 3,
   leaseMonths: 36,
 } as const;
+
+/** Stage 4: coffee shops and food courts, open once both hawker stalls are taken. Design estimates. */
+export const UNITS = {
+  /** A unit is run by a hired manager, paid this much a month at price level 100. */
+  managerWageCents: 330_000,
+  /** Work permit holders may work in coffee shops and food courts, so helpers there cost less. */
+  helperWagePct: 80,
+  /** A manager keeps quality closer to the owner's than a cook alone. */
+  managerQualityPct: 94,
+  /** Most sites, counting both hawker stalls. */
+  maxSites: 6,
+} as const;

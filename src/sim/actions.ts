@@ -6,7 +6,7 @@ import { applyBidding, renewLease } from './biddingActions';
 import { choose, eventById, modifiersAt, startMonth } from './events';
 import { HYGIENE } from '../content/hygiene';
 import { fameLines, stepFame } from './fame';
-import { branchMonth, openSecondStall, type BranchAction } from './branches';
+import { applyUnit, branchMonth, openSecondStall, stageOf, type BranchAction, type UnitAction } from './branches';
 import { stepRegulars, talkToRegular, type RegularAction } from './regulars';
 import { applySupply, backupCostCents, stepSupply, supplyCostPct, supplyDemandPct, supplyNote, type SupplyAction } from './supply';
 import { applyHygiene, cleaningCostCents, shownGrade, stepHygiene, type HygieneAction } from './hygiene';
@@ -52,7 +52,8 @@ export type Action =
   | HygieneAction
   | SupplyAction
   | RegularAction
-  | BranchAction;
+  | BranchAction
+  | UnitAction;
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -83,6 +84,10 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'buyHygieneEquipment':
     case 'hygieneCourse':
       return applyHygiene(state, action);
+    case 'openUnit':
+    case 'closeSite':
+    case 'setOrders':
+      return applyUnit(state, action);
     case 'openSecondStall':
       return openSecondStall(state, action);
     case 'talkToRegular':
@@ -261,5 +266,24 @@ function endMonth(state: GameState): ActionResult {
         ? [{ size: 'small', reason: 'reward.betterMonth', amountCents: report.profitCents - state.lastReport!.profitCents }]
         : [];
   const ticketed = finished ? { state: next, rewards: [] } : stepTickets(next, report);
-  return { ok: true, state: finished ? next : fairTender(offerRush(ticketed.state)), rewards: [...rewards, ...best.rewards, ...ticketed.rewards] };
+  return { ok: true, state: finished ? next : followOrders(fairTender(offerRush(ticketed.state))), rewards: [...rewards, ...best.rewards, ...ticketed.rewards] };
+}
+
+/** Managers carry out the standing orders: rush offers to the staff, random cards answered with their first choice. */
+function followOrders(state: GameState): GameState {
+  if (stageOf(state) < 4) return state;
+  let s = state;
+  const o = s.orders;
+  if (o.cardsToManager) {
+    for (let p = s.events.pending[0]; p && eventById(p.eventId).kind === 'random'; p = s.events.pending[0]) {
+      const r = choose(s.events, s.month, p.eventId, eventById(p.eventId).choices[0]!.id, s.seed);
+      if (!r.ok) break;
+      s = { ...s, events: r.events };
+    }
+  }
+  if (o.rushToStaff && s.rush.offer) {
+    const r = applyRush(s, { type: 'rush', mode: 'delegate', taps: [] });
+    if (r.ok) s = r.state;
+  }
+  return s;
 }

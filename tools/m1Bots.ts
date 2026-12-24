@@ -1,3 +1,6 @@
+import { setupCostCents } from '../src/sim/bidding';
+import { secondStallBlocker, stageOf, unitBlocker } from '../src/sim/branches';
+import { startMonthOf } from '../src/sim/opening';
 import { CENTRES } from '../src/content/centres';
 import type { IngredientQuality, Portion } from '../src/content/offer';
 import { OPENING } from '../src/content/opening';
@@ -147,13 +150,29 @@ export const M1_BOTS: readonly M1Bot[] = [
       const busy = r ? r.attracted > r.capacity : false;
       const quiet = r ? r.attracted * 100 < r.capacity * 80 : false;
       const pct = busy ? 108 : quiet ? 95 : 100;
-      return [...setOffer(s, pct, 'normal', 'standard'), ...recipe(s, 1), ...hireWhenBusy(s, false)];
+      return [...setOffer(s, pct, 'normal', 'standard'), ...recipe(s, 1), ...hireWhenBusy(s, false), ...grow(s)];
     },
     choose: (_s, ids) => ids[0]!,
     playsRush: true,
     picksTricks: true,
   },
 ];
+
+/** Sensible growth after the first two years: train the assistant, open a second stall, then a coffee shop. */
+function grow(s: GameState): Action[] {
+  if (!s.stall || s.stall.fair || s.month - startMonthOf(s) < OPENING.runMonths) return [];
+  const losing = s.lastReport?.sites?.slice(1).find((l) => l.profitCents < 0);
+  if (losing && s.cashCents < 1_000_000) return [{ type: 'closeSite', centre: losing.centre }];
+  const a = s.crew.assistant;
+  const setup = setupCostCents(s.month);
+  if (a && (a.trained ?? 0) === 0 && s.cashCents >= 1_500_000 && (s.crew.trainingMonths ?? 0) === 0) return [{ type: 'trainAssistant' }];
+  if (secondStallBlocker(s) === null && s.cashCents >= setup + 3_000_000) return [{ type: 'openSecondStall', centre: s.stall.centre === 'cbdFoodCentre' ? 'estateMarket' : 'cbdFoodCentre', dish: s.stall.dish }];
+  const settled = s.branches.some((b) => !b.kind && s.month - b.openedMonth >= 12);
+  if (settled && unitBlocker(s, 'estateCoffeeShop') === null && s.cashCents >= setup + 6_000_000 && !s.branches.some((b) => b.centre === 'estateCoffeeShop')) {
+    return [{ type: 'openUnit', centre: 'estateCoffeeShop', dish: s.stall.dish }];
+  }
+  return [];
+}
 
 export interface M1Outcome {
   readonly survived: boolean;
@@ -165,6 +184,8 @@ export interface M1Outcome {
   readonly start: number;
   /** Month the opening quick ticket was finished, if it was; a replaced ticket never counts. */
   readonly firstQuickMonth: number | null;
+  /** Month the business reached stage 4, a coffee shop or food court, if it did. */
+  readonly stage4Month: number | null;
 }
 
 export function playM1(bot: M1Bot, seed: string, months: number = OPENING.runMonths, watch?: (s: GameState) => void): M1Outcome {
@@ -174,6 +195,7 @@ export function playM1(bot: M1Bot, seed: string, months: number = OPENING.runMon
   let stallMonth: number | null = null;
   let firstQuick: number | null = null;
   let firstQuickMonth: number | null = null;
+  let stage4Month: number | null = null;
   const apply = (a: Action): boolean => {
     const r = applyAction(s, a);
     if (!r.ok) return false;
@@ -210,9 +232,10 @@ export function playM1(bot: M1Bot, seed: string, months: number = OPENING.runMon
     if (s.cashCents < 0 && !s.loan && bot.name !== 'passive') apply({ type: 'borrowFamily' });
     for (const a of bot.decide(s, rng)) apply(a);
     if (!apply({ type: 'endMonth' })) break;
+    if (stage4Month === null && stageOf(s) >= 4) stage4Month = s.month;
     watch?.(s);
   }
-  return { survived: !s.closed, endCashCents: s.cashCents, months: s.month - start, rewards, stallMonth, start, firstQuickMonth };
+  return { survived: !s.closed, endCashCents: s.cashCents, months: s.month - start, rewards, stallMonth, start, firstQuickMonth, stage4Month };
 }
 
 /** Longest stretch without a reward of this size or larger, in months, from the run start. */

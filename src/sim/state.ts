@@ -1,4 +1,4 @@
-import type { Branch, SiteLine } from './branches';
+import type { Branch, SiteLine, StandingOrders } from './branches';
 import { newRegulars, type RegularsState } from './regulars';
 import { newFame, type FameLine, type FameState } from './fame';
 import { newSupply, type SupplyNote, type SupplyState } from './supply';
@@ -21,7 +21,7 @@ import { newCrew, type Crew } from './staff';
 import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
 import { newTricks, type TricksState } from './tricks';
 
-export const RULES_VERSION = 19;
+export const RULES_VERSION = 20;
 
 export interface Stall {
   readonly centre: string;
@@ -108,6 +108,7 @@ export interface GameState {
   readonly branches: readonly Branch[];
   /** Months in a row with a profit. */
   readonly profitStreak: number;
+  readonly orders: StandingOrders;
   readonly rng: RngState;
 }
 
@@ -159,6 +160,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     regulars: newRegulars(),
     branches: [],
     profitStreak: 0,
+    orders: { rushToStaff: false, cardsToManager: false },
     rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state(), rushes: rushRng.state() },
   };
   const first = initTickets(game);

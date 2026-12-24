@@ -26,3 +26,17 @@ test('open a second stall, then switch between sites on a phone', async ({ page 
   for (const b of await sites.getByRole('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   if (info.project.name === 'chromium-phone') await sites.screenshot({ path: '/tmp/sites-phone.png' });
 });
+
+test('at two stalls a coffee shop unit opens, with standing orders for managers', async ({ page }) => {
+  await page.goto('/?at=26&branch');
+  const open = page.getByRole('region', { name: 'Open a second stall' });
+  await open.getByRole('button', { name: /Open at/ }).first().click();
+  const sites = page.getByRole('region', { name: 'Your stalls' });
+  await sites.getByRole('button', { name: /Open at Corner coffee shop/ }).click();
+  const orders = sites.getByRole('group', { name: 'Standing orders for your managers' });
+  await orders.getByRole('checkbox', { name: 'Send Lunch Rushes to the staff' }).check();
+  await expect(orders.getByRole('checkbox', { name: 'Send Lunch Rushes to the staff' })).toBeChecked();
+  await expect(sites.getByRole('button', { name: 'Corner coffee shop' })).toBeVisible();
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  expect(fits).toBe(true);
+});
