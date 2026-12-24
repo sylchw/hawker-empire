@@ -1,3 +1,4 @@
+import { newHygiene, type HygieneNote, type HygieneState } from './hygiene';
 import { MARKET } from '../content/market';
 import { DEFAULT_OFFER, type Offer } from '../content/offer';
 import { SITUATIONS, type SituationId } from '../content/situations';
@@ -16,7 +17,7 @@ import { newCrew, type Crew } from './staff';
 import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
 import { newTricks, type TricksState } from './tricks';
 
-export const RULES_VERSION = 6;
+export const RULES_VERSION = 7;
 
 export interface Stall {
   readonly centre: string;
@@ -53,6 +54,8 @@ export interface MonthReport {
   readonly effects: readonly ActiveEffect[];
   /** Rival moves that were in effect this month. */
   readonly rivalNotes: readonly string[];
+  /** Inspection, points and suspension this month; absent in reports from before hygiene. */
+  readonly hygiene?: HygieneNote;
 }
 
 export interface GameState {
@@ -85,6 +88,7 @@ export interface GameState {
   readonly recipe: RecipeState;
   readonly rivals: RivalsState;
   readonly tickets: TicketState;
+  readonly hygiene: HygieneState;
   readonly rng: RngState;
 }
 
@@ -129,6 +133,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     rivals: newRivals(s.startYear, goingRateCents(month), rivalRng),
     rush: newRushState(situation, rushRng),
     tickets: EMPTY_TICKETS,
+    hygiene: newHygiene(),
     rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state(), rushes: rushRng.state() },
   };
   const first = initTickets(game);

@@ -96,6 +96,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'staff.news.dismissed': 'You let your assistant go. The counter is yours alone again.',
   'staff.news.ownerTired': 'You are exhausted from cooking alone, and customers can tell.',
   'reward.hired': 'You hired help',
+  'reward.hygieneUpgrade': 'A cleaner stall',
 
   'centre.cbdFoodCentre': 'Market Street Food Centre',
   'centre.estateMarket': 'Block 22 Market',

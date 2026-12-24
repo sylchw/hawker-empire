@@ -14,6 +14,8 @@ export interface LedgerInput {
   readonly utilityCostPct: number;
   /** Portion and ingredient quality, 100 = normal portion, standard ingredients. */
   readonly offerCostPct?: number;
+  /** Extra cleaning spend, or savings from cutting back. */
+  readonly cleaningCents?: number;
 }
 
 export interface Ledger {
@@ -74,7 +76,7 @@ export function computeLedger(i: LedgerInput): Ledger {
   const revenueCents = i.plates * i.priceCents;
   const ingredientsCents = i.plates * ingredientPerPlate;
   const utilitiesCents = divRound(atLevel(COSTS.utilityFixedCents, i.year) * i.utilityCostPct, 100) + i.plates * utilityPerPlateCents;
-  const serviceCents = atLevel(COSTS.serviceCents, i.year);
+  const serviceCents = Math.max(0, atLevel(COSTS.serviceCents, i.year) + (i.cleaningCents ?? 0));
   const otherCents = atLevel(COSTS.otherCents, i.year);
   const profitCents = revenueCents - ingredientsCents - i.staffWagesCents - utilitiesCents - i.rentCents - serviceCents - otherCents;
   const familyCents = atLevel(COSTS.familyLivingCents, i.year);

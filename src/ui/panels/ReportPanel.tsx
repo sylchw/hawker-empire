@@ -4,6 +4,7 @@ import { eventById } from '../../sim/events';
 import type { Reason } from '../../sim/ledger';
 import { formatCash } from '../format';
 import { recallLines } from '../recall';
+import { HygienePanel } from './HygienePanel';
 import { ComingUp, TicketTools } from './Tickets';
 import type { PanelProps } from './types';
 import './report.css';
@@ -30,6 +31,7 @@ export function ReportPanel(props: PanelProps) {
     <>
       <ComingUp state={props.model.state} />
       <Report {...props} />
+      <HygienePanel {...props} />
       <TicketTools {...props} />
     </>
   );
@@ -66,6 +68,11 @@ function Report({ model, dispatch }: PanelProps) {
         </>
       )}
       {events.length > 0 && <p>{fill(T.events, { list: events.join(', ') })}</p>}
+      {r.hygiene?.suspendedDays ? (
+        <p class="report-warning">{UI_TEXT.hygiene.suspended.replace('{days}', String(r.hygiene.suspendedDays))}</p>
+      ) : r.hygiene?.inspected ? (
+        <p>{r.hygiene.points > 0 ? UI_TEXT.hygiene.inspectedPoints.replace('{points}', String(r.hygiene.points)) : UI_TEXT.hygiene.inspectedClean}</p>
+      ) : null}
       {recalls.map((line) => (
         <p key={line} class="report-recall">{line}</p>
       ))}

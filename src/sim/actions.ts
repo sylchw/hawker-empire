@@ -4,6 +4,8 @@ import { updateBests } from './bests';
 import { FINAL_MONTH, yearOf } from './calendar';
 import { applyBidding, renewLease } from './biddingActions';
 import { choose, eventById, modifiersAt, startMonth } from './events';
+import { HYGIENE } from '../content/hygiene';
+import { applyHygiene, cleaningCostCents, stepHygiene, type HygieneAction } from './hygiene';
 import { computeLedger, topReasons } from './ledger';
 import { applyOpening, fairTender, type OpeningAction } from './opening';
 import { applyRush, offerRush, type RushAction } from './lunchRush';
@@ -38,7 +40,8 @@ export type Action =
   | RushAction
   | TrickAction
   | OpeningAction
-  | { readonly type: 'borrowFamily' };
+  | { readonly type: 'borrowFamily' }
+  | HygieneAction;
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -60,6 +63,10 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'setQuality':
       if (!QUALITIES.includes(action.quality)) return { ok: false, error: 'bad-quality' };
       return { ok: true, state: { ...state, offer: { ...state.offer, quality: action.quality } }, rewards: [] };
+    case 'setCleaning':
+    case 'buyHygieneEquipment':
+    case 'hygieneCourse':
+      return applyHygiene(state, action);
     case 'hire': {
       const r = hire(state, action.candidateId);
       return r.ok ? { ok: true, state: r.state, rewards: [{ size: 'small', reason: 'reward.hired' }] } : r;
@@ -125,7 +132,12 @@ function endMonth(state: GameState): ActionResult {
     ingredientCostPct: divRound(mods.ingredientCostPct * trickIngredientPct(state, d ? isQuiet(d.sold, d.capacity) : false), 100),
     offerCostPct: offerCostPct(state.offer),
     utilityCostPct: mods.utilityCostPct,
+    cleaningCents: state.stall ? cleaningCostCents(state.hygiene) : 0,
   });
+  const fatigue = Math.max(state.crew.ownerFatigue, state.crew.assistant ? state.crew.assistant.fatigue : 0);
+  const hygieneStep = d
+    ? stepHygiene(state.hygiene, { seed: state.seed, month: state.month, busyPct: d.capacity > 0 ? divRound(d.sold * 100, d.capacity) : 0, fatigue })
+    : { hygiene: state.hygiene, note: { inspected: false, points: 0, suspendedDays: 0, levelChange: 0 } };
   const repay = state.loan && state.month >= state.loan.fromMonth ? Math.min(state.loan.owedCents, COSTS.familyLoanRepayCents) : 0;
   const cashAfterCents = state.cashCents + ledger.leftCents + mods.cashCents - repay;
   const loan = state.loan ? { ...state.loan, owedCents: state.loan.owedCents - repay } : null;
@@ -138,7 +150,7 @@ function endMonth(state: GameState): ActionResult {
     unserved: d ? d.unserved : 0,
     walkedAway: d ? d.walkedAway : 0,
     queueOverPct: d ? d.queueOverPct : 0,
-    reputationChange: (d ? d.reputationChange : 0) + mods.reputation,
+    reputationChange: (d ? d.reputationChange : 0) + mods.reputation + (hygieneStep.note.suspendedDays > 0 ? HYGIENE.suspendReputation : 0),
     revenueCents: ledger.revenueCents,
     costCents: ledger.revenueCents - ledger.profitCents,
     profitCents: ledger.profitCents,
@@ -148,6 +160,7 @@ function endMonth(state: GameState): ActionResult {
     cashAfterCents,
     effects: mods.sources,
     rivalNotes: state.rivals.notes,
+    hygiene: hygieneStep.note,
   };
   const negativeMonths = cashAfterCents < 0 ? state.negativeMonths + 1 : 0;
   const closed = negativeMonths > COSTS.cashWarningMonths;
@@ -194,6 +207,7 @@ function endMonth(state: GameState): ActionResult {
     rivals: step.rivals,
     knowHow: trickStep.knowHow,
     tricks: trickStep.tricks,
+    hygiene: hygieneStep.hygiene,
     rng: { ...state.rng, tricks: trickStep.tricksRng.state(), customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
   const improved = state.lastReport !== null && report.profitCents > state.lastReport.profitCents;

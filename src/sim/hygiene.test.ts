@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { HYGIENE } from '../content/hygiene';
+import { monthIndex } from './calendar';
+import { gradeOf, hygieneAppealPct, newHygiene, openDaysPct, pointsInWindow, stepHygiene, type HygieneState } from './hygiene';
+
+const m = (month: number, over: Partial<{ busyPct: number; fatigue: number }> = {}) => ({ seed: 'h', month, busyPct: 50, fatigue: 0, ...over });
+const jan15 = monthIndex(2015, 1);
+
+describe('hygiene', () => {
+  it('rises with thorough cleaning, equipment and the course, and falls when busy and tired', () => {
+    const clean = stepHygiene({ ...newHygiene(), cleaning: 'thorough', equipment: true, course: true }, m(jan15)).hygiene;
+    expect(clean.level).toBe(HYGIENE.startLevel + 4 + 2 + 1);
+    const worn = stepHygiene({ ...newHygiene(), cleaning: 'light' }, m(jan15, { busyPct: 100, fatigue: 100 })).hygiene;
+    expect(worn.level).toBe(HYGIENE.startLevel - 3 - 1 - 4);
+  });
+
+  it('gives 0, 4 or 6 points by level when an inspector calls', () => {
+    const seen = new Set<number>();
+    for (const level of [90, 60, 30]) {
+      for (let k = 0; k < 40; k++) {
+        const r = stepHygiene({ ...newHygiene(), level }, m(jan15 + k)).note;
+        if (r.inspected) seen.add(r.points);
+      }
+    }
+    expect([...seen].sort((a, b) => a - b)).toEqual([0, 4, 6]);
+  });
+
+  it('counts points only from the last twelve months', () => {
+    const h: HygieneState = { ...newHygiene(), points: [{ month: jan15, points: 6 }, { month: jan15 + 11, points: 4 }] };
+    expect(pointsInWindow(h, jan15 + 11)).toBe(10);
+    expect(pointsInWindow(h, jan15 + 12)).toBe(4);
+  });
+
+  it('suspends the stall for one to three days at 12 points within 12 months, then trust recovers slowly', () => {
+    const month = jan15 + 30;
+    const visitMonths = Array.from({ length: 120 }, (_, k) => jan15 + k).filter((x) => stepHygiene({ ...newHygiene(), level: 30 }, m(x)).note.inspected);
+    const at = visitMonths.find((x) => x > month)!;
+    const h: HygieneState = { ...newHygiene(), level: 30, points: [{ month: at - 11, points: 6 }] };
+    const r = stepHygiene(h, m(at));
+    expect(r.note.points).toBe(6);
+    expect(r.note.suspendedDays).toBeGreaterThanOrEqual(1);
+    expect(r.note.suspendedDays).toBeLessThanOrEqual(3);
+    expect(r.hygiene.points).toEqual([]);
+    expect(openDaysPct(r.hygiene)).toBeLessThan(100);
+    expect(r.hygiene.trustPct).toBe(80);
+    const later = stepHygiene(r.hygiene, m(at + 1)).hygiene;
+    expect(later.suspendDays).toBe(0);
+    expect(later.trustPct).toBe(84);
+    expect(hygieneAppealPct(later)).toBeLessThan(hygieneAppealPct({ ...later, trustPct: 100 }));
+  });
+
+  it('does not suspend when the earlier points have aged out', () => {
+    const visit = Array.from({ length: 120 }, (_, k) => jan15 + 13 + k).find((x) => stepHygiene({ ...newHygiene(), level: 30 }, m(x)).note.inspected)!;
+    const r = stepHygiene({ ...newHygiene(), level: 30, points: [{ month: visit - 12, points: 6 }] }, m(visit));
+    expect(r.note.suspendedDays).toBe(0);
+  });
+
+  it('shows grades A to D only from April 1998', () => {
+    expect(gradeOf(90, monthIndex(1998, 3))).toBeNull();
+    expect([90, 75, 55, 20].map((l) => gradeOf(l, monthIndex(1998, 4)))).toEqual(['A', 'B', 'C', 'D']);
+  });
+});

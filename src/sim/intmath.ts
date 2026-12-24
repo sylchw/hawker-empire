@@ -42,3 +42,10 @@ export function lookup(curve: Curve, x: number): number {
   }
   return last[1];
 }
+
+/** FNV-1a: a fixed number from a string, for rolls that must not draw from a stream. */
+export function hashText(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return h;
+}
