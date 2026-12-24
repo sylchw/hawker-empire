@@ -3,6 +3,7 @@ import { OPENING } from '../content/opening';
 import { text } from '../content/strings';
 import { GAME_TITLE, UI_TEXT } from '../content/text';
 import { DISHES } from '../content/dishes';
+import { ScrapbookLooks } from './ScrapbookLooks';
 import './title.css';
 
 const T = UI_TEXT.title;
@@ -57,6 +58,7 @@ export function Title({ canContinue, pairings, onContinue, onStart }: Props) {
         ))}
       </div>
       <p class="title-scrapbook">{T.scrapbook.replace('{n}', String(pairings)).replace('{total}', String(DISHES.reduce((n, d) => n + d.pairings.length, 0)))}</p>
+      <ScrapbookLooks />
     </main>
   );
 }

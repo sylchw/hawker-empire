@@ -7,7 +7,14 @@ import { sceneModel } from '../scene/sceneModel';
 import { createStallScene } from '../scene/stallScene';
 import type { GameState } from '../sim/state';
 import { Chits } from './panels/Tickets';
+import { lookColours } from './looks';
+import { loadScrapbook, localStorageStore } from '../platform';
 import './scene.css';
+
+const lookFromBook = () => {
+  const b = loadScrapbook(localStorageStore());
+  return b.ok ? lookColours(b.book) : {};
+};
 
 const WIDE_QUERY = '(min-width: 900px)';
 const MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -28,7 +35,8 @@ export function Scene({ game, ticker, children, chits = true }: Props) {
   const [width, setWidth] = useState(sceneWidth);
   const canvas = useRef<HTMLCanvasElement>(null);
   const demo = useMemo(() => demoFromSearch(window.location.search), []);
-  const model = useMemo(() => sceneModel(demo ?? game, width), [demo, game, width]);
+  const look = useMemo(() => lookFromBook(), []);
+  const model = useMemo(() => ({ ...sceneModel(demo ?? game, width), look }), [demo, game, width, look]);
   const modelRef = useRef(model);
   modelRef.current = model;
 

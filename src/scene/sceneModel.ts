@@ -20,6 +20,8 @@ export interface SceneModel {
   readonly dish: string;
   /** A hired assistant stands beside the cook. */
   readonly helper: boolean;
+  /** Scrapbook looks in use, as colours: cosmetic, never part of the game state. */
+  readonly look?: { readonly sign?: string; readonly apron?: string; readonly cat?: string };
 }
 
 const QUIET_BELOW = 0.25;

@@ -170,6 +170,12 @@ export function createStallScene(canvas: HTMLCanvasElement, reducedMotion: () =>
       const stall = stalls[model.dish] ?? stalls.chickenRice!;
       const dish = dishes[model.dish] ?? dishes.chickenRice!;
       spr(stall, STALL_X, STALL_Y);
+      if (model.look?.sign) {
+        ctx.fillStyle = model.look.sign;
+        ctx.fillRect(STALL_X + 22, STALL_Y + 2, 20, 4);
+        ctx.fillStyle = '#FFF4DC';
+        ctx.fillRect(STALL_X + 24, STALL_Y + 3, 16, 2);
+      }
       if (model.helper) {
         const helper = cookIdle[(Math.floor(tick / 3) + 1) % cookIdle.length];
         if (helper) spr(helper, STALL_X + 14, COUNTER_Y - 18, 18);
@@ -178,8 +184,21 @@ export function createStallScene(canvas: HTMLCanvasElement, reducedMotion: () =>
       const beat = model.cook === 'cooking' ? Math.floor(tick / (3 - model.cookPace)) : Math.floor(tick / 3);
       const cook = cookFrames[beat % cookFrames.length];
       if (cook) spr(cook, STALL_X + 34, COUNTER_Y - 18, 18);
+      if (model.look?.apron) {
+        ctx.fillStyle = model.look.apron;
+        ctx.fillRect(STALL_X + 40, COUNTER_Y - 7, 6, 7);
+      }
       ctx.drawImage(sheet.canvas, stall.x, stall.y + 48, stall.w, 12, STALL_X, COUNTER_Y, stall.w, 12);
       spr(dish, STALL_X + 14, COUNTER_Y - 15);
+      if (model.look?.cat) {
+        // The stall cat sits by the counter: body, head and two ears.
+        ctx.fillStyle = model.look.cat;
+        ctx.fillRect(STALL_X + 2, COUNTER_Y + 8, 7, 4);
+        ctx.fillRect(STALL_X + 8, COUNTER_Y + 5, 4, 4);
+        ctx.fillRect(STALL_X + 8, COUNTER_Y + 4, 1, 1);
+        ctx.fillRect(STALL_X + 11, COUNTER_Y + 4, 1, 1);
+        ctx.fillRect(STALL_X + 1, COUNTER_Y + 7, 1, 3);
+      }
       if (model.steam) {
         ctx.globalAlpha = 0.85;
         const s = steam[Math.floor(tick / 2) % 3];

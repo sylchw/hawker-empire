@@ -2,7 +2,7 @@ import { SAVE_TEXT } from '../content/saveText';
 import type { KeyValueStore } from './store';
 
 export const SCRAPBOOK_KEY = 'he.scrapbook';
-export const SCRAPBOOK_VERSION = 1;
+export const SCRAPBOOK_VERSION = 2;
 
 export interface ScrapbookPhoto {
   readonly id: string;
@@ -16,9 +16,30 @@ export interface Scrapbook {
   readonly medals: readonly string[];
   readonly photos: readonly ScrapbookPhoto[];
   readonly runsFinished: number;
+  /** History pages: sourced events lived through, by event id. */
+  readonly pages: readonly string[];
+  /** Regulars whose gift you received, by id. */
+  readonly regulars: readonly string[];
+  /** Ending titles reached, by id. */
+  readonly endings: readonly string[];
+  /** Looks chosen from those unlocked, by slot: sign, apron, cat. */
+  readonly looks: Readonly<Record<string, string>>;
 }
 
-export const emptyScrapbook = (): Scrapbook => ({ version: SCRAPBOOK_VERSION, pairingsFound: [], medals: [], photos: [], runsFinished: 0 });
+export const emptyScrapbook = (): Scrapbook => ({ version: SCRAPBOOK_VERSION, pairingsFound: [], medals: [], photos: [], runsFinished: 0, pages: [], regulars: [], endings: [], looks: {} });
+
+/** Adds any new entries; idempotent. */
+export function addEntries(book: Scrapbook, kind: 'pages' | 'regulars' | 'endings' | 'medals' | 'pairingsFound', ids: readonly string[]): Scrapbook {
+  const fresh = ids.filter((id) => !book[kind].includes(id));
+  return fresh.length === 0 ? book : { ...book, [kind]: sortedUnique([...book[kind], ...fresh]) };
+}
+
+export const chooseLook = (book: Scrapbook, slot: string, look: string | null): Scrapbook => {
+  const looks = { ...book.looks };
+  if (look === null) delete looks[slot];
+  else looks[slot] = look;
+  return { ...book, looks };
+};
 
 const sortedUnique = (items: readonly string[]): string[] => [...new Set(items)].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 
@@ -50,6 +71,10 @@ export function mergeScrapbooks(a: Scrapbook, b: Scrapbook): Scrapbook {
     medals: sortedUnique([...a.medals, ...b.medals]),
     photos: sortPhotos([...photos.values()]),
     runsFinished: Math.max(a.runsFinished, b.runsFinished),
+    pages: sortedUnique([...a.pages, ...b.pages]),
+    regulars: sortedUnique([...a.regulars, ...b.regulars]),
+    endings: sortedUnique([...a.endings, ...b.endings]),
+    looks: { ...b.looks, ...a.looks },
   };
 }
 
@@ -67,9 +92,14 @@ export function parseScrapbook(value: unknown): Scrapbook | null {
   const photos = o['photos'];
   const pairings = o['pairingsFound'];
   const medals = o['medals'];
-  if (o['version'] !== SCRAPBOOK_VERSION || !isStrings(pairings) || !isStrings(medals)) return null;
+  if ((o['version'] !== 1 && o['version'] !== SCRAPBOOK_VERSION) || !isStrings(pairings) || !isStrings(medals)) return null;
   if (!Array.isArray(photos) || !photos.every(isPhoto) || !Number.isSafeInteger(runs) || (runs as number) < 0) return null;
-  return { version: SCRAPBOOK_VERSION, pairingsFound: sortedUnique(pairings), medals: sortedUnique(medals), photos: sortPhotos(photos), runsFinished: runs as number };
+  // Version 1 scrapbooks gain empty pages, regulars, endings and looks.
+  const list = (k: string): string[] => (isStrings(o[k]) ? sortedUnique(o[k] as string[]) : []);
+  const looksIn = o['looks'];
+  const looks: Record<string, string> = {};
+  if (typeof looksIn === 'object' && looksIn !== null) for (const [k, v] of Object.entries(looksIn)) if (typeof v === 'string') looks[k] = v;
+  return { version: SCRAPBOOK_VERSION, pairingsFound: sortedUnique(pairings), medals: sortedUnique(medals), photos: sortPhotos(photos), runsFinished: runs as number, pages: list('pages'), regulars: list('regulars'), endings: list('endings'), looks };
 }
 
 export type ScrapbookLoad = { readonly ok: true; readonly book: Scrapbook } | { readonly ok: false; readonly error: string };

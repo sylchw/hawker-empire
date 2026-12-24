@@ -2,6 +2,7 @@ import { addPairing, deleteGame, loadGame, loadScrapbook, localStorageStore, sav
 import { FINAL_MONTH } from '../sim/calendar';
 import { withBaselineAssistant } from '../sim/staff';
 import { decisionsFromQuery } from './demoDecisions';
+import { recordRun } from './scrapbookRecord';
 import { dispatch, enqueue, fromRun, newModel, runOf, type GameModel } from './game';
 
 const SLOT = 1;
@@ -45,7 +46,7 @@ export function startGame(search: string, store: KeyValueStore = localStorageSto
 export function autosave(prev: GameModel, next: GameModel, store: KeyValueStore = localStorageStore()): void {
   if (next.actions.length === prev.actions.length) return;
   saveAfterMonth(store, SLOT, runOf(next), next.state, Date.now());
-  recordPairings(store, next.state.recipe.pairingsFound);
+  recordRun(store, prev.state, next.state);
 }
 
 /** Adds pairings found in this run to the scrapbook, which outlives runs. */

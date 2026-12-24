@@ -96,3 +96,22 @@
   margin: 0 0 12px;
   padding-left: 20px;
 }
+
+.title-looks ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.title-looks button {
+  min-height: 44px;
+  padding: 4px 10px;
+}
+
+.title-looks span {
+  opacity: 0.75;
+  font-size: 0.9rem;
+}
