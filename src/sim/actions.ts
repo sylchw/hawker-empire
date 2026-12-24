@@ -5,8 +5,9 @@ import { FINAL_MONTH, yearOf } from './calendar';
 import { applyBidding, renewLease } from './biddingActions';
 import { choose, eventById, modifiersAt, startMonth } from './events';
 import { HYGIENE } from '../content/hygiene';
+import { fameLines, stepFame } from './fame';
 import { applySupply, backupCostCents, stepSupply, supplyCostPct, supplyDemandPct, supplyNote, type SupplyAction } from './supply';
-import { applyHygiene, cleaningCostCents, stepHygiene, type HygieneAction } from './hygiene';
+import { applyHygiene, cleaningCostCents, shownGrade, stepHygiene, type HygieneAction } from './hygiene';
 import { computeLedger, topReasons } from './ledger';
 import { applyOpening, fairTender, type OpeningAction } from './opening';
 import { applyRush, offerRush, type RushAction } from './lunchRush';
@@ -181,6 +182,7 @@ function endMonth(state: GameState): ActionResult {
     rivalNotes: state.rivals.notes,
     hygiene: hygieneStep.note,
     supply,
+    fame: fameLines(state.fame, state.month),
   };
   const negativeMonths = cashAfterCents < 0 ? state.negativeMonths + 1 : 0;
   const closed = negativeMonths > COSTS.cashWarningMonths;
@@ -229,6 +231,7 @@ function endMonth(state: GameState): ActionResult {
     tricks: trickStep.tricks,
     hygiene: hygieneStep.hygiene,
     supply: stepSupply(state.supply, nextMonth),
+    fame: state.stall ? stepFame(state.fame, { seed: state.seed, month: state.month, reputation: state.reputation, eventFame: mods.fame, grade: shownGrade(state.hygiene, state.month) }) : state.fame,
     rng: { ...state.rng, tricks: trickStep.tricksRng.state(), customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
   const improved = state.lastReport !== null && report.profitCents > state.lastReport.profitCents;

@@ -188,6 +188,8 @@ export const UI_TEXT = {
     },
     events: 'Events this month: {list}',
     recall: 'This goes back to {date}, when you chose: {choice}.',
+    fame: 'Fame this month: {list}',
+    fameChannels: { wordOfMouth: 'Word of mouth', blog: 'Food blogs', star: 'Star guide', lostStar: 'Lost star', video: 'Short video gone viral' },
     warning: 'Cash is below zero. {months} of 3 warning months used.',
     loan: 'Borrow $5,000 from family (once)',
     owed: 'Still owed to family: {owed}. You repay $250 a month.',

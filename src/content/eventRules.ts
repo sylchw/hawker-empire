@@ -7,6 +7,4 @@ export const EVENT_RULES = {
   /** A random card is retired once it has come up this many times in one run. */
   maxPerRun: 4,
   newsKept: 5,
-  /** Extra demand per point of event fame, until the fame system in T2.13. */
-  famePct: 5,
 } as const;
