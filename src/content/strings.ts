@@ -1,9 +1,17 @@
+import { CARDS_A_STRINGS } from './cardsAStrings';
+import { CARDS_B_STRINGS } from './cardsBStrings';
+import { CARDS_C_STRINGS } from './cardsCStrings';
+import { CARDS_D_STRINGS } from './cardsDStrings';
 import { EVENT_2015_STRINGS } from './events2015Strings';
 import { TRICK_STRINGS } from './tricks';
 
 export const STRINGS: Readonly<Record<string, string>> = {
   ...TRICK_STRINGS,
   ...EVENT_2015_STRINGS,
+  ...CARDS_A_STRINGS,
+  ...CARDS_B_STRINGS,
+  ...CARDS_C_STRINGS,
+  ...CARDS_D_STRINGS,
   'era.streets': 'Street hawking',
   'era.centres': 'The new hawker centres',
   'era.bids': 'Bids and crises',

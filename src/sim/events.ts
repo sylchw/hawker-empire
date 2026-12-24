@@ -85,7 +85,7 @@ export function modifiersAt(ev: EventState, month: number): MonthModifiers {
   const live = ev.active.filter((a) => a.fromMonth <= month && month < a.toMonth);
   const sum = (t: EffectTarget) => live.filter((a) => a.target === t).reduce((s, a) => s + a.amount, 0);
   return {
-    demandPct: clamp(100 + sum('demandPct'), 0, 400),
+    demandPct: clamp(100 + sum('demandPct') + sum('fame') * EVENT_RULES.famePct, 0, 400),
     ingredientCostPct: clamp(100 + sum('ingredientCostPct'), 10, 400),
     utilityCostPct: clamp(100 + sum('utilityCostPct'), 10, 400),
     rentCents: sum('rentCents'),

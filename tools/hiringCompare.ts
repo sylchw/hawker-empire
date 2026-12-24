@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { playGame, type GameOutcome } from './balanceRunner.ts';
 import { hiringBots } from './hiringBots.ts';
+import type { GameState } from '../src/sim/state';
 
 export interface HiringRow {
   readonly bot: string;
@@ -11,12 +12,15 @@ export interface HiringRow {
   readonly p90Cents: number;
 }
 
+const noRandomCards = (s: GameState): GameState => ({ ...s, events: { ...s.events, deck: [], nextRandomMonth: Number.MAX_SAFE_INTEGER } });
+
 const at = (sorted: readonly number[], pct: number) => sorted[Math.min(sorted.length - 1, Math.floor((sorted.length * pct) / 100))]!;
 
 export function compareHiring(games: number, months = 24): HiringRow[] {
   return hiringBots.map((bot) => {
     const outcomes: GameOutcome[] = [];
-    for (let i = 0; i < games; i++) outcomes.push(playGame(bot, '2015', `hiring-${i}`, months));
+    // Random cards are left out so the spread measures hiring timing, not which cards were drawn.
+    for (let i = 0; i < games; i++) outcomes.push(playGame(bot, '2015', `hiring-${i}`, months, undefined, noRandomCards));
     const cash = outcomes.map((o) => o.endCashCents).sort((a, b) => a - b);
     return {
       bot: bot.name,

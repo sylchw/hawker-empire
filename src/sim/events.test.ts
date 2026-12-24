@@ -76,20 +76,31 @@ describe('event engine', () => {
     expect(notes).toBeGreaterThan(0);
   });
 
-  it('never repeats a random card before the deck is used up', () => {
-    const deckSize = EVENTS.filter((e) => e.kind === 'random').length;
+  it('never repeats a random card before every other eligible card has been seen', () => {
+    let reshuffles = 0;
     for (let i = 0; i < 30; i++) {
       const rng = new Stream(seedStream(`deck-${i}`, 'events'));
       const chooser: Chooser = (_s, _e, ids) => ids[rng.below(ids.length)]!;
-      const s = advanceTo(newGame('2015', `deck-${i}`), monthIndex(2026, 12), chooser);
-      const draws = s.events.history.filter((o) => eventById(o.eventId).kind === 'random').map((o) => o.eventId);
-      expect(draws.length).toBeGreaterThanOrEqual(deckSize * 2);
-      for (let start = 0; start < draws.length; start += deckSize) {
-        const cycle = draws.slice(start, start + deckSize);
-        expect(new Set(cycle).size).toBe(cycle.length);
+      // The long 1965 run draws enough cards to go through the deck more than once.
+      let s = newGame('1965', `deck-${i}`);
+      let lastRandom = '';
+      while (s.month < monthIndex(2026, 12)) {
+        const deck = s.events.deck;
+        const next = playMonth(s, chooser).state;
+        const drawn = next.events.pending.map((p) => p.eventId).filter((id) => eventById(id).kind === 'random');
+        for (const id of drawn) {
+          expect(id).not.toBe(lastRandom);
+          lastRandom = id;
+          if (deck.includes(id)) continue;
+          // A card from a fresh deck: nothing left in the old deck could have been drawn.
+          reshuffles++;
+          const ctx = { situation: '1965' as const, month: s.month + 1, stage: 'stall' as const };
+          expect(deck.filter((d) => eligible(eventById(d), next.events, ctx))).toEqual([]);
+        }
+        s = next;
       }
-      for (let k = 1; k < draws.length; k++) expect(draws[k]).not.toBe(draws[k - 1]);
     }
+    expect(reshuffles).toBeGreaterThan(30);
   });
 
   it('spaces random cards four to eight months apart, with at most two running', () => {

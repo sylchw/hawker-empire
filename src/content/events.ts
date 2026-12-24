@@ -1,3 +1,7 @@
+import { CARDS_A } from './cardsA';
+import { CARDS_B } from './cardsB';
+import { CARDS_C } from './cardsC';
+import { CARDS_D } from './cardsD';
 import { EVENTS_2015 } from './events2015';
 import type { EventDef } from './types';
 
@@ -54,4 +58,8 @@ export const EVENTS: readonly EventDef[] = [
     ],
   },
   ...EVENTS_2015,
+  ...CARDS_A,
+  ...CARDS_B,
+  ...CARDS_C,
+  ...CARDS_D,
 ];

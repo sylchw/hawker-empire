@@ -1,3 +1,4 @@
+import { eventById } from './events';
 import { describe, expect, it } from 'vitest';
 import { applyAction } from './actions';
 import { firstTrickAnswer } from './tricks';
@@ -103,6 +104,12 @@ describe('running out of money', () => {
         const d = applyAction(state, { type: 'rush', mode: 'delegate', taps: [] });
         if (!d.ok) throw new Error(d.error);
         state = d.state;
+      }
+      while (state.events.pending.length > 0) {
+        const e = state.events.pending[0]!;
+        const c = applyAction(state, { type: 'choose', eventId: e.eventId, choiceId: eventById(e.eventId).choices[0]!.id });
+        if (!c.ok) throw new Error(c.error);
+        state = c.state;
       }
       if (state.tricks.offer) {
         const p = applyAction(state, firstTrickAnswer(state));
