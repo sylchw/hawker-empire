@@ -67,13 +67,17 @@
     animation: none;
   }
 
-  .sheet-choices {
+  .sheet-choices:not(.stacked) {
     flex-direction: row;
   }
 
-  .sheet-choice {
+  .sheet-choices:not(.stacked) .sheet-choice {
     flex: 1;
   }
+}
+
+.sheet-choices.stacked .sheet-choice {
+  text-align: left;
 }
 
 @media (prefers-reduced-motion: reduce) {

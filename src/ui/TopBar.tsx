@@ -12,12 +12,14 @@ interface TopBarProps {
   state: GameState;
   speed: Speed;
   onSpeed: (speed: Speed) => void;
+  /** Draws the eye to 1× until the player first starts the clock. */
+  nudge?: boolean;
 }
 
 /** Month ends left before the business closes, counting the coming one. */
 export const closesIn = (state: GameState): number => COSTS.cashWarningMonths + 1 - state.negativeMonths;
 
-export function TopBar({ state, speed, onSpeed }: TopBarProps) {
+export function TopBar({ state, speed, onSpeed, nudge = false }: TopBarProps) {
   return (
     <header class="topbar">
       <h1 class="topbar-title">{GAME_TITLE}</h1>
@@ -43,7 +45,7 @@ export function TopBar({ state, speed, onSpeed }: TopBarProps) {
           <button
             type="button"
             key={s}
-            class="clock-button"
+            class={nudge && s === 1 ? 'clock-button nudge' : 'clock-button'}
             aria-pressed={speed === s}
             title={`${speeds[s].label} (${speeds[s].key})`}
             onClick={() => onSpeed(s)}

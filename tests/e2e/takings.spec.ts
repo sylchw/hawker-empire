@@ -40,6 +40,7 @@ test('the bid sheet at the end of the fair also waits for the tally', async ({ p
   await page.goto('/');
   await page.getByRole('button', { name: /2015 Going Viral/ }).click();
   await page.getByRole('button', { name: /Chicken rice/ }).click();
+  await page.getByRole('group', { name: 'Game speed' }).getByRole('button', { name: '1×', exact: true }).click();
   const layer = page.getByTestId('fx-layer');
   const bid = page.getByRole('dialog', { name: 'Bid for a stall' });
   for (let i = 0; i < 700 && !(await bid.isVisible()); i++) {

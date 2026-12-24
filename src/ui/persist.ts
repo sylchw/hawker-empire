@@ -60,9 +60,9 @@ export function pairingCount(store: KeyValueStore = localStorageStore()): number
   return book.ok ? book.book.pairingsFound.length : 0;
 }
 
-/** A fresh run at the fair with the chosen dish, clock running at 1x. */
+/** A fresh run at the fair with the chosen dish, paused until the player presses 1x. */
 export function startOpening(dish: string, seed: string, store: KeyValueStore = localStorageStore()): Start {
   deleteGame(store, SLOT);
   const opened = dispatch(newModel(seed), { type: 'openRun', dish });
-  return { model: { ...opened, speed: 1, lastRun: 1 }, resume: null };
+  return { model: { ...opened, speed: 'paused', lastRun: 1 }, resume: null };
 }

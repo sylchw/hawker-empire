@@ -37,6 +37,7 @@ test('title to summary: first coin, first dish score, and a full 24-month run', 
   await expect(page.getByRole('button', { name: /1965 Pushcart/ })).toBeDisabled();
   await page.getByRole('button', { name: /2015 Going Viral/ }).click();
   await page.getByRole('button', { name: /Chicken rice/ }).click();
+  await page.getByRole('group', { name: 'Game speed' }).getByRole('button', { name: '1×', exact: true }).click();
   let elapsed = 0;
 
   const fx = page.getByTestId('fx-layer');

@@ -15,6 +15,7 @@ test('starting a new run asks first, and the scrapbook survives either way', asy
   );
   await page.goto('/');
   await startFresh(page);
+  await page.getByRole('group', { name: 'Game speed' }).getByRole('button', { name: '1×', exact: true }).click();
   for (let i = 0; i < 50; i++) {
     const sheet = page.getByRole('dialog');
     if (await sheet.isVisible()) await sheet.getByRole('button').first().click();

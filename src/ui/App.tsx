@@ -34,6 +34,8 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
     autosave,
     () => fx.holdsClock() || overRef.current || practiceRef.current,
   );
+  const [started, setStarted] = useState(false);
+  if (!started && model.speed !== 'paused') setStarted(true);
   const over = runOver(model.state) && !keepGoing;
   overRef.current = over;
   const monthsIn = model.state.month - startMonthOf(model.state);
@@ -93,7 +95,7 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
   return (
     <>
       <div class="shell" ref={shell} data-tab={tab}>
-        <TopBar state={model.state} speed={model.speed} onSpeed={setSpeed} />
+        <TopBar state={model.state} speed={model.speed} onSpeed={setSpeed} nudge={!started && model.pending.length === 0} />
         <Tabs active={tab} onSelect={setTab} />
         <Scene game={model.state} ticker={ticker}>
           <FxToggles controller={fx} />

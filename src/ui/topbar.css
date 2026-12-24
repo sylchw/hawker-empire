@@ -116,3 +116,21 @@
   font-weight: 700;
   text-align: center;
 }
+
+.clock-button.nudge {
+  outline: 3px solid var(--yolk);
+  outline-offset: 2px;
+  animation: nudge 1.2s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  50% {
+    outline-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-button.nudge {
+    animation: none;
+  }
+}

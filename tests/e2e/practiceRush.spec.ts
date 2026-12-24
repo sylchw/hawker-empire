@@ -4,6 +4,7 @@ async function choose(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: /2015 Going Viral/ }).click();
   await page.getByRole('button', { name: /Chicken rice/ }).click();
+  await page.getByRole('group', { name: 'Game speed' }).getByRole('button', { name: '1×', exact: true }).click();
 }
 
 test('a new player can tap in a practice rush within 45 seconds', async ({ page }) => {
