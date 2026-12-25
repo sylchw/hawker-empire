@@ -90,7 +90,7 @@ export interface Centre {
   readonly lastWinningBidCents: number;
   readonly fromYear: number;
   /** Hawker centre unless set; coffee shops and food courts come at the two-stall limit. */
-  readonly kind?: 'coffeeShop' | 'foodCourt' | 'outlet';
+  readonly kind?: 'coffeeShop' | 'foodCourt' | 'outlet' | 'overseas';
   /** Share of takings the landlord keeps, for food courts. */
   readonly commissionPct?: number;
 }

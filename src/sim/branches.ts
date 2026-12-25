@@ -1,5 +1,7 @@
 import { CENTRES } from '../content/centres';
 import { OUTLETS, SECOND_STALL as S, UNITS } from '../content/growth';
+import { CITIES, OVERSEAS, type City } from '../content/overseas';
+import { hashText } from './intmath';
 import { PRICE_LEVEL } from '../content/eras';
 import { DEFAULT_OFFER } from '../content/offer';
 import type { ActionResult } from './actions';
@@ -23,7 +25,10 @@ export interface Branch {
   readonly leaseEndMonth: number;
   readonly cook: Assistant;
   /** Coffee shop and food court units are run by a hired manager. */
-  readonly kind?: 'coffeeShop' | 'foodCourt' | 'outlet';
+  readonly kind?: 'coffeeShop' | 'foodCourt' | 'outlet' | 'overseas';
+  /** Overseas: the city, and the name it knows you by, separate from home. */
+  readonly city?: string;
+  readonly localReputation?: number;
   /** A franchised outlet: the franchisee runs it and pays you a royalty. */
   readonly franchise?: true;
 }
@@ -41,6 +46,7 @@ export const NO_ORDERS: StandingOrders = { rushToStaff: false, cardsToManager: f
 /** Business stage: 2 for one stall, 3 with a second stall, 4 once a coffee shop or food court opens. */
 export function stageOf(state: GameState): number {
   const b = state.branches ?? [];
+  if (b.some((x) => x.kind === 'overseas')) return 7;
   if (b.some((x) => x.kind === 'outlet')) return 6;
   if (state.kitchen) return 5;
   if (b.some((x) => x.kind)) return 4;
@@ -86,7 +92,7 @@ export function applyUnit(state: GameState, action: UnitAction): ActionResult {
     openedMonth: state.month,
     leaseEndMonth: state.month + S.leaseMonths,
     cook: { id: BASELINE_ASSISTANT.id, hiredMonth: state.month, fatigue: 0, loyalty: 70, warned: false },
-    kind: c.kind!,
+    kind: c.kind as 'coffeeShop' | 'foodCourt',
   };
   return {
     ok: true,
@@ -159,20 +165,27 @@ export function branchMonth(state: GameState, b: Branch): SiteLine {
     crew: { ...state.crew, assistant: { ...b.cook, fatigue: 0 }, ownerFatigue: 0 },
     tricks: { ...state.tricks, owned: [] },
     halal: false,
-    reputation: brandReputation(state),
+    reputation: b.kind === 'overseas' ? (b.localReputation ?? OVERSEAS.startReputation) : brandReputation(state),
+    priceCents: b.city ? divRound(state.priceCents * cityOf(b.city).pricePct, 100) : state.priceCents,
   };
   const customers = new Stream(seedStream(`${state.seed}/branch/${b.centre}/${state.month}`, 'customers'));
   const d = monthDemand(site, customers);
-  const held = b.franchise ? OUTLETS.franchiseQualityPct : Math.min(100, awayQualityPct(b) + kitchenQualityLift(state));
+  const held = b.franchise ? OUTLETS.franchiseQualityPct : divRound(Math.min(100, awayQualityPct(b) + kitchenQualityLift(state)) * overseasPct(state, b), 100);
   const plates = d ? divRound(d.sold * held, 100) : 0;
   const year = yearOf(state.month);
   const helper = monthlyWageCents(BASELINE_ASSISTANT.id, year);
   // A hawker branch has the cook in charge and a helper; a unit has a manager and a helper on a work permit.
   const staff = b.kind ? divRound(UNITS.managerWageCents * lookup(PRICE_LEVEL, year), 100) + divRound(helper * UNITS.helperWagePct, 100) : monthlyWageCents(b.cook.id, year) + helper;
-  const ledger = computeLedger({ year, plates, priceCents: state.priceCents, rentCents: b.rentCents, staffWagesCents: staff, ingredientCostPct: kitchenIngredientPct(state), utilityCostPct: 100 });
+  const city = b.city ? cityOf(b.city) : null;
+  const ledger = computeLedger({ year, plates, priceCents: site.priceCents, rentCents: b.rentCents, staffWagesCents: city ? divRound(staff * city.pricePct, 100) : staff, ingredientCostPct: divRound(kitchenIngredientPct(state) * (city?.supplierPct ?? 100), 100), utilityCostPct: city?.pricePct ?? 100 });
   const commission = divRound(ledger.revenueCents * (CENTRES.find((c) => c.id === b.centre)?.commissionPct ?? 0), 100);
   // A franchise's costs are the franchisee's; you receive the royalty.
   if (b.franchise) return { centre: b.centre, dish: b.dish, plates, revenueCents: ledger.revenueCents, profitCents: divRound(ledger.revenueCents * OUTLETS.royaltyPct, 100) };
+  // Overseas takings and costs are in local money; the profit comes home at this year's rate.
+  if (city) {
+    const fx = currencyPct(state, city.id);
+    return { centre: b.centre, dish: b.dish, plates, revenueCents: divRound(ledger.revenueCents * fx, 100), profitCents: divRound(ledger.profitCents * fx, 100) };
+  }
   return { centre: b.centre, dish: b.dish, plates, revenueCents: ledger.revenueCents, profitCents: ledger.profitCents - commission };
 }
 
@@ -212,4 +225,76 @@ export function openOutlet(state: GameState, action: OutletAction): ActionResult
     state: { ...state, cashCents: state.cashCents + cash, branches: [...(state.branches ?? []), branch] },
     rewards: [{ size: 'big', reason: action.franchise ? 'reward.franchise' : 'reward.outlet' }],
   };
+}
+
+export const cityOf = (id: string): City => CITIES.find((c) => c.id === id)!;
+
+/** This year's exchange rate for a city's money, 100 = as at home; it swings each year within the city's range. */
+export function currencyPct(state: GameState, city: string): number {
+  const c = cityOf(city);
+  return 100 - c.swingPct + (hashText(`${state.seed}/fx/${city}/${yearOf(state.month)}`) % (2 * c.swingPct + 1));
+}
+
+/** How a city takes the dish, times what survives the distance, less drift when only part of the spice mix is shipped. */
+export function overseasPct(state: GameState, b: Branch): number {
+  if (!b.city) return 100;
+  const c = cityOf(b.city);
+  const mix = (state.kitchen?.sharePct ?? 0) >= 100 ? 100 : OVERSEAS.partialMixPct;
+  return divRound(divRound((c.tastes[b.dish] ?? 95) * c.distancePct, 100) * mix, 100);
+}
+
+/** Why a city cannot open, or null when it can. */
+export function overseasBlocker(state: GameState, city: string): string | null {
+  const c = CITIES.find((x) => x.id === city);
+  if (!c || yearOf(state.month) < c.fromYear) return 'bad-city';
+  if (!state.kitchen) return 'need-kitchen';
+  if (!(state.branches ?? []).some((b) => b.kind === 'outlet')) return 'need-outlet';
+  if (state.reputation < OVERSEAS.minReputation) return 'need-name';
+  if ((state.branches ?? []).some((b) => b.city === city && b.centre === c.centre)) return 'already-open';
+  if (state.cashCents < c.setupCents) return 'not-enough-cash';
+  return null;
+}
+
+export type OverseasAction = { readonly type: 'openOverseas'; readonly city: string };
+
+function overseasBranch(state: GameState, city: string, centre: string): Branch {
+  return {
+    centre,
+    dish: state.stall!.dish,
+    rentCents: rentFor(centre, yearOf(state.month)),
+    openedMonth: state.month,
+    leaseEndMonth: state.month + S.leaseMonths,
+    cook: { id: BASELINE_ASSISTANT.id, hiredMonth: state.month, fatigue: 0, loyalty: 70, warned: false },
+    kind: 'overseas',
+    city,
+    localReputation: OVERSEAS.startReputation,
+  };
+}
+
+export function openOverseas(state: GameState, action: OverseasAction): ActionResult {
+  const blocked = overseasBlocker(state, action.city);
+  if (blocked) return { ok: false, error: blocked };
+  const c = cityOf(action.city);
+  return {
+    ok: true,
+    state: { ...state, cashCents: state.cashCents - c.setupCents, branches: [...(state.branches ?? []), overseasBranch(state, c.id, c.centre)] },
+    rewards: [{ size: 'big', reason: 'reward.overseas' }],
+  };
+}
+
+/** The R28 trap: a quiet suburban mall abroad, signed in a hurry. */
+export function signSuburbMall(state: GameState): GameState {
+  const t = OVERSEAS.trap;
+  if (!state.stall || (state.branches ?? []).some((b) => b.centre === t.centre)) return state;
+  return { ...state, cashCents: state.cashCents - t.setupCents, branches: [...(state.branches ?? []), overseasBranch(state, t.city, t.centre)] };
+}
+
+/** Each overseas city's own name grows toward your brand, a little each month. */
+export function stepOverseas(state: GameState): readonly Branch[] {
+  return (state.branches ?? []).map((b) => {
+    if (b.kind !== 'overseas') return b;
+    const now = b.localReputation ?? OVERSEAS.startReputation;
+    const target = Math.min(state.reputation, 85);
+    return { ...b, localReputation: now < target ? Math.min(target, now + OVERSEAS.reputationStep) : now > target ? now - 1 : now };
+  });
 }

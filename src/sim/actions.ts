@@ -10,7 +10,7 @@ import { stepMilestones } from './milestones';
 import { applyKitchen, kitchenCostCents, stepKitchen, type KitchenAction } from './kitchen';
 import { DELIVERY } from '../content/delivery';
 import { applyPayment, commissionCents, paymentDemandPct, type PaymentAction } from './delivery';
-import { applyUnit, branchMonth, openOutlet, openSecondStall, stageOf, type BranchAction, type OutletAction, type UnitAction } from './branches';
+import { applyUnit, branchMonth, openOutlet, openOverseas, openSecondStall, signSuburbMall, stageOf, stepOverseas, type BranchAction, type OutletAction, type OverseasAction, type UnitAction } from './branches';
 import { stepRegulars, talkToRegular, type RegularAction } from './regulars';
 import { applySupply, backupCostCents, stepSupply, supplyCostPct, supplyDemandPct, supplyNote, type SupplyAction } from './supply';
 import { applyHygiene, cleaningCostCents, shownGrade, stepHygiene, type HygieneAction } from './hygiene';
@@ -60,7 +60,8 @@ export type Action =
   | UnitAction
   | PaymentAction
   | KitchenAction
-  | OutletAction;
+  | OutletAction
+  | OverseasAction;
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -91,6 +92,8 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'buyHygieneEquipment':
     case 'hygieneCourse':
       return applyHygiene(state, action);
+    case 'openOverseas':
+      return openOverseas(state, action);
     case 'openOutlet':
       return openOutlet(state, action);
     case 'openKitchen':
@@ -137,7 +140,8 @@ export function applyAction(state: GameState, action: Action): ActionResult {
       // Ending a franchisee's contract closes their outlet.
       const gone = action.eventId === 'franchiseCorners' && action.choiceId === 'endContract' ? (state.branches ?? []).findIndex((b) => b.franchise) : -1;
       const branches = gone >= 0 ? [...state.branches.slice(0, gone), ...state.branches.slice(gone + 1)] : state.branches;
-      return { ok: true, state: { ...state, events: r.events, priceCents, delivery, cashless, branches }, rewards: [{ size: 'medium', reason: 'reward.eventResult' }] };
+      const chosen: GameState = { ...state, events: r.events, priceCents, delivery, cashless, branches };
+      return { ok: true, state: action.eventId === 'overseasMall' && action.choiceId === 'signQuickly' ? signSuburbMall(chosen) : chosen, rewards: [{ size: 'medium', reason: 'reward.eventResult' }] };
     }
     case 'openTender':
     case 'placeBid':
@@ -277,6 +281,7 @@ function endMonth(state: GameState): ActionResult {
     supply: stepSupply(state.supply, nextMonth, trickBonus(state, 'relationshipGain')),
     regulars: stepRegulars(state),
     kitchen: stepKitchen(state.kitchen),
+    branches: stepOverseas(state),
     history: [
       ...(state.history ?? []),
       {

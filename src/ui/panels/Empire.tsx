@@ -4,6 +4,7 @@ import { UI_TEXT } from '../../content/text';
 import { goingRateCents, rivalLine, rivalPriceCents } from '../../sim';
 import { formatPrice } from '../format';
 import { Books } from './Books';
+import { Overseas } from './Overseas';
 import './empire.css';
 import type { PanelProps } from './types';
 
@@ -15,6 +16,7 @@ export function Empire({ model, dispatch, enqueue }: PanelProps) {
   return (
     <>
       <Books model={model} dispatch={dispatch} enqueue={enqueue} />
+      {state.kitchen && <Overseas model={model} dispatch={dispatch} enqueue={enqueue} />}
       <section aria-label={UI_TEXT.empire.rivals}>
         <h3>{UI_TEXT.empire.rivals}</h3>
         <ul class="rivals">

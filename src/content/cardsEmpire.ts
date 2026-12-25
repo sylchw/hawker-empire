@@ -13,4 +13,9 @@ export const CARDS_EMPIRE: readonly EventDef[] = [
     { id: 'retrain', effects: [fx('cashCents', -300_000, 1), fx('reputation', -1, 2)] },
     { id: 'endContract', effects: [fx('reputation', -1, 1)] },
   ] }), minStage: 6, needsFranchise: true },
+  { ...card({ id: 'overseasMall', ref: 'R28', years: [2012, 2026], choices: [
+    { id: 'checkFootfall', effects: [fx('cashCents', -20_000, 1)] },
+    { id: 'signQuickly', effects: [fx('reputation', 1, 1)] },
+    { id: 'decline', effects: [fx('demandPct', 1, 1)] },
+  ] }), minStage: 6 },
 ];

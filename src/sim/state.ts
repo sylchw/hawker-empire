@@ -22,7 +22,7 @@ import { newCrew, type Crew } from './staff';
 import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
 import { newTricks, type TricksState } from './tricks';
 
-export const RULES_VERSION = 28;
+export const RULES_VERSION = 29;
 
 export interface Stall {
   readonly centre: string;

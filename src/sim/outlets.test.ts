@@ -62,13 +62,13 @@ describe('branded outlets and franchising', () => {
     expect(ended.branches.some((b) => b.franchise)).toBe(false);
   });
 
-  it('R26 and R27 are drawn only at stage 6 or later, R27 only with a franchise', () => {
+  it('R26 to R28 are drawn only at stage 6 or later, R27 only with a franchise', () => {
     const base = newGame('2015', 'cards').events;
     const ctx = { situation: '2015' as const, month: monthIndex(2021, 1), stage: 'stall' as const };
     for (const id of ['investorHalf', 'franchiseCorners']) expect(eligible(eventById(id), base, { ...ctx, business: { stage: 5, franchise: true } })).toBe(false);
     expect(eligible(eventById('investorHalf'), base, { ...ctx, business: { stage: 6, franchise: false } })).toBe(true);
     expect(eligible(eventById('franchiseCorners'), base, { ...ctx, business: { stage: 6, franchise: false } })).toBe(false);
     expect(eligible(eventById('franchiseCorners'), base, { ...ctx, business: { stage: 6, franchise: true } })).toBe(true);
-    expect(EVENTS.filter((e) => e.minStage === 6).map((e) => e.ref).sort()).toEqual(['R26', 'R27']);
+    expect(EVENTS.filter((e) => e.minStage === 6).map((e) => e.ref).sort()).toEqual(['R26', 'R27', 'R28']);
   });
 });

@@ -21,4 +21,15 @@ export const CARDS_EMPIRE_STRINGS: Readonly<Record<string, string>> = {
   'event.franchiseCorners.retrain.result': 'Expensive, and the standard comes back quickly.',
   'event.franchiseCorners.endContract': 'End their contract',
   'event.franchiseCorners.endContract.result': 'The outlet takes your sign down. The royalty goes with it.',
+
+  'event.overseasMall.title': 'An overseas mall calls',
+  'event.overseasMall.warning': 'A mall developer from Australia has been asking about your brand.',
+  'event.overseasMall.text1': 'A new mall outside Melbourne wants your brand in its food hall, with a big signing deal if you agree this week.',
+  'event.overseasMall.text2': 'A developer offers a ready-built unit in a suburban mall abroad. They need an answer fast.',
+  'event.overseasMall.checkFootfall': 'Send someone to count the footfall first',
+  'event.overseasMall.checkFootfall.result': 'The trip costs a little. The mall is nearly empty on a weekday, so you say no.',
+  'event.overseasMall.signQuickly': 'Sign quickly before someone else does',
+  'event.overseasMall.signQuickly.result': 'Your name is up abroad. The mall is very quiet.',
+  'event.overseasMall.decline': 'Decline politely',
+  'event.overseasMall.decline.result': 'You stay focused on the sites you have.',
 };

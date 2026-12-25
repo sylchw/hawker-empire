@@ -75,3 +75,25 @@ test('with a kitchen, two units and a strong name, outlets open company-run or f
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
   expect(fits).toBe(true);
 });
+
+test('overseas sites open and list on the Empire tab on a phone', async ({ page }, info) => {
+  await page.goto('/?at=90&branch&rich&famous');
+  await page.getByRole('region', { name: 'Open a second stall' }).getByRole('button', { name: /Open at/ }).first().click();
+  const sites = page.getByRole('region', { name: 'Your stalls' });
+  await sites.getByRole('button', { name: /Open at Corner coffee shop/ }).click();
+  await sites.getByRole('button', { name: /Open at Mall food court/ }).click();
+  await sites.getByRole('button', { name: 'Open a central kitchen' }).click();
+  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'Empire' }).click();
+  const abroad = page.getByRole('region', { name: 'Overseas' });
+  await expect(abroad.getByRole('group', { name: 'Johor Bahru' })).toContainText('Needs a branded outlet at home first.');
+  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'Stall' }).click();
+  await sites.getByRole('group', { name: 'Heartland mall outlet' }).getByRole('button', { name: 'Franchise it' }).click();
+  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'Empire' }).click();
+  await abroad.getByRole('group', { name: 'Johor Bahru' }).getByRole('button', { name: /Open here/ }).click();
+  await expect(abroad.getByRole('listitem').first()).toContainText('Johor Bahru');
+  await expect(abroad.getByRole('listitem').first()).toContainText('Local name 35');
+  await expect(abroad.getByRole('listitem').first()).toContainText(/Money at \d+% this year/);
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  expect(fits).toBe(true);
+  if (info.project.name === 'chromium-phone') await abroad.screenshot({ path: '/tmp/overseas-phone.png' });
+});

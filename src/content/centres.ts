@@ -8,6 +8,12 @@ export const CENTRES: readonly Centre[] = [
   { id: 'heartlandMall', name: 'centre.heartlandMall', crowd: 'estate', footfall: 16_000, assessedRentCents: 450_000, lastWinningBidCents: 450_000, fromYear: 1990, kind: 'outlet' },
   { id: 'cityMall', name: 'centre.cityMall', crowd: 'office', footfall: 20_000, assessedRentCents: 650_000, lastWinningBidCents: 650_000, fromYear: 1990, kind: 'outlet' },
   { id: 'airportOutlet', name: 'centre.airportOutlet', crowd: 'tourist', footfall: 18_000, assessedRentCents: 700_000, lastWinningBidCents: 700_000, fromYear: 1990, kind: 'outlet' },
+  { id: 'jbSite', name: 'centre.jbSite', crowd: 'mixed', footfall: 14_000, assessedRentCents: 250_000, lastWinningBidCents: 250_000, fromYear: 2005, kind: 'overseas' },
+  { id: 'klSite', name: 'centre.klSite', crowd: 'office', footfall: 16_000, assessedRentCents: 280_000, lastWinningBidCents: 280_000, fromYear: 2005, kind: 'overseas' },
+  { id: 'perthSite', name: 'centre.perthSite', crowd: 'mixed', footfall: 11_000, assessedRentCents: 800_000, lastWinningBidCents: 800_000, fromYear: 2008, kind: 'overseas' },
+  { id: 'melbourneSite', name: 'centre.melbourneSite', crowd: 'office', footfall: 15_000, assessedRentCents: 1_000_000, lastWinningBidCents: 1_000_000, fromYear: 2008, kind: 'overseas' },
+  { id: 'newYorkSite', name: 'centre.newYorkSite', crowd: 'tourist', footfall: 24_000, assessedRentCents: 2_400_000, lastWinningBidCents: 2_400_000, fromYear: 2012, kind: 'overseas' },
+  { id: 'suburbMall', name: 'centre.suburbMall', crowd: 'estate', footfall: 3_000, assessedRentCents: 600_000, lastWinningBidCents: 600_000, fromYear: 2008, kind: 'overseas' },
   { id: 'mallFoodCourt', name: 'centre.mallFoodCourt', crowd: 'office', footfall: 17_000, assessedRentCents: 220_000, lastWinningBidCents: 220_000, fromYear: 1985, kind: 'foodCourt', commissionPct: 25 },
 ];
 
