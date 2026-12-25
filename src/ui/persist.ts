@@ -30,7 +30,7 @@ export function startGame(search: string, store: KeyValueStore = localStorageSto
     const { fair: _fair, ...stall } = opened.state.stall!;
     const base = { ...opened.state, month, stall: { ...stall, leaseEndMonth: month + 36, rentCents: 125_000 } };
     // `&wave` starts with a regular waving, for testing.
-    const grown = params.has('branch') ? { ...base, cashCents: params.has('rich') ? 10_000_000 : 3_000_000, profitStreak: 4, crew: { ...withBaselineAssistant(base).crew, assistant: { ...withBaselineAssistant(base).crew.assistant!, trained: 1, loyalty: 70 } } } : base;
+    const grown = params.has('branch') ? { ...base, reputation: params.has('famous') ? 80 : base.reputation, cashCents: params.has('rich') ? 10_000_000 : 3_000_000, profitStreak: 4, crew: { ...withBaselineAssistant(base).crew, assistant: { ...withBaselineAssistant(base).crew.assistant!, trained: 1, loyalty: 70 } } } : base;
     const state = params.has('wave') ? { ...grown, regulars: { ...grown.regulars, since: month, list: [{ id: 'mdmTan', heart: 40, told: 0, wavingSince: month, gifted: false }] } } : grown;
     return { model: fromRun(state, [], state), resume: null };
   }

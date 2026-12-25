@@ -10,7 +10,7 @@ import { stepMilestones } from './milestones';
 import { applyKitchen, kitchenCostCents, stepKitchen, type KitchenAction } from './kitchen';
 import { DELIVERY } from '../content/delivery';
 import { applyPayment, commissionCents, paymentDemandPct, type PaymentAction } from './delivery';
-import { applyUnit, branchMonth, openSecondStall, stageOf, type BranchAction, type UnitAction } from './branches';
+import { applyUnit, branchMonth, openOutlet, openSecondStall, stageOf, type BranchAction, type OutletAction, type UnitAction } from './branches';
 import { stepRegulars, talkToRegular, type RegularAction } from './regulars';
 import { applySupply, backupCostCents, stepSupply, supplyCostPct, supplyDemandPct, supplyNote, type SupplyAction } from './supply';
 import { applyHygiene, cleaningCostCents, shownGrade, stepHygiene, type HygieneAction } from './hygiene';
@@ -59,7 +59,8 @@ export type Action =
   | BranchAction
   | UnitAction
   | PaymentAction
-  | KitchenAction;
+  | KitchenAction
+  | OutletAction;
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -90,6 +91,8 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'buyHygieneEquipment':
     case 'hygieneCourse':
       return applyHygiene(state, action);
+    case 'openOutlet':
+      return openOutlet(state, action);
     case 'openKitchen':
     case 'setKitchenShare':
       return applyKitchen(state, action);
@@ -131,7 +134,10 @@ export function applyAction(state: GameState, action: Action): ActionResult {
       // Going on the apps in a dine-in stop, or accepting QR payment, switches those on for good.
       const delivery = state.delivery || (action.choiceId === 'delivery' && (DELIVERY.dineInStopEvents as readonly string[]).includes(action.eventId));
       const cashless = state.cashless || (action.eventId === 'cashless2020' && action.choiceId === 'accept');
-      return { ok: true, state: { ...state, events: r.events, priceCents, delivery, cashless }, rewards: [{ size: 'medium', reason: 'reward.eventResult' }] };
+      // Ending a franchisee's contract closes their outlet.
+      const gone = action.eventId === 'franchiseCorners' && action.choiceId === 'endContract' ? (state.branches ?? []).findIndex((b) => b.franchise) : -1;
+      const branches = gone >= 0 ? [...state.branches.slice(0, gone), ...state.branches.slice(gone + 1)] : state.branches;
+      return { ok: true, state: { ...state, events: r.events, priceCents, delivery, cashless, branches }, rewards: [{ size: 'medium', reason: 'reward.eventResult' }] };
     }
     case 'openTender':
     case 'placeBid':
@@ -240,7 +246,7 @@ function endMonth(state: GameState): ActionResult {
     playerAppeal: d ? d.appeal : 0,
     sharePm: d && d.interested > 0 ? divRound(d.attracted * 1000, d.interested) : null,
   });
-  const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng, state.stall?.dish, !state.stall || state.stall.fair ? 'fair' : 'stall', trickBonus(state, 'hintMonths'));
+  const started = finished ? state.events : startMonth(state.events, state.situation, nextMonth, eventRng, state.stall?.dish, !state.stall || state.stall.fair ? 'fair' : 'stall', trickBonus(state, 'hintMonths'), { stage: stageOf(state), franchise: (state.branches ?? []).some((b) => b.franchise) });
   const news: readonly NewsItem[] = finished ? started.news : [...started.news, ...step.news].slice(-EVENT_RULES.newsKept);
   const staffRng = new Stream(state.rng.staff);
   const crewStep = stepCrew(state.crew, state.month, d ? d.attracted : 0, d ? d.capacity : 0, staffRng, trickTirePct(state));

@@ -90,7 +90,7 @@ export interface Centre {
   readonly lastWinningBidCents: number;
   readonly fromYear: number;
   /** Hawker centre unless set; coffee shops and food courts come at the two-stall limit. */
-  readonly kind?: 'coffeeShop' | 'foodCourt';
+  readonly kind?: 'coffeeShop' | 'foodCourt' | 'outlet';
   /** Share of takings the landlord keeps, for food courts. */
   readonly commissionPct?: number;
 }
@@ -143,6 +143,10 @@ export interface EventDef {
   readonly stages?: readonly Stage[];
   /** Random events: drawn only after this earlier choice was made. */
   readonly after?: { readonly event: string; readonly choice?: string };
+  /** Random events: drawn only once the business reaches this stage (2 one stall to 7 overseas). */
+  readonly minStage?: number;
+  /** Random events: drawn only while the business has a franchise. */
+  readonly needsFranchise?: true;
   /** Random events: never drawn after this earlier choice was made. */
   readonly notAfter?: { readonly event: string; readonly choice?: string };
   readonly situations: readonly SituationId[];

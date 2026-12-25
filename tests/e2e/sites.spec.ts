@@ -58,3 +58,20 @@ test('at four sites a central kitchen opens, with its share and taste gap on a p
   for (const b of await share.getByRole('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   if (info.project.name === 'chromium-phone') await sites.screenshot({ path: '/tmp/kitchen-phone.png' });
 });
+
+test('with a kitchen, two units and a strong name, outlets open company-run or franchised', async ({ page }) => {
+  await page.goto('/?at=60&branch&rich&famous');
+  await page.getByRole('region', { name: 'Open a second stall' }).getByRole('button', { name: /Open at/ }).first().click();
+  const sites = page.getByRole('region', { name: 'Your stalls' });
+  await sites.getByRole('button', { name: /Open at Corner coffee shop/ }).click();
+  await sites.getByRole('button', { name: /Open at Mall food court/ }).click();
+  const city = sites.getByRole('group', { name: 'City mall outlet' });
+  await expect(city).toContainText('Open a central kitchen first.');
+  await sites.getByRole('button', { name: 'Open a central kitchen' }).click();
+  await city.getByRole('button', { name: 'Run it yourself' }).click();
+  await sites.getByRole('group', { name: 'Heartland mall outlet' }).getByRole('button', { name: 'Franchise it' }).click();
+  await expect(sites.getByRole('button', { name: 'City mall outlet' })).toBeVisible();
+  await expect(sites.getByRole('button', { name: 'Heartland mall outlet' })).toBeVisible();
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  expect(fits).toBe(true);
+});

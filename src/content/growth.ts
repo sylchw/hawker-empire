@@ -23,7 +23,21 @@ export const UNITS = {
   /** A manager keeps quality closer to the owner's than a cook alone. */
   managerQualityPct: 94,
   /** Most sites, counting both hawker stalls. */
-  maxSites: 6,
+  maxSites: 12,
+} as const;
+
+/** Stage 6: branded outlets, company-run or franchised. Design estimates. */
+export const OUTLETS = {
+  minReputation: 70,
+  minManagedUnits: 2,
+  /** A company-run outlet costs more to set up than a stall and needs a manager. */
+  setupCents: 4_000_000,
+  /** A franchisee pays a fee to sign, then a royalty on takings, and runs it at their own cost. */
+  franchiseFeeCents: 2_000_000,
+  royaltyPct: 6,
+  /** Franchisees keep less of the standard than your own managers. */
+  franchiseQualityPct: 88,
+  maxOutlets: 6,
 } as const;
 
 /** Stage 5: a central kitchen at four or more sites. Design estimates. */

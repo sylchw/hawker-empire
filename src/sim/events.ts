@@ -107,12 +107,16 @@ export interface DrawContext {
   readonly situation: SituationId;
   readonly month: number;
   readonly stage: Stage;
+  /** Business stage, 1 to 7, and whether any outlet is franchised. */
+  readonly business?: { readonly stage: number; readonly franchise: boolean };
 }
 
 export function eligible(e: EventDef, ev: EventState, ctx: DrawContext): boolean {
   const year = yearOf(ctx.month);
   if (!e.situations.includes(ctx.situation) || !e.years || year < e.years.from || year > e.years.to) return false;
   if (e.stages && !e.stages.includes(ctx.stage)) return false;
+  if (e.minStage !== undefined && (ctx.business?.stage ?? 1) < e.minStage) return false;
+  if (e.needsFranchise && !ctx.business?.franchise) return false;
   if (e.after && !made(ev, e.after)) return false;
   if (e.notAfter && made(ev, e.notAfter)) return false;
   return ev.history.filter((o) => o.eventId === e.id).length < EVENT_RULES.maxPerRun;
@@ -124,8 +128,8 @@ function activeRandomCount(ev: EventState, month: number): number {
 }
 
 /** Runs at the start of `month`: queues scheduled events, posts warnings, draws a random card. */
-export function startMonth(ev: EventState, situation: SituationId, month: number, rng: Stream, dish?: string, stage: Stage = 'stall', hintExtra = 0): EventState {
-  const ctx: DrawContext = { situation, month, stage };
+export function startMonth(ev: EventState, situation: SituationId, month: number, rng: Stream, dish?: string, stage: Stage = 'stall', hintExtra = 0, business?: DrawContext['business']): EventState {
+  const ctx: DrawContext = { situation, month, stage, ...(business ? { business } : {}) };
   const pending: PendingEvent[] = [...ev.pending];
   const news: NewsItem[] = [...ev.news];
   const back = (ev.returns ?? []).filter((r) => r.month <= month);

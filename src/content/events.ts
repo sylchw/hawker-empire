@@ -2,6 +2,7 @@ import { CARDS_A } from './cardsA';
 import { CARDS_B } from './cardsB';
 import { CARDS_C } from './cardsC';
 import { CARDS_D } from './cardsD';
+import { CARDS_EMPIRE } from './cardsEmpire';
 import { EVENTS_2015 } from './events2015';
 import { linkReturns, RETURN_EVENTS } from './returns';
 import type { EventDef } from './types';
@@ -63,6 +64,7 @@ const BASE: readonly EventDef[] = [
   ...CARDS_B,
   ...CARDS_C,
   ...CARDS_D,
+  ...CARDS_EMPIRE,
   ...RETURN_EVENTS,
 ];
 

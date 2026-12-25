@@ -2,6 +2,7 @@ import { CARDS_A_STRINGS } from './cardsAStrings';
 import { CARDS_B_STRINGS } from './cardsBStrings';
 import { CARDS_C_STRINGS } from './cardsCStrings';
 import { CARDS_D_STRINGS } from './cardsDStrings';
+import { CARDS_EMPIRE_STRINGS } from './cardsEmpireStrings';
 import { RETURN_STRINGS } from './returnsStrings';
 import { EVENT_2015_STRINGS } from './events2015Strings';
 import { TRICK_STRINGS } from './tricks';
@@ -13,6 +14,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   ...CARDS_B_STRINGS,
   ...CARDS_C_STRINGS,
   ...CARDS_D_STRINGS,
+  ...CARDS_EMPIRE_STRINGS,
   ...RETURN_STRINGS,
   'era.streets': 'Street hawking',
   'era.centres': 'The new hawker centres',
@@ -187,6 +189,11 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'centre.quietNewTown': 'Lorong Hijau Food Centre',
   'centre.estateCoffeeShop': 'Corner coffee shop',
   'centre.mallFoodCourt': 'Mall food court',
+  'centre.heartlandMall': 'Heartland mall outlet',
+  'centre.cityMall': 'City mall outlet',
+  'centre.airportOutlet': 'Airport outlet',
+  'reward.outlet': 'A branded outlet opens',
+  'reward.franchise': 'A franchise signs on',
 
   'rival.priceFighter': 'Lucky Wok',
   'rival.oldMaster': 'Uncle Teo’s',

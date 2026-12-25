@@ -54,9 +54,12 @@ test('an event pauses the game and explains what happened', async ({ page }) => 
   }
   await expect(sheet).toBeVisible();
   await expect(speed(page, 'Pause')).toHaveAttribute('aria-pressed', 'true');
+  const title = (await sheet.getByRole('heading').first().textContent()) ?? '';
   await sheet.getByRole('button').first().click();
   await expect(sheet.getByRole('button', { name: 'Carry on' })).toBeVisible();
   await sheet.getByRole('button', { name: 'Carry on' }).click();
-  await expect(sheet).toBeHidden();
+  // Another decision, such as a trick pick, may follow; the event itself is gone.
+  await expect(page.getByRole('dialog', { name: title })).toHaveCount(0);
+  while ((await sheet.count()) > 0) await sheet.first().getByRole('button').first().click();
   await expect(speed(page, '4×')).toHaveAttribute('aria-pressed', 'true');
 });

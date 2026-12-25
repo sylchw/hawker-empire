@@ -4,8 +4,8 @@ import { DISHES } from '../../content/dishes';
 import { text } from '../../content/strings';
 import { UI_TEXT } from '../../content/text';
 import { setupCostCents } from '../../sim/bidding';
-import { secondStallBlocker, stageOf, unitBlocker } from '../../sim/branches';
-import { KITCHEN } from '../../content/growth';
+import { outletBlocker, secondStallBlocker, stageOf, unitBlocker } from '../../sim/branches';
+import { KITCHEN, OUTLETS } from '../../content/growth';
 import { kitchenBlocker, kitchenCostCents } from '../../sim/kitchen';
 import { formatCash } from '../format';
 import type { PanelProps } from './types';
@@ -43,7 +43,7 @@ export function Sites({ model, dispatch }: PanelProps) {
         <h3>{T.units}</h3>
         <p>{T.unitAbout}</p>
         <div class="choices">
-          {CENTRES.filter((c) => c.kind && !state.branches.some((b) => b.centre === c.id)).map((c) => {
+          {CENTRES.filter((c) => (c.kind === 'coffeeShop' || c.kind === 'foodCourt') && !state.branches.some((b) => b.centre === c.id)).map((c) => {
             const why = unitBlocker(state, c.id);
             return (
               <button type="button" key={c.id} disabled={why !== null} title={why ? T.blockers[why] : undefined} onClick={() => dispatch({ type: 'openUnit', centre: c.id, dish: state.stall!.dish })}>
@@ -77,6 +77,29 @@ export function Sites({ model, dispatch }: PanelProps) {
             )}
           </>
         )}
+        <h3>{T.outlets}</h3>
+        <p>{T.outletAbout.replace('{setup}', formatCash(OUTLETS.setupCents)).replace('{fee}', formatCash(OUTLETS.franchiseFeeCents)).replace('{royalty}', String(OUTLETS.royaltyPct))}</p>
+        {CENTRES.filter((c) => c.kind === 'outlet' && !state.branches.some((b) => b.centre === c.id)).map((c) => {
+          const own = outletBlocker(state, c.id, false);
+          const fr = outletBlocker(state, c.id, true);
+          return (
+            <div key={c.id} class="outlet" role="group" aria-label={text(c.name)}>
+              <h4>{text(c.name)}</h4>
+              {fr && fr !== 'not-enough-cash' ? (
+                <p class="effect">{T.blockers[fr] ?? fr}</p>
+              ) : (
+                <div class="choices">
+                  <button type="button" disabled={own !== null} onClick={() => dispatch({ type: 'openOutlet', centre: c.id, franchise: false })}>
+                    {T.runIt}
+                  </button>
+                  <button type="button" onClick={() => dispatch({ type: 'openOutlet', centre: c.id, franchise: true })}>
+                    {T.franchiseIt}
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })}
         {stageOf(state) >= 4 && (
           <fieldset class="orders">
             <legend>{T.orders}</legend>

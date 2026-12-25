@@ -1,5 +1,5 @@
 import { CENTRES } from '../content/centres';
-import { SECOND_STALL as S, UNITS } from '../content/growth';
+import { OUTLETS, SECOND_STALL as S, UNITS } from '../content/growth';
 import { PRICE_LEVEL } from '../content/eras';
 import { DEFAULT_OFFER } from '../content/offer';
 import type { ActionResult } from './actions';
@@ -23,7 +23,9 @@ export interface Branch {
   readonly leaseEndMonth: number;
   readonly cook: Assistant;
   /** Coffee shop and food court units are run by a hired manager. */
-  readonly kind?: 'coffeeShop' | 'foodCourt';
+  readonly kind?: 'coffeeShop' | 'foodCourt' | 'outlet';
+  /** A franchised outlet: the franchisee runs it and pays you a royalty. */
+  readonly franchise?: true;
 }
 
 /** Standing orders: what managers do without asking, once there is a unit to manage. */
@@ -39,6 +41,7 @@ export const NO_ORDERS: StandingOrders = { rushToStaff: false, cardsToManager: f
 /** Business stage: 2 for one stall, 3 with a second stall, 4 once a coffee shop or food court opens. */
 export function stageOf(state: GameState): number {
   const b = state.branches ?? [];
+  if (b.some((x) => x.kind === 'outlet')) return 6;
   if (state.kitchen) return 5;
   if (b.some((x) => x.kind)) return 4;
   if (b.length > 0) return 3;
@@ -48,7 +51,7 @@ export function stageOf(state: GameState): number {
 /** Why a coffee shop or food court unit cannot open, or null when it can. */
 export function unitBlocker(state: GameState, centre: string): string | null {
   const c = CENTRES.find((x) => x.id === centre);
-  if (!c || !c.kind) return 'bad-centre';
+  if (!c || !c.kind || c.kind === 'outlet') return 'bad-centre';
   const b = state.branches ?? [];
   if (b.filter((x) => !x.kind).length + 1 < S.maxStalls) return 'need-two-stalls';
   if (1 + b.length >= UNITS.maxSites) return 'site-limit';
@@ -160,12 +163,53 @@ export function branchMonth(state: GameState, b: Branch): SiteLine {
   };
   const customers = new Stream(seedStream(`${state.seed}/branch/${b.centre}/${state.month}`, 'customers'));
   const d = monthDemand(site, customers);
-  const plates = d ? divRound(d.sold * Math.min(100, awayQualityPct(b) + kitchenQualityLift(state)), 100) : 0;
+  const held = b.franchise ? OUTLETS.franchiseQualityPct : Math.min(100, awayQualityPct(b) + kitchenQualityLift(state));
+  const plates = d ? divRound(d.sold * held, 100) : 0;
   const year = yearOf(state.month);
   const helper = monthlyWageCents(BASELINE_ASSISTANT.id, year);
   // A hawker branch has the cook in charge and a helper; a unit has a manager and a helper on a work permit.
   const staff = b.kind ? divRound(UNITS.managerWageCents * lookup(PRICE_LEVEL, year), 100) + divRound(helper * UNITS.helperWagePct, 100) : monthlyWageCents(b.cook.id, year) + helper;
   const ledger = computeLedger({ year, plates, priceCents: state.priceCents, rentCents: b.rentCents, staffWagesCents: staff, ingredientCostPct: kitchenIngredientPct(state), utilityCostPct: 100 });
   const commission = divRound(ledger.revenueCents * (CENTRES.find((c) => c.id === b.centre)?.commissionPct ?? 0), 100);
+  // A franchise's costs are the franchisee's; you receive the royalty.
+  if (b.franchise) return { centre: b.centre, dish: b.dish, plates, revenueCents: ledger.revenueCents, profitCents: divRound(ledger.revenueCents * OUTLETS.royaltyPct, 100) };
   return { centre: b.centre, dish: b.dish, plates, revenueCents: ledger.revenueCents, profitCents: ledger.profitCents - commission };
+}
+
+/** Why a branded outlet cannot open, or null when it can. */
+export function outletBlocker(state: GameState, centre: string, franchise: boolean): string | null {
+  const c = CENTRES.find((x) => x.id === centre);
+  if (!c || c.kind !== 'outlet') return 'bad-centre';
+  const b = state.branches ?? [];
+  if (!state.kitchen) return 'need-kitchen';
+  if (b.filter((x) => x.kind === 'coffeeShop' || x.kind === 'foodCourt').length < OUTLETS.minManagedUnits) return 'need-two-managers';
+  if (state.reputation < OUTLETS.minReputation) return 'need-name';
+  if (b.some((x) => x.centre === centre)) return 'already-open';
+  if (b.filter((x) => x.kind === 'outlet').length >= OUTLETS.maxOutlets) return 'site-limit';
+  if (!franchise && state.cashCents < OUTLETS.setupCents) return 'not-enough-cash';
+  return null;
+}
+
+export type OutletAction = { readonly type: 'openOutlet'; readonly centre: string; readonly franchise: boolean };
+
+/** Opens a company-run outlet, or signs a franchisee who pays a fee up front. */
+export function openOutlet(state: GameState, action: OutletAction): ActionResult {
+  const blocked = outletBlocker(state, action.centre, action.franchise);
+  if (blocked) return { ok: false, error: blocked };
+  const branch: Branch = {
+    centre: action.centre,
+    dish: state.stall!.dish,
+    rentCents: action.franchise ? 0 : rentFor(action.centre, yearOf(state.month)),
+    openedMonth: state.month,
+    leaseEndMonth: state.month + S.leaseMonths,
+    cook: { id: BASELINE_ASSISTANT.id, hiredMonth: state.month, fatigue: 0, loyalty: 70, warned: false },
+    kind: 'outlet',
+    ...(action.franchise ? { franchise: true as const } : {}),
+  };
+  const cash = action.franchise ? OUTLETS.franchiseFeeCents : -OUTLETS.setupCents;
+  return {
+    ok: true,
+    state: { ...state, cashCents: state.cashCents + cash, branches: [...(state.branches ?? []), branch] },
+    rewards: [{ size: 'big', reason: action.franchise ? 'reward.franchise' : 'reward.outlet' }],
+  };
 }
