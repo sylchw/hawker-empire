@@ -134,3 +134,9 @@
     animation: none;
   }
 }
+
+.topbar-twist {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.75rem;
+}

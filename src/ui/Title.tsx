@@ -4,6 +4,8 @@ import { text } from '../content/strings';
 import { GAME_TITLE, UI_TEXT } from '../content/text';
 import { DISHES } from '../content/dishes';
 import { ScrapbookLooks } from './ScrapbookLooks';
+import { TwistChoice } from './TwistChoice';
+import { canBeHalal } from '../sim/offer';
 import './title.css';
 
 const T = UI_TEXT.title;
@@ -13,11 +15,12 @@ interface Props {
   readonly canContinue: boolean;
   readonly pairings: number;
   readonly onContinue: () => void;
-  readonly onStart: (dish: string) => void;
+  readonly onStart: (dish: string, twist?: string) => void;
 }
 
 export function Title({ canContinue, pairings, onContinue, onStart }: Props) {
   const [choosing, setChoosing] = useState(false);
+  const [twist, setTwist] = useState<string | undefined>(undefined);
   if (choosing) {
     return (
       <main class="title">
@@ -25,12 +28,13 @@ export function Title({ canContinue, pairings, onContinue, onStart }: Props) {
         <p>{D.body}</p>
         <div class="title-cards">
           {OPENING.dishes.map((id) => (
-            <button type="button" class="title-card" key={id} onClick={() => onStart(id)}>
+            <button type="button" class="title-card" key={id} disabled={twist === 'halalFromDayOne' && !canBeHalal(id)} onClick={() => onStart(id, twist)}>
               <strong>{text(DISHES.find((d) => d.id === id)!.name)}</strong>
               <span>{D.dishes[id]}</span>
             </button>
           ))}
         </div>
+        <TwistChoice chosen={twist} onChoose={setTwist} />
       </main>
     );
   }

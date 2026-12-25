@@ -115,3 +115,18 @@
   opacity: 0.75;
   font-size: 0.9rem;
 }
+
+.title-twists {
+  margin: 16px 0 0;
+  border: 2px solid rgba(43, 31, 46, 0.3);
+  text-align: left;
+}
+
+.title-twists label {
+  display: block;
+  padding: 4px 0;
+}
+
+.title-twists .locked {
+  opacity: 0.6;
+}

@@ -1,4 +1,5 @@
 import { COSTS } from '../content/costs';
+import { TWIST_TEXT } from '../content/twists';
 import { GAME_TITLE, UI_TEXT } from '../content/text';
 import type { GameState } from '../sim';
 import type { Speed } from './clock';
@@ -23,6 +24,7 @@ export function TopBar({ state, speed, onSpeed, nudge = false }: TopBarProps) {
   return (
     <header class="topbar">
       <h1 class="topbar-title">{GAME_TITLE}</h1>
+      {state.twist && <p class="topbar-twist">{TWIST_TEXT.notRanked}</p>}
       <dl class="topbar-stats" aria-label={UI_TEXT.statsLabel}>
         <div>
           <dt>{stats.date}</dt>

@@ -18,6 +18,7 @@ import { computeLedger, topReasons } from './ledger';
 import { applyOpening, fairTender, type OpeningAction } from './opening';
 import { applyRush, offerRush, type RushAction } from './lunchRush';
 import { canBeHalal, halalMonthlyCents, offerCostPct } from './offer';
+import { priceCap } from './twists';
 import { monthDemand, nextReputation } from './month';
 import { applyRecipeAction, type RecipeAction } from './recipe';
 import { divRound } from './intmath';
@@ -75,6 +76,7 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'setPrice': {
       const p = action.priceCents;
       if (!Number.isSafeInteger(p) || p < 1 || p > MAX_PRICE_CENTS) return { ok: false, error: 'bad-price' };
+      if (p > priceCap(state)) return { ok: false, error: 'grandmothers-rule' };
       return { ok: true, state: { ...state, priceCents: p }, rewards: [] };
     }
     case 'setPortion':
@@ -133,7 +135,7 @@ export function applyAction(state: GameState, action: Action): ActionResult {
       const r = choose(state.events, state.month, action.eventId, action.choiceId, state.seed);
       if (!r.ok) return r;
       const delta = eventById(action.eventId).choices.find((c) => c.id === action.choiceId)?.priceDeltaCents ?? 0;
-      const priceCents = Math.max(OFFER.priceStepCents, state.priceCents + delta);
+      const priceCents = Math.min(Math.max(state.priceCents, priceCap(state)), Math.max(OFFER.priceStepCents, state.priceCents + delta));
       // Going on the apps in a dine-in stop, or accepting QR payment, switches those on for good.
       const delivery = state.delivery || (action.choiceId === 'delivery' && (DELIVERY.dineInStopEvents as readonly string[]).includes(action.eventId));
       const cashless = state.cashless || (action.eventId === 'cashless2020' && action.choiceId === 'accept');
@@ -329,7 +331,7 @@ function followOrders(state: GameState): GameState {
     if (r.ok) s = r.state;
   }
   if (o.priceToRate && s.stall) {
-    const rate = Math.round(dishRateCents(s.month, s.stall.dish) / OFFER.priceStepCents) * OFFER.priceStepCents;
+    const rate = Math.min(priceCap(s), Math.round(dishRateCents(s.month, s.stall.dish) / OFFER.priceStepCents) * OFFER.priceStepCents);
     if (rate !== s.priceCents) s = { ...s, priceCents: rate };
   }
   if (o.keepClean) {

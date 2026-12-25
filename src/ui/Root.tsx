@@ -10,7 +10,7 @@ export function Root() {
   const [start, setStart] = useState<Start | null>(() => (skipsTitle(window.location.search) ? startGame(window.location.search) : null));
   const [run, setRun] = useState(0);
   const [saved, setSaved] = useState(() => (start ? null : savedRun()));
-  const [confirm, setConfirm] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<{ dish: string; twist: string | undefined } | null>(null);
   const [kept, setKept] = useState(0);
   if (start) {
     return (
@@ -32,7 +32,7 @@ export function Root() {
         canContinue={saved !== null}
         pairings={pairingCount()}
         onContinue={() => saved && setStart(saved)}
-        onStart={(dish) => (saved ? setConfirm(dish) : setStart(startOpening(dish, newSeed())))}
+        onStart={(dish, twist) => (saved ? setConfirm({ dish, twist }) : setStart(startOpening(dish, newSeed(), twist)))}
       />
       {confirm !== null && saved && (
         <ReplaceRun
@@ -43,7 +43,7 @@ export function Root() {
           }}
           onReplace={() => {
             setConfirm(null);
-            setStart(startOpening(confirm, newSeed()));
+            setStart(startOpening(confirm.dish, newSeed(), confirm.twist));
           }}
         />
       )}

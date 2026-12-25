@@ -22,7 +22,7 @@ import { newCrew, type Crew } from './staff';
 import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
 import { newTricks, type TricksState } from './tricks';
 
-export const RULES_VERSION = 31;
+export const RULES_VERSION = 32;
 
 export interface Stall {
   readonly centre: string;
@@ -117,6 +117,10 @@ export interface GameState {
   readonly fame: FameState;
   /** Halal certified; only dishes without pork or lard can be. */
   readonly halal: boolean;
+  /** The starting twist, if any; a twisted run is not for leaderboards. */
+  readonly twist?: string;
+  /** Grandmother's rule: prices never rise above this. */
+  readonly priceCapCents?: number;
   readonly regulars: RegularsState;
   /** Second and later stalls. */
   readonly branches: readonly Branch[];

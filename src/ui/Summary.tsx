@@ -1,3 +1,4 @@
+import { TWIST_TEXT } from '../content/twists';
 import { useEffect, useRef } from 'preact/hooks';
 import { text } from '../content/strings';
 import { UI_TEXT } from '../content/text';
@@ -52,6 +53,7 @@ export function Summary({ state, onRestart, onKeepGoing }: Props) {
     <div class="sheet-backdrop">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="summary-title">
         <h2 id="summary-title">{state.closed ? T.closedTitle : state.finished ? T.endTitle : T.doneTitle}</h2>
+        {state.twist && <p class="summary-twist">{TWIST_TEXT.notRanked}</p>}
         <p>{state.closed ? T.closedBody : state.finished ? T.endBody : T.doneBody}</p>
         <ul class="summary-list">
           <li>{fill(T.cash, { cash: formatCash(state.cashCents) })}</li>

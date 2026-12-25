@@ -7,8 +7,9 @@ import { lookup } from './intmath';
 import { openTender } from './bidding';
 import { monthIndex } from './calendar';
 import type { GameState } from './state';
+import { applyTwist } from './twists';
 
-export type OpeningAction = { readonly type: 'openRun'; readonly dish: string };
+export type OpeningAction = { readonly type: 'openRun'; readonly dish: string; readonly twist?: string };
 
 export const startMonthOf = (state: GameState): number => monthIndex(SITUATIONS[state.situation].startYear, 1);
 
@@ -19,15 +20,14 @@ export function applyOpening(state: GameState, action: OpeningAction): ActionRes
   // A new stall opens at its own dish's going rate, rounded to the price step.
   const rate = dishRateCents(state.month, action.dish);
   const priceCents = Math.round(rate / OFFER.priceStepCents) * OFFER.priceStepCents;
-  return {
-    ok: true,
-    state: {
-      ...state,
-      priceCents,
-      stall: { centre: OPENING.fairCentre, dish: action.dish, rentCents: 0, bidCents: 0, leaseEndMonth: state.month + OPENING.fairMonths, fair: true },
-    },
-    rewards: [],
+  const opened: GameState = {
+    ...state,
+    priceCents,
+    stall: { centre: OPENING.fairCentre, dish: action.dish, rentCents: 0, bidCents: 0, leaseEndMonth: state.month + OPENING.fairMonths, fair: true },
   };
+  if (action.twist === undefined) return { ok: true, state: opened, rewards: [] };
+  const t = applyTwist(opened, action.twist);
+  return t.ok ? { ok: true, state: t.state, rewards: [] } : t;
 }
 
 /** At the start of a month: once the fair has run its course, a tender opens until a stall is won. */

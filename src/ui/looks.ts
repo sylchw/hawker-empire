@@ -7,10 +7,10 @@ import { REGULARS } from '../content/regulars';
 import type { Scrapbook } from '../platform';
 import { MEDALS } from './scrapbookRecord';
 
-const have = (book: Scrapbook, kind: LookNeed): number =>
+export const haveFor = (book: Scrapbook, kind: LookNeed): number =>
   kind === 'pages' ? book.pages.length : kind === 'pairings' ? book.pairingsFound.length : kind === 'regulars' ? book.regulars.length : kind === 'medals' ? book.medals.length : kind === 'endings' ? book.endings.length : book.runsFinished;
 
-export const isUnlocked = (book: Scrapbook, look: Look): boolean => have(book, look.needs.kind) >= look.needs.count;
+export const isUnlocked = (book: Scrapbook, look: Look): boolean => haveFor(book, look.needs.kind) >= look.needs.count;
 
 export const unlockedLooks = (book: Scrapbook): Look[] => LOOKS.filter((l) => isUnlocked(book, l));
 
