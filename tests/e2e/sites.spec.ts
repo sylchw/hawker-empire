@@ -40,3 +40,21 @@ test('at two stalls a coffee shop unit opens, with standing orders for managers'
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
   expect(fits).toBe(true);
 });
+
+test('at four sites a central kitchen opens, with its share and taste gap on a phone', async ({ page }, info) => {
+  await page.goto('/?at=40&branch&rich');
+  await page.getByRole('region', { name: 'Open a second stall' }).getByRole('button', { name: /Open at/ }).first().click();
+  const sites = page.getByRole('region', { name: 'Your stalls' });
+  await sites.getByRole('button', { name: /Open at Corner coffee shop/ }).click();
+  await sites.getByRole('button', { name: /Open at Mall food court/ }).click();
+  await sites.getByRole('button', { name: 'Open a central kitchen' }).click();
+  const share = sites.getByRole('group', { name: 'Cooked centrally for the other sites' });
+  await expect(share.getByRole('button', { name: 'Half' })).toHaveAttribute('aria-pressed', 'true');
+  await share.getByRole('button', { name: 'All' }).click();
+  await expect(share.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(sites).toContainText('still taste like the original');
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  expect(fits).toBe(true);
+  for (const b of await share.getByRole('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  if (info.project.name === 'chromium-phone') await sites.screenshot({ path: '/tmp/kitchen-phone.png' });
+});

@@ -5,6 +5,8 @@ import { text } from '../../content/strings';
 import { UI_TEXT } from '../../content/text';
 import { setupCostCents } from '../../sim/bidding';
 import { secondStallBlocker, stageOf, unitBlocker } from '../../sim/branches';
+import { KITCHEN } from '../../content/growth';
+import { kitchenBlocker, kitchenCostCents } from '../../sim/kitchen';
 import { formatCash } from '../format';
 import type { PanelProps } from './types';
 
@@ -50,6 +52,31 @@ export function Sites({ model, dispatch }: PanelProps) {
             );
           })}
         </div>
+        <h3>{T.kitchen}</h3>
+        {state.kitchen ? (
+          <>
+            <h4>{T.share}</h4>
+            <div class="choices" role="group" aria-label={T.share}>
+              {KITCHEN.shares.map((p) => (
+                <button type="button" key={p} aria-pressed={state.kitchen!.sharePct === p} onClick={() => dispatch({ type: 'setKitchenShare', sharePct: p })}>
+                  {T.shareNames[p]}
+                </button>
+              ))}
+            </div>
+            <p class="effect">{state.kitchen.tasteGap > 0 ? T.tasteGap.replace('{n}', String(state.kitchen.tasteGap)) : T.tasteSame}</p>
+          </>
+        ) : (
+          <>
+            <p>{T.kitchenAbout.replace('{setup}', formatCash(KITCHEN.setupCents)).replace('{monthly}', formatCash(kitchenCostCents({ ...state, kitchen: { sharePct: 0, tasteGap: 0 } })))}</p>
+            {kitchenBlocker(state) === null ? (
+              <button type="button" class="action" onClick={() => dispatch({ type: 'openKitchen' })}>
+                {T.openKitchen}
+              </button>
+            ) : (
+              <p>{T.kitchenNeeds.replace('{setup}', formatCash(KITCHEN.setupCents))}</p>
+            )}
+          </>
+        )}
         {stageOf(state) >= 4 && (
           <fieldset class="orders">
             <legend>{T.orders}</legend>

@@ -99,6 +99,10 @@ export class FxQueue {
     return { started, ended };
   }
 
+  hasTally(): boolean {
+    return this.waiting.some((w) => w.kind === 'tally' || w.kind === 'banner');
+  }
+
   skip(): Playing | null {
     const a = this.active;
     this.active = null;

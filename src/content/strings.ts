@@ -173,6 +173,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'reward.halal': 'Halal certified',
   'reward.secondStall': 'A second stall',
   'reward.unit': 'A new unit opens',
+  'reward.kitchen': 'A central kitchen',
   'reward.cashless': 'Cashless payment',
   'reward.regularStory': 'A regular told you a story',
   'reward.regularGift': 'A gift from a regular',

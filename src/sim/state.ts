@@ -1,4 +1,5 @@
 import type { Branch, SiteLine, StandingOrders } from './branches';
+import type { KitchenState } from './kitchen';
 import { newRegulars, type RegularsState } from './regulars';
 import { newFame, type FameLine, type FameState } from './fame';
 import { newSupply, type SupplyNote, type SupplyState } from './supply';
@@ -21,7 +22,7 @@ import { newCrew, type Crew } from './staff';
 import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
 import { newTricks, type TricksState } from './tricks';
 
-export const RULES_VERSION = 26;
+export const RULES_VERSION = 27;
 
 export interface Stall {
   readonly centre: string;
@@ -130,6 +131,8 @@ export interface GameState {
   readonly platesServed: number;
   /** The last three years of month ends, oldest first, for the books. */
   readonly history: readonly BookLine[];
+  /** Central kitchen, from stage 5; null until opened. */
+  readonly kitchen: KitchenState | null;
   readonly rng: RngState;
 }
 
@@ -186,6 +189,7 @@ export function newGame(situation: SituationId, seed: string): GameState {
     cashless: false,
     platesServed: 0,
     history: [],
+    kitchen: null,
     rng: { ...rng, events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state(), rushes: rushRng.state() },
   };
   const first = initTickets(game);

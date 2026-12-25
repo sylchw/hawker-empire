@@ -75,7 +75,10 @@ export function App({ start, onRestart }: { start: Start; onRestart: () => void 
   useEffect(() => {
     if (tallyHold === null) return;
     const skip = () => setTallyHold(null);
-    const id = Number.isFinite(tallyHold.ms) ? window.setTimeout(skip, tallyHold.ms) : 0;
+    // The card may start a little after it was queued, so wait until it has really gone.
+    let id = 0;
+    const done = () => (fx.showsTally() ? (id = window.setTimeout(done, 100)) : skip());
+    if (Number.isFinite(tallyHold.ms)) id = window.setTimeout(done, tallyHold.ms);
     window.addEventListener('pointerdown', skip, { once: true });
     return () => {
       window.clearTimeout(id);

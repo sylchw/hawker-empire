@@ -8,6 +8,7 @@ import { yearOf } from './calendar';
 import { computeLedger, rentFor } from './ledger';
 import { divRound, lookup } from './intmath';
 import { monthDemand } from './month';
+import { brandReputation, kitchenIngredientPct, kitchenQualityLift } from './kitchen';
 import { seedStream, Stream } from './rng';
 import { BASELINE_ASSISTANT } from '../content/hiring';
 import { monthlyWageCents, type Assistant } from './staff';
@@ -38,6 +39,7 @@ export const NO_ORDERS: StandingOrders = { rushToStaff: false, cardsToManager: f
 /** Business stage: 2 for one stall, 3 with a second stall, 4 once a coffee shop or food court opens. */
 export function stageOf(state: GameState): number {
   const b = state.branches ?? [];
+  if (state.kitchen) return 5;
   if (b.some((x) => x.kind)) return 4;
   if (b.length > 0) return 3;
   return state.stall && !state.stall.fair ? 2 : 1;
@@ -154,15 +156,16 @@ export function branchMonth(state: GameState, b: Branch): SiteLine {
     crew: { ...state.crew, assistant: { ...b.cook, fatigue: 0 }, ownerFatigue: 0 },
     tricks: { ...state.tricks, owned: [] },
     halal: false,
+    reputation: brandReputation(state),
   };
   const customers = new Stream(seedStream(`${state.seed}/branch/${b.centre}/${state.month}`, 'customers'));
   const d = monthDemand(site, customers);
-  const plates = d ? divRound(d.sold * awayQualityPct(b), 100) : 0;
+  const plates = d ? divRound(d.sold * Math.min(100, awayQualityPct(b) + kitchenQualityLift(state)), 100) : 0;
   const year = yearOf(state.month);
   const helper = monthlyWageCents(BASELINE_ASSISTANT.id, year);
   // A hawker branch has the cook in charge and a helper; a unit has a manager and a helper on a work permit.
   const staff = b.kind ? divRound(UNITS.managerWageCents * lookup(PRICE_LEVEL, year), 100) + divRound(helper * UNITS.helperWagePct, 100) : monthlyWageCents(b.cook.id, year) + helper;
-  const ledger = computeLedger({ year, plates, priceCents: state.priceCents, rentCents: b.rentCents, staffWagesCents: staff, ingredientCostPct: 100, utilityCostPct: 100 });
+  const ledger = computeLedger({ year, plates, priceCents: state.priceCents, rentCents: b.rentCents, staffWagesCents: staff, ingredientCostPct: kitchenIngredientPct(state), utilityCostPct: 100 });
   const commission = divRound(ledger.revenueCents * (CENTRES.find((c) => c.id === b.centre)?.commissionPct ?? 0), 100);
   return { centre: b.centre, dish: b.dish, plates, revenueCents: ledger.revenueCents, profitCents: ledger.profitCents - commission };
 }

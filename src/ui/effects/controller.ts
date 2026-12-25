@@ -29,6 +29,8 @@ export interface FxController {
   subscribe(fn: (s: FxSettings) => void): () => void;
   /** Medium and big rewards pause the clock while they play. */
   holdsClock(): boolean;
+  /** A month-end tally or banner is on screen or waiting to show. */
+  showsTally(): boolean;
 }
 
 const MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -316,6 +318,7 @@ export function createFxController(store: KeyValueStore = localStorageStore()): 
   const onHidden = () => sound.suspend(document.hidden);
 
   return {
+    showsTally: () => queue.active?.item.kind === 'tally' || queue.active?.item.kind === 'banner' || queue.hasTally(),
     holdsClock: () => queue.active?.item.kind === 'medium' || queue.active?.item.kind === 'big' || queue.active?.item.holdMs === Number.POSITIVE_INFINITY,
     attach(elements) {
       el = elements;

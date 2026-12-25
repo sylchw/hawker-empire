@@ -25,3 +25,17 @@ export const UNITS = {
   /** Most sites, counting both hawker stalls. */
   maxSites: 6,
 } as const;
+
+/** Stage 5: a central kitchen at four or more sites. Design estimates. */
+export const KITCHEN = {
+  minSites: 4,
+  setupCents: 3_000_000,
+  /** Running cost a month at price level 100. */
+  monthlyCents: 500_000,
+  /** At a full share cooked centrally: cheaper ingredients and steadier quality at the other sites. */
+  ingredientCutPct: 15,
+  qualityLiftPct: 6,
+  shares: [0, 50, 100] as readonly number[],
+  /** "It tastes different now": each month the gap grows by share/50 points, and shrinks by 1 with no central cooking. */
+  tasteGapMax: 15,
+} as const;

@@ -7,6 +7,7 @@ import { choose, eventById, modifiersAt, startMonth } from './events';
 import { HYGIENE } from '../content/hygiene';
 import { fameLines, stepFame } from './fame';
 import { stepMilestones } from './milestones';
+import { applyKitchen, kitchenCostCents, stepKitchen, type KitchenAction } from './kitchen';
 import { DELIVERY } from '../content/delivery';
 import { applyPayment, commissionCents, paymentDemandPct, type PaymentAction } from './delivery';
 import { applyUnit, branchMonth, openSecondStall, stageOf, type BranchAction, type UnitAction } from './branches';
@@ -57,7 +58,8 @@ export type Action =
   | RegularAction
   | BranchAction
   | UnitAction
-  | PaymentAction;
+  | PaymentAction
+  | KitchenAction;
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -88,6 +90,9 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'buyHygieneEquipment':
     case 'hygieneCourse':
       return applyHygiene(state, action);
+    case 'openKitchen':
+    case 'setKitchenShare':
+      return applyKitchen(state, action);
     case 'setDelivery':
     case 'goCashless':
       return applyPayment(state, action);
@@ -180,7 +185,7 @@ function endMonth(state: GameState): ActionResult {
     ingredientCostPct: divRound(divRound(mods.ingredientCostPct * trickIngredientPct(state, d ? isQuiet(d.sold, d.capacity) : false), 100) * supplyCostPct(state, supply), 100),
     offerCostPct: offerCostPct(state.offer),
     utilityCostPct: mods.utilityCostPct,
-    cleaningCents: state.stall ? cleaningCostCents(state.hygiene) + backupCostCents(state) + (state.halal ? halalMonthlyCents(year) : 0) + commissionCents(state, demandPct, (d ? d.sold : 0) * state.priceCents) : 0,
+    cleaningCents: state.stall ? kitchenCostCents(state) + cleaningCostCents(state.hygiene) + backupCostCents(state) + (state.halal ? halalMonthlyCents(year) : 0) + commissionCents(state, demandPct, (d ? d.sold : 0) * state.priceCents) : 0,
   });
   const fatigue = Math.max(state.crew.ownerFatigue, state.crew.assistant ? state.crew.assistant.fatigue : 0);
   const hygieneStep = d
@@ -265,6 +270,7 @@ function endMonth(state: GameState): ActionResult {
     hygiene: hygieneStep.hygiene,
     supply: stepSupply(state.supply, nextMonth, trickBonus(state, 'relationshipGain')),
     regulars: stepRegulars(state),
+    kitchen: stepKitchen(state.kitchen),
     history: [
       ...(state.history ?? []),
       {
