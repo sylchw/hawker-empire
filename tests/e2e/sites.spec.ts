@@ -36,6 +36,11 @@ test('at two stalls a coffee shop unit opens, with standing orders for managers'
   const orders = sites.getByRole('group', { name: 'Standing orders for your managers' });
   await orders.getByRole('checkbox', { name: 'Send Lunch Rushes to the staff' }).check();
   await expect(orders.getByRole('checkbox', { name: 'Send Lunch Rushes to the staff' })).toBeChecked();
+  await expect(orders.getByRole('checkbox')).toHaveCount(6);
+  await orders.getByRole('checkbox', { name: 'Keep the price at the going rate' }).check();
+  await orders.getByRole('checkbox', { name: 'Keep the price at the going rate' }).uncheck();
+  await expect(orders.getByRole('checkbox', { name: 'Keep the price at the going rate' })).not.toBeChecked();
+  await expect(orders.getByRole('checkbox', { name: 'Send Lunch Rushes to the staff' })).toBeChecked();
   await expect(sites.getByRole('button', { name: 'Corner coffee shop' })).toBeVisible();
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
   expect(fits).toBe(true);

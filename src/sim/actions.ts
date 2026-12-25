@@ -12,7 +12,7 @@ import { DELIVERY } from '../content/delivery';
 import { applyPayment, commissionCents, paymentDemandPct, type PaymentAction } from './delivery';
 import { applyUnit, branchMonth, openOutlet, openOverseas, openSecondStall, signSuburbMall, stageOf, stepOverseas, type BranchAction, type OutletAction, type OverseasAction, type UnitAction } from './branches';
 import { stepRegulars, talkToRegular, type RegularAction } from './regulars';
-import { applySupply, backupCostCents, stepSupply, supplyCostPct, supplyDemandPct, supplyNote, type SupplyAction } from './supply';
+import { applySupply, backupCostCents, contractWith, stepSupply, supplyCostPct, supplyDemandPct, supplyNote, type SupplyAction } from './supply';
 import { applyHygiene, cleaningCostCents, shownGrade, stepHygiene, type HygieneAction } from './hygiene';
 import { computeLedger, topReasons } from './ledger';
 import { applyOpening, fairTender, type OpeningAction } from './opening';
@@ -23,13 +23,13 @@ import { applyRecipeAction, type RecipeAction } from './recipe';
 import { divRound } from './intmath';
 import { type NewsItem } from './events';
 import { EVENT_RULES } from '../content/eventRules';
-import { goingRateCents, rivalAppealOf } from './month';
+import { dishRateCents, goingRateCents, rivalAppealOf } from './month';
 import { dismiss, familyHelp, hire, stepCrew, train, wagesFor } from './staff';
 import type { RewardMoment } from './rewards';
 import { addRival, formerAssistantRival, stepRivals } from './rivals';
 import { Stream } from './rng';
 import { applyTicketAction, spendArmed, stepTickets, type TicketAction } from './tickets';
-import { applyTrick, isQuiet, stepTricks, trickBonus, trickIngredientPct, trickTirePct, type TrickAction } from './tricks';
+import { applyTrick, firstTrickAnswer, isQuiet, stepTricks, trickBonus, trickIngredientPct, trickTirePct, type TrickAction } from './tricks';
 import { HISTORY_MONTHS, type GameState, type MonthReport } from './state';
 
 export type Action =
@@ -326,6 +326,26 @@ function followOrders(state: GameState): GameState {
   }
   if (o.rushToStaff && s.rush.offer) {
     const r = applyRush(s, { type: 'rush', mode: 'delegate', taps: [] });
+    if (r.ok) s = r.state;
+  }
+  if (o.priceToRate && s.stall) {
+    const rate = Math.round(dishRateCents(s.month, s.stall.dish) / OFFER.priceStepCents) * OFFER.priceStepCents;
+    if (rate !== s.priceCents) s = { ...s, priceCents: rate };
+  }
+  if (o.keepClean) {
+    const h = s.hygiene;
+    const want = h.level < 75 ? 'thorough' : h.level > 90 ? 'normal' : h.cleaning;
+    if (want !== h.cleaning) s = { ...s, hygiene: { ...h, cleaning: want } };
+  }
+  if (o.renewDeals && !contractWith(s, s.supply.main)) {
+    const r = applySupply(s, { type: 'negotiate', supplier: s.supply.main, months: 12, volume: 'large', ask: 'price' });
+    if (r.ok && r.state.supply.counter) {
+      const t = applySupply(r.state, { type: 'answerCounter', accept: true });
+      if (t.ok) s = t.state;
+    } else if (r.ok) s = r.state;
+  }
+  if (o.pickTricks && s.tricks.offer) {
+    const r = applyTrick(s, firstTrickAnswer(s));
     if (r.ok) s = r.state;
   }
   return s;

@@ -39,7 +39,17 @@ export interface StandingOrders {
   readonly rushToStaff: boolean;
   /** Random cards are answered with their first, safest choice. */
   readonly cardsToManager: boolean;
+  /** Managers keep the menu price at the dish's going rate. */
+  readonly priceToRate?: boolean;
+  /** Managers raise cleaning when the stall slips and ease off when it shines. */
+  readonly keepClean?: boolean;
+  /** Managers sign a new year-long supply deal when the old one ends. */
+  readonly renewDeals?: boolean;
+  /** Managers pick the first trick offered. */
+  readonly pickTricks?: boolean;
 }
+
+export const ORDER_KEYS = ['rushToStaff', 'cardsToManager', 'priceToRate', 'keepClean', 'renewDeals', 'pickTricks'] as const;
 
 export const NO_ORDERS: StandingOrders = { rushToStaff: false, cardsToManager: false };
 
@@ -80,7 +90,8 @@ export function applyUnit(state: GameState, action: UnitAction): ActionResult {
   }
   if (action.type === 'setOrders') {
     if (stageOf(state) < 4) return { ok: false, error: 'no-managers' };
-    return { ok: true, state: { ...state, orders: { rushToStaff: action.orders.rushToStaff === true, cardsToManager: action.orders.cardsToManager === true } }, rewards: [] };
+    const orders = Object.fromEntries(ORDER_KEYS.map((k) => [k, action.orders[k] === true])) as unknown as StandingOrders;
+    return { ok: true, state: { ...state, orders }, rewards: [] };
   }
   const blocked = unitBlocker(state, action.centre);
   if (blocked) return { ok: false, error: blocked };

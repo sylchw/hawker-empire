@@ -4,7 +4,7 @@ import { DISHES } from '../../content/dishes';
 import { text } from '../../content/strings';
 import { UI_TEXT } from '../../content/text';
 import { setupCostCents } from '../../sim/bidding';
-import { outletBlocker, secondStallBlocker, stageOf, unitBlocker } from '../../sim/branches';
+import { ORDER_KEYS, outletBlocker, secondStallBlocker, stageOf, unitBlocker } from '../../sim/branches';
 import { KITCHEN, OUTLETS } from '../../content/growth';
 import { kitchenBlocker, kitchenCostCents } from '../../sim/kitchen';
 import { formatCash } from '../format';
@@ -103,14 +103,12 @@ export function Sites({ model, dispatch }: PanelProps) {
         {stageOf(state) >= 4 && (
           <fieldset class="orders">
             <legend>{T.orders}</legend>
-            <label>
-              <input type="checkbox" checked={state.orders.rushToStaff} onChange={() => dispatch({ type: 'setOrders', orders: { ...state.orders, rushToStaff: !state.orders.rushToStaff } })} />
-              {T.ordersRush}
-            </label>
-            <label>
-              <input type="checkbox" checked={state.orders.cardsToManager} onChange={() => dispatch({ type: 'setOrders', orders: { ...state.orders, cardsToManager: !state.orders.cardsToManager } })} />
-              {T.ordersCards}
-            </label>
+            {ORDER_KEYS.map((k) => (
+              <label key={k}>
+                <input type="checkbox" checked={state.orders[k] === true} onChange={() => dispatch({ type: 'setOrders', orders: { ...state.orders, [k]: !state.orders[k] } })} />
+                {T.orderNames[k]}
+              </label>
+            ))}
           </fieldset>
         )}
       </section>
