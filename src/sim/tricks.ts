@@ -2,6 +2,7 @@ import { MARKET } from '../content/market';
 import { TRICKS, TRICK_RULES, type TrickDef, type TrickHook } from '../content/tricks';
 import type { Crowd } from '../content/offer';
 import type { ActionResult } from './actions';
+import { stageOf } from './branches';
 import { divRound } from './intmath';
 import type { RewardMoment } from './rewards';
 import { Stream } from './rng';
@@ -71,7 +72,10 @@ export function swapCandidate(state: GameState): string | undefined {
   return [...state.tricks.owned].sort((a, b) => a.level - b.level)[0]?.id;
 }
 
-export const slotsFull = (state: GameState): boolean => state.tricks.owned.length >= TRICK_RULES.slots;
+/** Three slots, plus one for each stage from the second stall on, up to seven. */
+export const trickSlots = (state: GameState): number => Math.min(TRICK_RULES.maxSlots, TRICK_RULES.slots + Math.max(0, stageOf(state) - 2));
+
+export const slotsFull = (state: GameState): boolean => state.tricks.owned.length >= trickSlots(state);
 
 export interface TrickStep {
   readonly knowHow: number;
@@ -87,7 +91,8 @@ export function stepTricks(state: GameState, plates: number): TrickStep {
   const need = thresholdFor(t.offers);
   if (t.offer || knowHow < need) return { knowHow, tricks: t, tricksRng: stream };
   knowHow -= need;
-  const pool = TRICKS.filter((d) => trickLevel(state, d.id) < TRICK_RULES.maxLevel).map((d) => d.id);
+  const stage = stageOf(state);
+  const pool = TRICKS.filter((d) => trickLevel(state, d.id) < TRICK_RULES.maxLevel && (d.minStage ?? 1) <= stage).map((d) => d.id);
   const drawn = stream.shuffle(pool).slice(0, TRICK_RULES.offerSize);
   const offer = [...drawn.filter((id) => trickLevel(state, id) > 0), ...drawn.filter((id) => trickLevel(state, id) === 0)];
   return { knowHow, tricks: { ...t, offer, offers: t.offers + 1 }, tricksRng: stream };

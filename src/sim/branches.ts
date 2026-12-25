@@ -14,6 +14,7 @@ import { brandReputation, kitchenIngredientPct, kitchenQualityLift } from './kit
 import { seedStream, Stream } from './rng';
 import { BASELINE_ASSISTANT } from '../content/hiring';
 import { monthlyWageCents, type Assistant } from './staff';
+import { trickBonus } from './tricks';
 import type { GameState, Stall } from './state';
 
 /** A second stall, run by the trusted cook who moved there. */
@@ -181,14 +182,15 @@ export function branchMonth(state: GameState, b: Branch): SiteLine {
   };
   const customers = new Stream(seedStream(`${state.seed}/branch/${b.centre}/${state.month}`, 'customers'));
   const d = monthDemand(site, customers);
-  const held = b.franchise ? OUTLETS.franchiseQualityPct : divRound(Math.min(100, awayQualityPct(b) + kitchenQualityLift(state)) * overseasPct(state, b), 100);
+  const held = b.franchise ? OUTLETS.franchiseQualityPct : divRound(Math.min(100, awayQualityPct(b) + kitchenQualityLift(state) + trickBonus(state, 'branchQualityPct')) * overseasPct(state, b), 100);
   const plates = d ? divRound(d.sold * held, 100) : 0;
   const year = yearOf(state.month);
   const helper = monthlyWageCents(BASELINE_ASSISTANT.id, year);
   // A hawker branch has the cook in charge and a helper; a unit has a manager and a helper on a work permit.
   const staff = b.kind ? divRound(UNITS.managerWageCents * lookup(PRICE_LEVEL, year), 100) + divRound(helper * UNITS.helperWagePct, 100) : monthlyWageCents(b.cook.id, year) + helper;
   const city = b.city ? cityOf(b.city) : null;
-  const ledger = computeLedger({ year, plates, priceCents: site.priceCents, rentCents: b.rentCents, staffWagesCents: city ? divRound(staff * city.pricePct, 100) : staff, ingredientCostPct: divRound(kitchenIngredientPct(state) * (city?.supplierPct ?? 100), 100), utilityCostPct: city?.pricePct ?? 100 });
+  const staffCut = divRound(staff * (100 - trickBonus(state, 'branchWagePct')), 100);
+  const ledger = computeLedger({ year, plates, priceCents: site.priceCents, rentCents: b.rentCents, staffWagesCents: city ? divRound(staffCut * city.pricePct, 100) : staffCut, ingredientCostPct: divRound(divRound(kitchenIngredientPct(state) * (city?.supplierPct ?? 100), 100) * (100 - trickBonus(state, 'branchIngredientPct')), 100), utilityCostPct: city?.pricePct ?? 100 });
   const commission = divRound(ledger.revenueCents * (CENTRES.find((c) => c.id === b.centre)?.commissionPct ?? 0), 100);
   // A franchise's costs are the franchisee's; you receive the royalty.
   if (b.franchise) return { centre: b.centre, dish: b.dish, plates, revenueCents: ledger.revenueCents, profitCents: divRound(ledger.revenueCents * OUTLETS.royaltyPct, 100) };
@@ -306,6 +308,6 @@ export function stepOverseas(state: GameState): readonly Branch[] {
     if (b.kind !== 'overseas') return b;
     const now = b.localReputation ?? OVERSEAS.startReputation;
     const target = Math.min(state.reputation, 85);
-    return { ...b, localReputation: now < target ? Math.min(target, now + OVERSEAS.reputationStep) : now > target ? now - 1 : now };
+    return { ...b, localReputation: now < target ? Math.min(target, now + OVERSEAS.reputationStep + trickBonus(state, 'localRepGain')) : now > target ? now - 1 : now };
   });
 }

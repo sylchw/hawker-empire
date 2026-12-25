@@ -15,8 +15,8 @@ const base = (): GameState => newGame('2015', 'tricks16');
 const sold = (s: GameState) => monthDemand(s, new Stream(seedStream('t16', 'customers')))!;
 
 describe('sixteen tricks', () => {
-  it('there are sixteen, each with a combination that exists', () => {
-    expect(TRICKS).toHaveLength(16);
+  it('there are twenty, each with a combination that exists', () => {
+    expect(TRICKS).toHaveLength(20);
     for (const t of TRICKS) expect(TRICKS.map((x) => x.id)).toContain(TRICK_COMBOS[t.id]);
   });
 

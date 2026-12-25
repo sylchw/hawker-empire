@@ -1,7 +1,7 @@
 import { text } from '../../content/strings';
 import { UI_TEXT } from '../../content/text';
-import { TRICK_RULES } from '../../content/tricks';
 import { thresholdFor } from '../../sim';
+import { trickSlots } from '../../sim/tricks';
 import { trickText } from '../trickDecision';
 import type { PanelProps } from './types';
 import './tricks.css';
@@ -22,7 +22,7 @@ export function TricksPanel({ model }: PanelProps) {
         </span>
         <progress value={have} max={need} aria-label={T.bar} />
       </p>
-      <p class="tricks-slots">{T.slots(owned.length, TRICK_RULES.slots)}</p>
+      <p class="tricks-slots">{T.slots(owned.length, trickSlots(state))}</p>
       {owned.length === 0 ? (
         <p>{T.none}</p>
       ) : (

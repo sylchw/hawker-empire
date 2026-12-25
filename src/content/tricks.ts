@@ -15,7 +15,11 @@ export type TrickHook =
   | 'hygieneChange'
   | 'heartGain'
   | 'relationshipGain'
-  | 'buzz';
+  | 'buzz'
+  | 'branchQualityPct'
+  | 'branchIngredientPct'
+  | 'branchWagePct'
+  | 'localRepGain';
 type ByLevel = readonly [number, number, number];
 
 export interface TrickDef {
@@ -30,10 +34,14 @@ export interface TrickDef {
   readonly side?: Readonly<Partial<Record<TrickHook, number>>>;
   /** Main number doubles at tourist stalls. */
   readonly touristDouble?: true;
+  /** Offered only once the business reaches this stage. */
+  readonly minStage?: number;
 }
 
 export const TRICK_RULES = {
   slots: 3,
+  /** One more slot for each stage from the second stall on, up to this. */
+  maxSlots: 7,
   maxLevel: 3,
   offerSize: 3,
   /** One know-how point for this many plates sold. */
@@ -61,6 +69,10 @@ export const TRICKS: readonly TrickDef[] = [
   { id: 'warmWelcome', name: 'trick.warmWelcome.name', text: 'trick.warmWelcome.text', main: 'heartGain', values: [2, 3, 4] },
   { id: 'marketFriend', name: 'trick.marketFriend.name', text: 'trick.marketFriend.text', main: 'relationshipGain', values: [1, 2, 3] },
   { id: 'socialSavvy', name: 'trick.socialSavvy.name', text: 'trick.socialSavvy.text', main: 'buzz', values: [1, 2, 3] },
+  { id: 'trainingSchool', name: 'trick.trainingSchool.name', text: 'trick.trainingSchool.text', main: 'branchQualityPct', values: [4, 6, 8], minStage: 4 },
+  { id: 'areaManager', name: 'trick.areaManager.name', text: 'trick.areaManager.text', main: 'branchWagePct', values: [6, 9, 12], minStage: 4 },
+  { id: 'bottledSauce', name: 'trick.bottledSauce.name', text: 'trick.bottledSauce.text', main: 'branchIngredientPct', values: [4, 6, 8], minStage: 5 },
+  { id: 'exportDesk', name: 'trick.exportDesk.name', text: 'trick.exportDesk.text', main: 'localRepGain', values: [1, 2, 3], minStage: 6 },
 ];
 
 /** Which trick each one works best with, from docs/game_design.md section 5. */
@@ -81,9 +93,21 @@ export const TRICK_COMBOS: Readonly<Record<string, string>> = {
   warmWelcome: 'oldRegulars',
   marketFriend: 'auntiesNetwork',
   socialSavvy: 'kopiQueue',
+  trainingSchool: 'areaManager',
+  areaManager: 'trainingSchool',
+  bottledSauce: 'secretChilli',
+  exportDesk: 'bottledSauce',
 };
 
 export const TRICK_STRINGS: Readonly<Record<string, string>> = {
+  'trick.trainingSchool.name': 'Training school',
+  'trick.trainingSchool.text': 'Your other sites keep {n}% more of your quality.',
+  'trick.areaManager.name': 'Trusted area manager',
+  'trick.areaManager.text': 'Staff at your other sites cost {n}% less.',
+  'trick.bottledSauce.name': 'Bottled signature sauce',
+  'trick.bottledSauce.text': 'Ingredients at your other sites cost {n}% less.',
+  'trick.exportDesk.name': 'Export desk',
+  'trick.exportDesk.text': 'Each overseas city learns your name {n} faster a month.',
   'trick.secretChilli.name': 'Secret chilli',
   'trick.secretChilli.text': 'Your dish gains {n}% appeal.',
   'trick.secondWok.name': 'Second wok',
