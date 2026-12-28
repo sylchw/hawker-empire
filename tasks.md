@@ -232,7 +232,7 @@ Kiro cannot do these.
 
 ## Blockers
 
-None.
+- Push to origin refused since T3.7 (`Permission denied (publickey)` for the github-personal host). The SSH key needs loading again on this machine; work continues on local `develop` and pushes once it is back.
 
 ## Decisions
 
