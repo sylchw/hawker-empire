@@ -56,7 +56,7 @@ export const TRICKS: readonly TrickDef[] = [
   { id: 'secretChilli', name: 'trick.secretChilli.name', text: 'trick.secretChilli.text', main: 'qualityPct', values: [8, 12, 16] },
   { id: 'secondWok', name: 'trick.secondWok.name', text: 'trick.secondWok.text', main: 'capacityPct', values: [10, 14, 18] },
   { id: 'quickHands', name: 'trick.quickHands.name', text: 'trick.quickHands.text', main: 'capacityPct', values: [10, 14, 18], side: { qualityPct: -3 } },
-  { id: 'kopiQueue', name: 'trick.kopiQueue.name', text: 'trick.kopiQueue.text', main: 'queueLimitPct', values: [50, 65, 80] },
+  { id: 'kopiQueue', name: 'trick.kopiQueue.name', text: 'trick.kopiQueue.text', main: 'queueLimitPct', values: [40, 48, 56] },
   { id: 'earlyMarket', name: 'trick.earlyMarket.name', text: 'trick.earlyMarket.text', main: 'ingredientPct', values: [5, 7, 9], side: { tirePct: 25 } },
   { id: 'handwrittenSign', name: 'trick.handwrittenSign.name', text: 'trick.handwrittenSign.text', main: 'demandPct', values: [4, 6, 8], touristDouble: true },
   { id: 'nightOwl', name: 'trick.nightOwl.name', text: 'trick.nightOwl.text', main: 'demandPct', values: [12, 15, 18], side: { tirePct: 25 } },

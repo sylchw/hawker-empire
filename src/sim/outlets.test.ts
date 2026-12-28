@@ -30,7 +30,7 @@ describe('branded outlets and franchising', () => {
   it('need a kitchen, two managed units and a strong name', () => {
     const r = ready();
     expect(outletBlocker({ ...r, kitchen: null }, 'cityMall', false)).toBe('need-kitchen');
-    expect(outletBlocker({ ...r, reputation: 60 }, 'cityMall', false)).toBe('need-name');
+    expect(outletBlocker({ ...r, reputation: 54 }, 'cityMall', false)).toBe('need-name');
     expect(outletBlocker(r, 'estateCoffeeShop', false)).toBe('bad-centre');
     expect(outletBlocker(r, 'cityMall', false)).toBeNull();
   });

@@ -2,7 +2,9 @@ import { canSwap } from '../src/sim/tickets';
 import { DELIVERY } from '../src/content/delivery';
 import { deliveryPct } from '../src/sim/delivery';
 import { setupCostCents } from '../src/sim/bidding';
-import { secondStallBlocker, stageOf, unitBlocker } from '../src/sim/branches';
+import { cityOf, outletBlocker, overseasBlocker, secondStallBlocker, stageOf, unitBlocker } from '../src/sim/branches';
+import { KITCHEN, OUTLETS } from '../src/content/growth';
+import { kitchenBlocker } from '../src/sim/kitchen';
 import { startMonthOf } from '../src/sim/opening';
 import { CENTRES } from '../src/content/centres';
 import type { IngredientQuality, Portion } from '../src/content/offer';
@@ -202,6 +204,22 @@ function grow(s: GameState): Action[] {
   if (settled && unitBlocker(s, 'estateCoffeeShop') === null && s.cashCents >= setup + 6_000_000 && !s.branches.some((b) => b.centre === 'estateCoffeeShop')) {
     return [{ type: 'openUnit', centre: 'estateCoffeeShop', dish: s.stall.dish }];
   }
+  return empireStep(s, EMPIRE_BUFFER.balanced);
+}
+
+/** Cash a bot keeps back before each step past the first unit. */
+export const EMPIRE_BUFFER = { balanced: 20_000_000, foresight: 6_000_000 } as const;
+
+/** Past stage 4: a second unit, the central kitchen, a franchised outlet, then Johor Bahru, each once it is settled and affordable. */
+export function empireStep(s: GameState, buffer: number, streak = 6): Action[] {
+  if (!s.stall || s.stall.fair || s.profitStreak < streak) return [];
+  const b = s.branches;
+  const settled = (pred: (x: GameState['branches'][number]) => boolean, months = 12) => b.some((x) => pred(x) && s.month - x.openedMonth >= months);
+  const setup = setupCostCents(s.month);
+  if (settled((x) => x.kind === 'coffeeShop') && unitBlocker(s, 'mallFoodCourt') === null && s.cashCents >= setup + buffer) return [{ type: 'openUnit', centre: 'mallFoodCourt', dish: s.stall.dish }];
+  if (!s.kitchen && settled((x) => x.kind === 'foodCourt') && kitchenBlocker(s) === null && s.cashCents >= KITCHEN.setupCents + buffer) return [{ type: 'openKitchen' }, { type: 'setKitchenShare', sharePct: 100 }];
+  if (s.kitchen && !b.some((x) => x.kind === 'outlet') && outletBlocker(s, 'heartlandMall', true) === null && s.cashCents >= OUTLETS.franchiseFeeCents + buffer) return [{ type: 'openOutlet', centre: 'heartlandMall', franchise: true }];
+  if (settled((x) => x.kind === 'outlet', 6) && overseasBlocker(s, 'johorBahru') === null && s.cashCents >= cityOf('johorBahru').setupCents + buffer) return [{ type: 'openOverseas', city: 'johorBahru' }];
   return [];
 }
 
@@ -217,6 +235,10 @@ export interface M1Outcome {
   readonly firstQuickMonth: number | null;
   /** Month the business reached stage 4, a coffee shop or food court, if it did. */
   readonly stage4Month: number | null;
+  /** Month the business first opened overseas, stage 7, if it did. */
+  readonly stage7Month: number | null;
+  /** Highest stage reached. */
+  readonly topStage: number;
 }
 
 export function playM1(bot: M1Bot, seed: string, months: number = OPENING.runMonths, watch?: (s: GameState) => void): M1Outcome {
@@ -227,6 +249,8 @@ export function playM1(bot: M1Bot, seed: string, months: number = OPENING.runMon
   let firstQuick: number | null = null;
   let firstQuickMonth: number | null = null;
   let stage4Month: number | null = null;
+  let stage7Month: number | null = null;
+  let topStage = 1;
   const apply = (a: Action): boolean => {
     const r = applyAction(s, a);
     if (!r.ok) return false;
@@ -264,9 +288,11 @@ export function playM1(bot: M1Bot, seed: string, months: number = OPENING.runMon
     for (const a of bot.decide(s, rng)) apply(a);
     if (!apply({ type: 'endMonth' })) break;
     if (stage4Month === null && stageOf(s) >= 4) stage4Month = s.month;
+    if (stage7Month === null && stageOf(s) >= 7) stage7Month = s.month;
+    topStage = Math.max(topStage, stageOf(s));
     watch?.(s);
   }
-  return { survived: !s.closed, endCashCents: s.cashCents, months: s.month - start, rewards, stallMonth, start, firstQuickMonth, stage4Month };
+  return { survived: !s.closed, endCashCents: s.cashCents, months: s.month - start, rewards, stallMonth, start, firstQuickMonth, stage4Month, stage7Month, topStage };
 }
 
 /** Longest stretch without a reward of this size or larger, in months, from the run start. */

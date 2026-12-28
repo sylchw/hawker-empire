@@ -14,7 +14,7 @@ export const CENTRES: readonly Centre[] = [
   { id: 'melbourneSite', name: 'centre.melbourneSite', crowd: 'office', footfall: 15_000, assessedRentCents: 1_000_000, lastWinningBidCents: 1_000_000, fromYear: 2008, kind: 'overseas' },
   { id: 'newYorkSite', name: 'centre.newYorkSite', crowd: 'tourist', footfall: 24_000, assessedRentCents: 2_400_000, lastWinningBidCents: 2_400_000, fromYear: 2012, kind: 'overseas' },
   { id: 'suburbMall', name: 'centre.suburbMall', crowd: 'estate', footfall: 3_000, assessedRentCents: 600_000, lastWinningBidCents: 600_000, fromYear: 2008, kind: 'overseas' },
-  { id: 'mallFoodCourt', name: 'centre.mallFoodCourt', crowd: 'office', footfall: 17_000, assessedRentCents: 220_000, lastWinningBidCents: 220_000, fromYear: 1985, kind: 'foodCourt', commissionPct: 25 },
+  { id: 'mallFoodCourt', name: 'centre.mallFoodCourt', crowd: 'office', footfall: 17_000, assessedRentCents: 220_000, lastWinningBidCents: 220_000, fromYear: 1985, kind: 'foodCourt', commissionPct: 12 },
 ];
 
 /** Hawker centres only: the places that hold tenders. */

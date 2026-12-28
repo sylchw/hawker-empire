@@ -1,7 +1,8 @@
 import { DISHES } from '../src/content/dishes';
 import { legacyOf } from '../src/sim/legacy';
 import type { GameState } from '../src/sim/state';
-import { foresight } from './fullBots.ts';
+import { foresight, overexpander } from './fullBots.ts';
+import { yearOf } from '../src/sim/calendar';
 import { longestGap, M1_BOTS, playM1, type M1Bot, type M1Outcome } from './m1Bots.ts';
 
 const median = (xs: readonly number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
@@ -41,6 +42,12 @@ export interface AlsoChecks {
   readonly rhythmPct: number;
   readonly rushProfitPct: number;
   readonly skipLegacyLossPct: number;
+  /** Share of Balanced runs that open overseas, stage 7. */
+  readonly balancedStage7Pct: number;
+  /** Median year a Foresight run that goes overseas first does so. */
+  readonly strongStage7Year: number;
+  /** Over-expander survival as a share of Balanced survival. */
+  readonly overexpandSurvivalRatio: number;
 }
 
 /** The "Also check" lines of docs/game_design.md section 18 that have no test of their own. */
@@ -48,7 +55,9 @@ export function alsoChecks(games: number): AlsoChecks {
   const dishMedians = DISHES.map((d) => median(runs({ ...balanced, dish: d.id }, games, `dish-${d.id}`).map((r) => legacyOf(r.end).score)));
   const bal = runs(balanced, games);
   const balScore = median(bal.map((r) => legacyOf(r.end).score));
-  const fore = median(runs(foresight, games).map((r) => legacyOf(r.end).score));
+  const foreRuns = runs(foresight, games);
+  const fore = median(foreRuns.map((r) => legacyOf(r.end).score));
+  const over = runs(overexpander, games);
   const skip = runs({ ...balanced, playsRush: false }, games);
   const live = bal.filter((r) => r.out.survived);
   const ok = (o: M1Outcome) => (['small', 'medium', 'big'] as const).every((k) => longestGap(o, k, 600) <= RHYTHM[k]);
@@ -58,6 +67,9 @@ export function alsoChecks(games: number): AlsoChecks {
     foresightRatio: Math.round((fore / balScore) * 100) / 100,
     rhythmPct: Math.round((live.filter((r) => ok(r.out)).length * 100) / live.length),
     rushProfitPct: Math.round(median(rushShare) * 10) / 10,
+    balancedStage7Pct: Math.round((bal.filter((r) => r.out.stage7Month !== null).length * 100) / games),
+    strongStage7Year: median(foreRuns.filter((r) => r.out.stage7Month !== null).map((r) => yearOf(r.out.stage7Month!))),
+    overexpandSurvivalRatio: Math.round((over.filter((r) => r.out.survived).length * 100) / Math.max(1, live.length)) / 100,
     skipLegacyLossPct: Math.round(((balScore - median(skip.map((r) => legacyOf(r.end).score))) * 1000) / balScore) / 10,
   };
 }

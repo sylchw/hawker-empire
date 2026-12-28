@@ -68,9 +68,10 @@ export function stageOf(state: GameState): number {
 /** Why a coffee shop or food court unit cannot open, or null when it can. */
 export function unitBlocker(state: GameState, centre: string): string | null {
   const c = CENTRES.find((x) => x.id === centre);
-  if (!c || !c.kind || c.kind === 'outlet') return 'bad-centre';
+  if (!c || (c.kind !== 'coffeeShop' && c.kind !== 'foodCourt')) return 'bad-centre';
   const b = state.branches ?? [];
   if (b.filter((x) => !x.kind).length + 1 < S.maxStalls) return 'need-two-stalls';
+  if (b.some((x) => x.centre === centre)) return 'already-open';
   if (1 + b.length >= UNITS.maxSites) return 'site-limit';
   if (state.cashCents < setupCostCents(state.month)) return 'not-enough-cash';
   return null;

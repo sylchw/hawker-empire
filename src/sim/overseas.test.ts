@@ -31,7 +31,7 @@ function ready(): GameState {
 describe('overseas', () => {
   it('needs a kitchen, an outlet and a strong name, and opens stage 7', () => {
     const r = ready();
-    expect(overseasBlocker({ ...r, reputation: 70 }, 'perth')).toBe('need-name');
+    expect(overseasBlocker({ ...r, reputation: 59 }, 'perth')).toBe('need-name');
     expect(overseasBlocker({ ...r, branches: r.branches.filter((b) => b.kind !== 'outlet') }, 'perth')).toBe('need-outlet');
     expect(stageOf(ok(r, { type: 'openOverseas', city: 'johorBahru' }))).toBe(7);
   });

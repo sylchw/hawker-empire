@@ -300,9 +300,11 @@ function endMonth(state: GameState): ActionResult {
     rng: { ...state.rng, tricks: trickStep.tricksRng.state(), customers: customers.state(), events: eventRng.state(), rivals: rivalRng.state(), staff: staffRng.state() },
   };
   const improved = state.lastReport !== null && report.profitCents > state.lastReport.profitCents;
+  // A profitable month counts the whole business, not just the home stall.
+  const wholeProfit = ledger.profitCents + branchProfit;
   const rewards: RewardMoment[] =
-    report.profitCents > 0
-      ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: report.profitCents }]
+    wholeProfit > 0
+      ? [{ size: 'small', reason: 'reward.profitableMonth', amountCents: wholeProfit }]
       : improved
         ? [{ size: 'small', reason: 'reward.betterMonth', amountCents: report.profitCents - state.lastReport!.profitCents }]
         : [];

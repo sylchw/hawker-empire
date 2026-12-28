@@ -94,11 +94,11 @@ describe('each trick changes its target', () => {
     expect(demandOf(s).appeal).toBeGreaterThan(demandOf(base()).appeal);
   });
 
-  it('kopi for the queue lifts the queue limit to 50%', () => {
+  it('kopi for the queue lifts the queue limit to 40%', () => {
     const s = own(base(), ['kopiQueue', 1]);
     expect(trickQueueLimitPct(base())).toBe(30);
-    expect(trickQueueLimitPct(s)).toBe(50);
-    expect(trickQueueLimitPct(own(base(), ['kopiQueue', 3]))).toBe(80);
+    expect(trickQueueLimitPct(s)).toBe(40);
+    expect(trickQueueLimitPct(own(base(), ['kopiQueue', 3]))).toBe(56);
   });
 
   it('night owl and handwritten sign bring customers; the sign does more at tourist spots', () => {

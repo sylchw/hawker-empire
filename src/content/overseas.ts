@@ -28,7 +28,7 @@ export const CITIES: readonly City[] = [
 ];
 
 export const OVERSEAS = {
-  minReputation: 75,
+  minReputation: 60,
   /** A new city does not know you: its own reputation starts here and grows toward your brand name. */
   startReputation: 35,
   reputationStep: 2,

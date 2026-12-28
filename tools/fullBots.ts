@@ -1,14 +1,15 @@
 import type { Action } from '../src/sim/actions';
 import { bidLimits, setupCostCents } from '../src/sim/bidding';
-import { secondStallBlocker, unitBlocker } from '../src/sim/branches';
+import { outletBlocker, overseasBlocker, secondStallBlocker, unitBlocker } from '../src/sim/branches';
+import { CITIES } from '../src/content/overseas';
 import { monthIndex } from '../src/sim/calendar';
 import { eventById } from '../src/sim/events';
 import { startMonthOf } from '../src/sim/opening';
 import type { GameState } from '../src/sim/state';
-import { M1_BOTS, type M1Bot } from './m1Bots.ts';
+import { EMPIRE_BUFFER, empireStep, M1_BOTS, type M1Bot } from './m1Bots.ts';
 
 const balanced = M1_BOTS.find((b) => b.name === 'balanced')!;
-const GROWTH: readonly Action['type'][] = ['openSecondStall', 'openUnit', 'trainAssistant', 'closeSite'];
+const GROWTH: readonly Action['type'][] = ['openSecondStall', 'openUnit', 'trainAssistant', 'closeSite', 'openKitchen', 'setKitchenShare', 'openOutlet', 'openOverseas'];
 const withoutGrowth = (acts: readonly Action[]) => acts.filter((a) => !GROWTH.includes(a.type));
 
 /** Grows as soon as it can afford to, with no buffer, and never closes a site. */
@@ -25,7 +26,13 @@ export const overexpander: M1Bot = {
     for (const c of ['estateCoffeeShop', 'mallFoodCourt']) {
       if (unitBlocker(s, c) === null && s.cashCents >= setup) return [...base, { type: 'openUnit', centre: c, dish: s.stall.dish }];
     }
-    return base;
+    const more: Action[] = empireStep(s, 0, 0).filter((a) => a.type !== 'openOutlet' && a.type !== 'openOverseas');
+    // It runs every outlet itself and goes to the furthest city it can pay for first.
+    const outlet = ['heartlandMall', 'cityMall', 'airportOutlet'].find((c) => outletBlocker(s, c, false) === null);
+    if (outlet) more.push({ type: 'openOutlet', centre: outlet, franchise: false });
+    const city = [...CITIES].reverse().find((c) => overseasBlocker(s, c.id) === null);
+    if (city) more.push({ type: 'openOverseas', city: city.id });
+    return [...base, ...more];
   },
 };
 
@@ -75,6 +82,7 @@ export const foresight: M1Bot = {
     const acts = careful(s) ? withoutGrowth(balanced.decide(s, rng)) : [...balanced.decide(s, rng)];
     if (s.month >= monthIndex(2022, 4) && s.month < monthIndex(2022, 11) && !s.supply.backup && s.stall && !s.stall.fair) acts.push({ type: 'setBackup', id: 'wetMarket' });
     if (s.month === monthIndex(2020, 3) && !s.delivery) acts.push({ type: 'setDelivery', on: true });
+    if (!careful(s)) acts.push(...empireStep(s, EMPIRE_BUFFER.foresight, 3));
     return acts;
   },
   choose: (s, ids, rng) => {

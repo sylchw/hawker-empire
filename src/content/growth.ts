@@ -28,7 +28,7 @@ export const UNITS = {
 
 /** Stage 6: branded outlets, company-run or franchised. Design estimates. */
 export const OUTLETS = {
-  minReputation: 70,
+  minReputation: 55,
   minManagedUnits: 2,
   /** A company-run outlet costs more to set up than a stall and needs a manager. */
   setupCents: 4_000_000,
@@ -45,7 +45,7 @@ export const KITCHEN = {
   minSites: 4,
   setupCents: 3_000_000,
   /** Running cost a month at price level 100. */
-  monthlyCents: 500_000,
+  monthlyCents: 250_000,
   /** At a full share cooked centrally: cheaper ingredients and steadier quality at the other sites. */
   ingredientCutPct: 15,
   qualityLiftPct: 6,
