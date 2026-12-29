@@ -130,3 +130,18 @@
 .title-twists .locked {
   opacity: 0.6;
 }
+
+.title-daily {
+  margin-top: 12px;
+}
+
+.daily-share p {
+  overflow-wrap: anywhere;
+}
+
+.daily-days-nav {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 12px 0;
+}

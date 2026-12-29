@@ -4,6 +4,7 @@ import { text } from '../content/strings';
 import { GAME_TITLE, UI_TEXT } from '../content/text';
 import { DISHES } from '../content/dishes';
 import { ScrapbookLooks } from './ScrapbookLooks';
+import { DAILY_TEXT } from '../content/daily';
 import { TwistChoice } from './TwistChoice';
 import { canBeHalal } from '../sim/offer';
 import './title.css';
@@ -15,10 +16,11 @@ interface Props {
   readonly canContinue: boolean;
   readonly pairings: number;
   readonly onContinue: () => void;
+  readonly onDaily: () => void;
   readonly onStart: (dish: string, twist?: string) => void;
 }
 
-export function Title({ canContinue, pairings, onContinue, onStart }: Props) {
+export function Title({ canContinue, pairings, onContinue, onDaily, onStart }: Props) {
   const [choosing, setChoosing] = useState(false);
   const [twist, setTwist] = useState<string | undefined>(undefined);
   if (choosing) {
@@ -61,6 +63,10 @@ export function Title({ canContinue, pairings, onContinue, onStart }: Props) {
           </button>
         ))}
       </div>
+      <button type="button" class="title-card title-daily" onClick={onDaily}>
+        <strong>{DAILY_TEXT.open}</strong>
+        <span>{DAILY_TEXT.openBlurb}</span>
+      </button>
       <p class="title-scrapbook">{T.scrapbook.replace('{n}', String(pairings)).replace('{total}', String(DISHES.reduce((n, d) => n + d.pairings.length, 0)))}</p>
       <ScrapbookLooks />
     </main>

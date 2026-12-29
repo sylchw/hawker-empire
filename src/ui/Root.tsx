@@ -3,6 +3,7 @@ import { App } from './App';
 import { pairingCount, savedRun, skipsTitle, startGame, startOpening, type Start } from './persist';
 import { ReplaceRun } from './ReplaceRun';
 import { Title } from './Title';
+import { DailyRush } from './DailyRush';
 
 const newSeed = () => `run-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
 
@@ -12,6 +13,8 @@ export function Root() {
   const [saved, setSaved] = useState(() => (start ? null : savedRun()));
   const [confirm, setConfirm] = useState<{ dish: string; twist: string | undefined } | null>(null);
   const [kept, setKept] = useState(0);
+  const [daily, setDaily] = useState(() => new URLSearchParams(window.location.search).has('daily'));
+  if (daily && !start) return <DailyRush onBack={() => setDaily(false)} />;
   if (start) {
     return (
       <App
@@ -32,6 +35,7 @@ export function Root() {
         canContinue={saved !== null}
         pairings={pairingCount()}
         onContinue={() => saved && setStart(saved)}
+        onDaily={() => setDaily(true)}
         onStart={(dish, twist) => (saved ? setConfirm({ dish, twist }) : setStart(startOpening(dish, newSeed(), twist)))}
       />
       {confirm !== null && saved && (
