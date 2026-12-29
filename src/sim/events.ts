@@ -141,6 +141,7 @@ export function startMonth(ev: EventState, situation: SituationId, month: number
     if (e.kind !== 'scheduled' || !e.situations.includes(situation)) continue;
     if (e.dishes && !(dish && e.dishes.includes(dish))) continue;
     if (e.minReputation !== undefined && (business?.reputation ?? 0) < e.minReputation) continue;
+    if (e.stages && !e.stages.includes(stage)) continue;
     const at = scheduledMonth(e);
     if (at === month) pending.push({ eventId: e.id, textIndex: 0, month });
     if (e.warningMonths > 0 && at - e.warningMonths - hintExtra === month) news.push({ month, text: e.warning });

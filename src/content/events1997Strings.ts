@@ -46,6 +46,15 @@ export const EVENT_1997_STRINGS: Readonly<Record<string, string>> = {
   'event.upgrading2001.object.result': 'Neighbours thank you, and the plans change a little.',
   'event.upgrading2001.note': 'In February 2001 the government began a programme to upgrade older hawker centres.',
 
+  'event.upgradeClosure2002.title': 'Your centre closes for upgrading',
+  'event.upgradeClosure2002.warning': 'Notices are up: your hawker centre will close for upgrading in a few months.',
+  'event.upgradeClosure2002.text': 'Your centre shuts for six months of upgrading. You can cook at a temporary centre nearby, with fewer customers, or take a break with no takings. The rebuilt centre will be brighter and busier, and the rent will be higher.',
+  'event.upgradeClosure2002.temporary': 'Move to the temporary centre',
+  'event.upgradeClosure2002.temporary.result': 'Moving costs a little and fewer people find you, but the regulars follow.',
+  'event.upgradeClosure2002.rest': 'Take a break until it reopens',
+  'event.upgradeClosure2002.rest.result': 'No rent and almost no bills, but no takings either for six months.',
+  'event.upgradeClosure2002.note': 'From 2001 the upgrading programme closed older hawker centres for months while stallholders moved to temporary sites.',
+
   'event.gst2003.title': 'GST rises to 4%',
   'event.gst2003.warning': 'The tax on goods will rise in January.',
   'event.gst2003.text': 'GST rises from 3% to 4%. Supplies cost a little more.',

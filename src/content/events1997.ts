@@ -21,6 +21,7 @@ interface Spec {
   readonly source?: string;
   readonly dishes?: readonly string[];
   readonly minReputation?: number;
+  readonly stallOnly?: true;
   readonly choices: readonly ChoiceSpec[];
 }
 
@@ -48,6 +49,7 @@ function scheduled(s: Spec): EventDef {
     ...(s.status === 'sourced' ? { historyNote: `${k}.note` } : {}),
     ...(s.dishes ? { dishes: s.dishes } : {}),
     ...(s.minReputation !== undefined ? { minReputation: s.minReputation } : {}),
+    ...(s.stallOnly ? { stages: ['stall'] as const } : {}),
     choices,
   };
 }
@@ -74,6 +76,11 @@ export const EVENTS_1997: readonly EventDef[] = [
   scheduled({ id: 'upgrading2001', ref: '23', date: [2001, 2], warningMonths: 3, status: 'sourced', source: 'H', choices: [
     { id: 'welcome', effects: [fx('demandPct', 8, 36, 6)] },
     { id: 'object', effects: [fx('reputation', 1, 2), fx('demandPct', 4, 36, 6)] },
+  ] }),
+  // Your centre's turn in the upgrading programme: six months shut, then a brighter centre with higher rent.
+  scheduled({ id: 'upgradeClosure2002', ref: '23b', date: [2002, 3], warningMonths: 3, status: 'sourced', source: 'H', stallOnly: true, choices: [
+    { id: 'temporary', effects: [fx('cashCents', -30_000, 1), fx('demandPct', -40, 6), fx('demandPct', 10, REST, 6), fx('rentCents', 15_000, REST, 6)] },
+    { id: 'rest', effects: [fx('demandPct', -100, 6), fx('rentCents', -1_000_000, 6), fx('utilityCostPct', -90, 6), fx('demandPct', 10, REST, 6), fx('rentCents', 15_000, REST, 6)] },
   ] }),
   scheduled({ id: 'gst2003', ref: '24', date: [2003, 1], warningMonths: 3, status: 'sourced', source: 'E', choices: [
     { id: 'absorb', effects: [fx('ingredientCostPct', 1, REST)] },
