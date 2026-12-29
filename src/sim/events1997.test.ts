@@ -18,13 +18,13 @@ function at(month: number, dish = 'chickenRice'): GameState {
 
 const firstDish = (e: (typeof EVENTS)[number]) => e.dishes?.[0] ?? 'chickenRice';
 
-describe('scheduled events 19 to 31', () => {
-  const dated = EVENTS.filter((e) => e.kind === 'scheduled' && e.date!.year >= 1997 && e.date!.year <= 2008 && Number(e.ref) <= 31);
-  it('covers every scheduled event from 19 to 31', () => expect(dated.map((e) => Number(e.ref)).sort((a, b) => a - b)).toEqual(Array.from({ length: 13 }, (_, i) => 19 + i)));
+describe('scheduled events 19 to 36', () => {
+  const dated = EVENTS.filter((e) => e.kind === 'scheduled' && e.date!.year >= 1997 && e.date!.year <= 2014);
+  it('covers every scheduled event from 19 to 36', () => expect(dated.map((e) => Number(e.ref)).sort((a, b) => a - b)).toEqual(Array.from({ length: 18 }, (_, i) => 19 + i)));
   for (const e of dated) {
     it(`${e.ref} ${e.id}: hint first, then the event in its month, then its effect in the report`, () => {
       const month = monthIndex(e.date!.year, e.date!.month);
-      let s = at(month - e.warningMonths - 1, firstDish(e));
+      let s = { ...at(month - e.warningMonths - 1, firstDish(e)), reputation: e.minReputation ?? 50 };
       s = playMonth(s).state;
       expect(s.events.news.map((n) => n.text)).toContain(e.warning);
       expect(s.events.pending.map((p) => p.eventId)).not.toContain(e.id);
@@ -54,6 +54,13 @@ describe('scheduled events 19 to 31', () => {
     const flu = monthIndex(2004, 8);
     expect(playMonth(at(flu - 1, 'charKwayTeow')).state.events.pending.map((p) => p.eventId)).not.toContain('birdFlu2004');
     expect(playMonth(at(flu - 1, 'chickenRice')).state.events.pending.map((p) => p.eventId)).toContain('birdFlu2004');
+  });
+
+  it('the cook-off only comes to a stall with a strong name', () => {
+    const month = monthIndex(2013, 7);
+    const queued = (reputation: number) => playMonth({ ...at(month - 1), reputation }).state.events.pending.map((p) => p.eventId);
+    expect(queued(80)).toContain('cookOff2013');
+    expect(queued(50)).not.toContain('cookOff2013');
   });
 
   it('none of them reach a 2015 run', () => {

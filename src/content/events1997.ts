@@ -20,6 +20,7 @@ interface Spec {
   readonly status: 'sourced' | 'check';
   readonly source?: string;
   readonly dishes?: readonly string[];
+  readonly minReputation?: number;
   readonly choices: readonly ChoiceSpec[];
 }
 
@@ -46,11 +47,12 @@ function scheduled(s: Spec): EventDef {
     ...(s.source ? { source: s.source } : {}),
     ...(s.status === 'sourced' ? { historyNote: `${k}.note` } : {}),
     ...(s.dishes ? { dishes: s.dishes } : {}),
+    ...(s.minReputation !== undefined ? { minReputation: s.minReputation } : {}),
     choices,
   };
 }
 
-/** Scheduled events 19 to 31 from docs/events.md. Effects are design estimates. */
+/** Scheduled events 19 to 36 from docs/events.md. Effects are design estimates. */
 export const EVENTS_1997: readonly EventDef[] = [
   scheduled({ id: 'haze1997', ref: '19', date: [1997, 9], warningMonths: 1, status: 'sourced', source: 'F', choices: [
     { id: 'masks', effects: [fx('cashCents', -5_000, 1), fx('demandPct', -15, 2), fx('reputation', 1, 1)] },
@@ -105,5 +107,25 @@ export const EVENTS_1997: readonly EventDef[] = [
   scheduled({ id: 'rice2008', ref: '31', date: [2008, 2], warningMonths: 2, status: 'sourced', source: 'N', dishes: ['chickenRice', 'nasiLemak', 'nasiBiryani'], choices: [
     { id: 'payMore', effects: [fx('ingredientCostPct', 30, 6)] },
     { id: 'raise', priceDeltaCents: 20, effects: [fx('ingredientCostPct', 30, 6), fx('demandPct', -5, 6)] },
+  ] }),
+  scheduled({ id: 'recession2008', ref: '32', date: [2008, 11], warningMonths: 2, status: 'sourced', source: 'O', choices: [
+    { id: 'holdPrice', effects: [fx('demandPct', -12, 9), fx('reputation', 1, 3)] },
+    { id: 'raise', priceDeltaCents: 20, effects: [fx('demandPct', -18, 9), fx('reputation', -1, 3)] },
+  ] }),
+  scheduled({ id: 'poisoning2009', ref: '33', date: [2009, 4], warningMonths: 1, status: 'sourced', source: 'P', choices: [
+    { id: 'strictChecks', effects: [fx('cashCents', -15_000, 1), fx('demandPct', -6, 3), fx('reputation', 1, 3)] },
+    { id: 'carryOn', effects: [fx('demandPct', -10, 3)] },
+  ] }),
+  scheduled({ id: 'newCentres2011', ref: '34', date: [2011, 6], warningMonths: 3, status: 'check', choices: [
+    { id: 'watch', effects: [fx('reputation', 1, 1)] },
+    { id: 'carryOn', effects: [fx('demandPct', 1, 6)] },
+  ] }),
+  scheduled({ id: 'haze2013', ref: '35', date: [2013, 6], warningMonths: 1, status: 'sourced', source: 'F', choices: [
+    { id: 'masks', effects: [fx('cashCents', -5_000, 1), fx('demandPct', -15, 1), fx('reputation', 1, 1)] },
+    { id: 'carryOn', effects: [fx('demandPct', -20, 1)] },
+  ] }),
+  scheduled({ id: 'cookOff2013', ref: '36', date: [2013, 7], warningMonths: 1, status: 'sourced', source: 'Q', minReputation: 65, choices: [
+    { id: 'enter', effects: [fx('cashCents', -10_000, 1), fx('fame', 15, 1), fx('reputation', 2, 1), fx('demandPct', 8, 6)] },
+    { id: 'decline', effects: [fx('fame', 2, 1)] },
   ] }),
 ];

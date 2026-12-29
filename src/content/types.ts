@@ -145,6 +145,8 @@ export interface EventDef {
   readonly after?: { readonly event: string; readonly choice?: string };
   /** Random events: drawn only once the business reaches this stage (2 one stall to 7 overseas). */
   readonly minStage?: number;
+  /** Only for a business with at least this reputation. */
+  readonly minReputation?: number;
   /** Random events: drawn only while the business has a franchise. */
   readonly needsFranchise?: true;
   /** Random events: never drawn after this earlier choice was made. */

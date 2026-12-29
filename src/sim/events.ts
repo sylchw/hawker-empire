@@ -108,7 +108,7 @@ export interface DrawContext {
   readonly month: number;
   readonly stage: Stage;
   /** Business stage, 1 to 7, and whether any outlet is franchised. */
-  readonly business?: { readonly stage: number; readonly franchise: boolean };
+  readonly business?: { readonly stage: number; readonly franchise: boolean; readonly reputation?: number };
 }
 
 export function eligible(e: EventDef, ev: EventState, ctx: DrawContext): boolean {
@@ -140,6 +140,7 @@ export function startMonth(ev: EventState, situation: SituationId, month: number
   for (const e of EVENTS) {
     if (e.kind !== 'scheduled' || !e.situations.includes(situation)) continue;
     if (e.dishes && !(dish && e.dishes.includes(dish))) continue;
+    if (e.minReputation !== undefined && (business?.reputation ?? 0) < e.minReputation) continue;
     const at = scheduledMonth(e);
     if (at === month) pending.push({ eventId: e.id, textIndex: 0, month });
     if (e.warningMonths > 0 && at - e.warningMonths - hintExtra === month) news.push({ month, text: e.warning });

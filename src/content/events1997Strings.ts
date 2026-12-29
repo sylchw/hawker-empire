@@ -1,4 +1,4 @@
-/** Text for the 1997 to 2008 scheduled events. History notes state only what docs/events.md sources. */
+/** Text for the 1997 to 2014 scheduled events. History notes state only what docs/events.md sources. */
 export const EVENT_1997_STRINGS: Readonly<Record<string, string>> = {
   'event.haze1997.title': 'A thick haze',
   'event.haze1997.warning': 'The sky has turned grey over Sumatra. People say it is drifting this way.',
@@ -119,4 +119,48 @@ export const EVENT_1997_STRINGS: Readonly<Record<string, string>> = {
   'event.rice2008.raise': 'Raise the price 20 cents',
   'event.rice2008.raise.result': 'You keep your margin, but some customers switch to noodles.',
   'event.rice2008.note': 'In early 2008 world rice prices surged.',
+
+  'event.recession2008.title': 'A global recession',
+  'event.recession2008.warning': 'Banks abroad are failing. People are starting to save.',
+  'event.recession2008.text': 'The world economy has slumped. Office workers eat out less, and many stalls hold their prices while sales fall.',
+  'event.recession2008.holdPrice': 'Hold your price',
+  'event.recession2008.holdPrice.result': 'Sales fall, but customers notice you did not raise prices in hard times.',
+  'event.recession2008.raise': 'Raise the price 20 cents',
+  'event.recession2008.raise.result': 'You keep your margin, but you lose more customers and some goodwill.',
+  'event.recession2008.note': 'In late 2008 and 2009 the global recession hit, and many stalls held prices while sales fell.',
+
+  'event.poisoning2009.title': 'A food poisoning scare',
+  'event.poisoning2009.warning': 'People are falling ill after eating at a market across town.',
+  'event.poisoning2009.text': 'A mass food poisoning has been traced to a market stall. Diners are wary of every stall, and inspectors are strict for three months.',
+  'event.poisoning2009.strictChecks': 'Show customers your own checks',
+  'event.poisoning2009.strictChecks.result': 'You spend a little on supplies, and nervous customers trust your stall.',
+  'event.poisoning2009.carryOn': 'Carry on as you are',
+  'event.poisoning2009.carryOn.result': 'Fewer people eat out for a while.',
+  'event.poisoning2009.note': 'In April 2009 a mass food poisoning was traced to a market stall.',
+
+  'event.newCentres2011.title': 'New hawker centres',
+  'event.newCentres2011.warning': 'The government is reviewing plans for hawker centres.',
+  'event.newCentres2011.text': 'The government announces new hawker centres, the first in about 25 years. New sites are on the horizon.',
+  'event.newCentres2011.watch': 'Keep an eye on the plans',
+  'event.newCentres2011.watch.result': 'You know where the new sites will be.',
+  'event.newCentres2011.carryOn': 'Carry on cooking',
+  'event.newCentres2011.carryOn.result': 'A little more talk about hawker food brings a few more customers.',
+
+  'event.haze2013.title': 'The worst haze yet',
+  'event.haze2013.warning': 'Smoke from fires across the strait is getting thicker.',
+  'event.haze2013.text': 'The haze reaches a record 401 on the three-hour index. For two weeks almost nobody eats outdoors.',
+  'event.haze2013.masks': 'Hand out masks to the queue',
+  'event.haze2013.masks.result': 'Fewer people come out, but the ones who do remember you.',
+  'event.haze2013.carryOn': 'Keep cooking as usual',
+  'event.haze2013.carryOn.result': 'The centre is half empty for two weeks.',
+  'event.haze2013.note': 'In June 2013 the haze reached 401 on the three-hour index.',
+
+  'event.cookOff2013.title': 'A cook-off with a celebrity chef',
+  'event.cookOff2013.warning': 'A famous chef from abroad is looking for hawkers to challenge.',
+  'event.cookOff2013.text': 'A celebrity chef wants to take on well-known hawkers in a televised cook-off. Your stall is on the list.',
+  'event.cookOff2013.enter': 'Take up the challenge',
+  'event.cookOff2013.enter.result': 'Win or lose, the whole island hears your name.',
+  'event.cookOff2013.decline': 'Politely decline',
+  'event.cookOff2013.decline.result': 'A few people wonder why you said no.',
+  'event.cookOff2013.note': 'In July 2013 an overseas celebrity chef took on three hawkers and lost two of the three rounds.',
 };
