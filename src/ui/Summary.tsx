@@ -7,6 +7,9 @@ import type { GameState } from '../sim/state';
 import { formatCash } from './format';
 import { LEGACY_TEXT } from '../content/legacy';
 import { legacyOf } from '../sim/legacy';
+import { SUCCESSION_TEXT } from '../content/successors';
+import { successionOf } from '../sim/succession';
+import { yearOf } from '../sim/calendar';
 import './sheet.css';
 
 const T = UI_TEXT.summary;
@@ -31,6 +34,9 @@ function LegacyCard({ state }: { state: GameState }) {
     <section class="legacy" aria-label={LEGACY_TEXT.heading}>
       <h3>{LEGACY_TEXT.titles[l.title]}</h3>
       <p>{LEGACY_TEXT.blurbs[l.title]}</p>
+      {successionOf(state).successor && (
+        <p class="summary-successor">{SUCCESSION_TEXT.current.replace('{who}', SUCCESSION_TEXT.kinds[successionOf(state).successor!].name).replace('{year}', String(yearOf(successionOf(state).since)))}</p>
+      )}
       <p>
         <strong>{LEGACY_TEXT.score.replace('{score}', String(l.score))}</strong>
       </p>

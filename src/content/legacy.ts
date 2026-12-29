@@ -6,7 +6,7 @@ export const LEGACY = {
   /** Set-up money counted back as value for each site still trading. */
   siteValuePct: 50,
   starName: 10,
-  heritage: { launched: 25, perPairing: 8, maxPairings: 4, masterRecipe: 25, story: 10, longYears: 8, longBonus: 10 },
+  heritage: { launched: 25, perPairing: 8, maxPairings: 4, masterRecipe: 25, story: 10, longYears: 8, longBonus: 10, handedOn: 15 },
   people: { trainedLevel: 15, loyaltyShare: 50, familyHelp: 10, perRegularGift: 5, maxGifts: 4 },
   /** Title thresholds. */
   heritageKeeper: 60,
@@ -14,7 +14,7 @@ export const LEGACY = {
   franchiseSites: 4,
 } as const;
 
-export type LegacyTitle = 'closedWithDignity' | 'starChaser' | 'franchiseKing' | 'heritageKeeper' | 'neighbourhoodLegend' | 'steadyHand';
+export type LegacyTitle = 'closedWithDignity' | 'starChaser' | 'franchiseKing' | 'passedItOn' | 'heritageKeeper' | 'neighbourhoodLegend' | 'steadyHand';
 
 export const LEGACY_TEXT = {
   heading: 'Legacy',
@@ -25,6 +25,7 @@ export const LEGACY_TEXT = {
     closedWithDignity: 'Closed With Dignity',
     starChaser: 'Star Chaser',
     franchiseKing: 'Franchise King',
+    passedItOn: 'Passed It On',
     heritageKeeper: 'Heritage Keeper',
     neighbourhoodLegend: 'Neighbourhood Legend',
     steadyHand: 'Steady Hand',
@@ -33,6 +34,7 @@ export const LEGACY_TEXT = {
     closedWithDignity: 'The shutters came down, but you paid your people and kept your name.',
     starChaser: 'The star guide knew your stall, and the queue knew it too.',
     franchiseKing: 'Your name is over the counter in places you seldom visit.',
+    passedItOn: 'Someone you taught is at the wok now, and the regulars barely noticed the change.',
     heritageKeeper: 'A recipe that would have been lost is still being cooked.',
     neighbourhoodLegend: 'One stall, done well, for a neighbourhood that loves it.',
     steadyHand: 'Year after year, the wok stayed hot and the family was fed.',

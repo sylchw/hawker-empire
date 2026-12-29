@@ -72,3 +72,14 @@ describe('founder age and successors', () => {
     expect(prepareBlocker(s)).toBeNull();
   });
 });
+
+describe('the handover in the legacy', () => {
+  it('a handover adds heritage and gives the Passed It On ending to a single stall', async () => {
+    const { legacyOf } = await import('./legacy');
+    const s = at(2026);
+    const handed = { ...s, succession: { since: s.month - 60, successor: 'apprentice' as const, preparing: null, handovers: 1 } };
+    expect(legacyOf(handed).heritage - legacyOf(s).heritage).toBe(15);
+    expect(legacyOf(handed).title).toBe('passedItOn');
+    expect(legacyOf({ ...handed, closed: true }).title).toBe('closedWithDignity');
+  });
+});

@@ -1,3 +1,4 @@
+import { successionOf } from './succession';
 import { PRICE_LEVEL } from '../content/eras';
 import { LEGACY as L, type LegacyTitle } from '../content/legacy';
 import { setupCostCents } from './bidding';
@@ -35,7 +36,8 @@ export function legacyOf(state: GameState): Legacy {
       Math.min(state.recipe.pairingsFound.length, h.maxPairings) * h.perPairing +
       (chose(state, 'succession2022', ['learn']) || chose(state, 'oldMasterRetires', ['buyRecipe', 'apprentice']) ? h.masterRecipe : 0) +
       (chose(state, 'unesco2020', ['story']) ? h.story : 0) +
-      (years >= h.longYears ? h.longBonus : 0),
+      (years >= h.longYears ? h.longBonus : 0) +
+      (successionOf(state).handovers > 0 ? h.handedOn : 0),
     0,
     100,
   );
@@ -54,6 +56,7 @@ function titleOf(state: GameState, parts: { heritage: number; name: number }): L
   if (state.closed) return 'closedWithDignity';
   if (state.fame?.star) return 'starChaser';
   if (1 + (state.branches ?? []).length >= L.franchiseSites) return 'franchiseKing';
+  if (successionOf(state).handovers > 0) return 'passedItOn';
   if (parts.heritage >= L.heritageKeeper) return 'heritageKeeper';
   if ((state.branches ?? []).length === 0 && parts.name >= L.neighbourhoodLegend) return 'neighbourhoodLegend';
   return 'steadyHand';
