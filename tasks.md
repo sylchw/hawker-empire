@@ -250,6 +250,8 @@ Kiro cannot do these.
 
 - **T4.7 (1997 bands), needs an owner decision.** Over 30 years a strong business gets out of reach: by 2008 the median Balanced run holds about $440,000, and nothing later threatens it, so Balanced survives 90% and the over-expander about 48%, against bands of 65–85% and 10–30%. Tuning the early crises moved Random and QualityFirst into band but not these two. The fix is a design choice: (a) the family draws more as the business grows, (b) later crises hit bigger businesses harder, or (c) wider bands for 1997. T4.8 continues meanwhile.
 
+**Loop stopped (29 December):** T4.1 to T4.6 and T4.8 are done. T4.7 waits for the owner's choice above, and T4.9 (the M4 preview) follows it. Delete the stop file to restart.
+
 **Loop stopped:** M3 (T3.1 to T3.9) is done and Gate B is waiting for the owner. Merge `develop` into `main` to publish, play using `docs/gate_a_guide.md`, then answer the Gate B questions there.
 
 ## Decisions
