@@ -1,6 +1,6 @@
 # Tasks
 
-**Current milestone:** M3
+**Current milestone:** M4
 **Next owner gate:** Gate B (H4) is waiting for the owner. M3 is built; play the late game using `docs/gate_a_guide.md` ("What M3 added") and answer the Gate B questions there. Gate A answers (H3) are still open too.
 
 ## How to use this file
@@ -179,13 +179,28 @@ Started 2026-12-25 at the owner's request to continue after M2. Gate A answers (
 - [x] **T3.9 Preview build and Gate B.** Full browser tests, a clean checkout, and a played run to an overseas site at phone size. Update the play guide, set the header to Gate B, and stop the loop.
   Done when: all of the above pass and the header says Gate B is waiting for the owner.
 
-## M4: The 1997 situation (outline)
+## M4: The 1997 situation
 
-- 1997 to 2014 events, price levels, stall look and clothing
-- $10,000 start and stall bid
-- Upgrading closures and temporary centres
-- Successor handover: child, relative or apprentice
-- Balance to the 1997 bands
+Started 2026-12-29 after the owner restarted the loop with M3 done. Gate B (H4) is still open, so M4 work stays behind the 1997 card on the title and does not change the 2015 run. Same rules as M3: each simulation change raises the rules version, keeps saves loading and updates fixed-game snapshots on purpose; `balance:m1` and `balance:2015` stay green throughout. Events come from `docs/events.md` rows 19 to 36; numbers marked *est.* in `docs/game_design.md` sections 6, 7 and 11 are the targets.
+
+- [ ] **T4.1 1997 start.** The 1997 card on the title opens: a retrenched worker with $10,000, the weekend fair, then a stall bid at 1997 rents and a set-up cost of about $5,200. Price level 50, the bids era, and the 2015 rules from January 2015 onward unchanged.
+  Done when: a test starts a 1997 run, wins a stall in 1997 and reaches January 2015 with the 2015 events still scheduled, and the title card is no longer marked "coming".
+- [ ] **T4.2 Events 1997 to 2008.** Rows 19 to 31 of `docs/events.md` as scheduled cards with a news hint first: the 1997 haze, the Asian financial crisis, hygiene grades from April 1998, the Nipah pork suspension, the 2001 upgrading programme, GST 4%, 5% and 7%, SARS, the 2004 bird flu chicken ban, the 2006 smoking ban, the food blog fame channel and the 2008 rice surge.
+  Done when: each row has a card in its month with a test of its main effect, and the content check passes.
+- [ ] **T4.3 Events 2008 to 2014.** Rows 32 to 36: the global recession, the 2009 food poisoning, new hawker centres announced in 2011, the 2013 haze and the celebrity chef cook-off for well-known stalls.
+  Done when: as T4.2, and the cook-off only appears for a stall with a strong name.
+- [ ] **T4.4 Upgrading closures and temporary centres.** When the upgrading programme reaches your centre it closes for some months. Choose a temporary site with lower footfall, or a break with no takings; afterwards the upgraded centre has higher footfall and rent.
+  Done when: a test covers both choices and the return, and Balanced survives the closure in most runs.
+- [ ] **T4.5 1997 look.** Stall look, clothing and prices for 1997 to 2014 in the scene, and the era name in the top bar. Cosmetic only.
+  Done when: the contact sheet shows the 1997 stall at phone size, and no simulation number changes with the look.
+- [ ] **T4.6 Founder age and successors.** The founder tires with age from the 2000s on. The player can prepare a child, relative or apprentice, each with a strength, a weakness and an opinion about change, who keeps two of the founder's tricks. A 1997 run usually hands over once.
+  Done when: a test prepares each kind of successor and hands over, keeping two tricks, and Balanced hands over once in most 1997 runs.
+- [ ] **T4.7 Bots and bands for 1997.** Run all seven bots over the full 1997 game and tune to the 1997 bands in section 18.
+  Done when: a `balance:1997` runner and test pass with every bot in band, and the 2015 bands still pass.
+- [ ] **T4.8 1997 in the scrapbook and summary.** History pages and endings for the 1997 years, and the summary names the handover.
+  Done when: a finished 1997 run adds its pages to the scrapbook in a test, and the summary shows the successor.
+- [ ] **T4.9 Preview build for M4.** Full browser tests, a clean checkout, and a 1997 run played to the first stall and the 2001 upgrading at phone size. Update the play guide and stop the loop.
+  Done when: all of the above pass and the header says M4 is ready for the owner.
 
 ## M5: The 1965 situation (outline)
 
