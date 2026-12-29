@@ -5,11 +5,13 @@ import { CARDS_D_STRINGS } from './cardsDStrings';
 import { CARDS_EMPIRE_STRINGS } from './cardsEmpireStrings';
 import { RETURN_STRINGS } from './returnsStrings';
 import { EVENT_2015_STRINGS } from './events2015Strings';
+import { EVENT_1997_STRINGS } from './events1997Strings';
 import { TRICK_STRINGS } from './tricks';
 
 export const STRINGS: Readonly<Record<string, string>> = {
   ...TRICK_STRINGS,
   ...EVENT_2015_STRINGS,
+  ...EVENT_1997_STRINGS,
   ...CARDS_A_STRINGS,
   ...CARDS_B_STRINGS,
   ...CARDS_C_STRINGS,

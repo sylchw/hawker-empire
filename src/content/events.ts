@@ -4,6 +4,7 @@ import { CARDS_C } from './cardsC';
 import { CARDS_D } from './cardsD';
 import { CARDS_EMPIRE } from './cardsEmpire';
 import { EVENTS_2015 } from './events2015';
+import { EVENTS_1997 } from './events1997';
 import { linkReturns, RETURN_EVENTS } from './returns';
 import type { EventDef } from './types';
 
@@ -59,6 +60,7 @@ const BASE: readonly EventDef[] = [
       { id: 'holiday', text: 'event.festiveRush.holiday', result: 'event.festiveRush.holiday.result', effects: [{ target: 'demandPct', amount: -20, startOffset: 0, months: 1 }, { target: 'reputation', amount: 2, startOffset: 1, months: 2 }] },
     ],
   },
+  ...EVENTS_1997,
   ...EVENTS_2015,
   ...CARDS_A,
   ...CARDS_B,

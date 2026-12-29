@@ -1,6 +1,18 @@
 import type { SourceRef } from './types';
 
 export const SOURCES: readonly SourceRef[] = [
+  { key: 'B', title: 'BiblioAsia, From Public Nuisance to National Icons', url: 'https://biblioasia.nlb.gov.sg/vol-9/issue-3/oct-dec-2013/singapore-hawkers-national-icons/' },
+  { key: 'G', title: 'Health Ministry, pig import suspension', url: 'https://www.moh.gov.sg/newsroom/joint-press-release-ppd-to-suspend-all-import-of-live-pigs-into-singapore/' },
+  { key: 'H', title: 'National Archives press release, 2002', url: 'https://nas.gov.sg/archivesonline/data/pdfdoc/2002050202.htm' },
+  { key: 'I', title: 'Past outbreaks in Singapore', url: 'https://sg.news.yahoo.com/how-past-outbreaks-before-covid-19-impacted-singapore-094505613.html' },
+  { key: 'J', title: 'Health Ministry, lifting of SARS measures', url: 'https://www.moh.gov.sg/newsroom/joint-press-release-lifting-of-sars-measures/' },
+  { key: 'K', title: 'Poultry suspension', url: 'https://sfa.gov.sg/newsroom/press-releases/suspension-of-poultry-imports-from-malaysia' },
+  { key: 'L', title: 'NEA, smoking prohibition', url: 'https://www.nea.gov.sg/our-services/smoking-prohibition/smoking-prohibition-extension/smoking-prohibition-in-food-shops-and-hawker-centres' },
+  { key: 'M', title: 'OpenRice, Singapore\'s food bloggers', url: 'https://sg.openrice.com/singapore/article/singapores-food-bloggers/397' },
+  { key: 'N', title: '2008 global rice crisis', url: 'https://en.wikipedia.org/wiki/2008_global_rice_crisis' },
+  { key: 'O', title: 'Channel NewsAsia report, January 2009', url: 'https://wildsingaporenews.blogspot.com/2009/01/food-prices-remained-largely-stable-in.html' },
+  { key: 'P', title: 'Health Ministry, April 2009 updates', url: 'https://www.moh.gov.sg/newsroom/food-poisoning-incident-in-geylang-serai-market/' },
+  { key: 'Q', title: 'SingTel release, July 2013', url: 'https://www.singtel.com/about-us/media-centre/news-releases/singapore-food-lovers-ultimate-winners-singtel-hawker-heroes-challenge' },
   { key: 'E', title: 'IRAS, GST rates', url: 'https://www.iras.gov.sg/quick-links/tax-rates/goods-and-services-tax-(gst)-rates' },
   { key: 'F', title: 'Highest haze readings; 2013 Southeast Asian haze', url: 'https://mustsharenews.com/four-highest-psi-ever-spore/' },
   { key: 'R', title: 'Hawker Chan loses Michelin star', url: 'https://vulcanpost.com/759335/hawker-chan-loses-michelin-star-singapore/' },
