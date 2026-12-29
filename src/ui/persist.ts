@@ -1,3 +1,4 @@
+import type { SituationId } from '../content/situations';
 import { addPairing, deleteGame, loadGame, loadScrapbook, localStorageStore, saveScrapbook, resumeLine, saveAfterMonth, type KeyValueStore } from '../platform';
 import { FINAL_MONTH } from '../sim/calendar';
 import { withBaselineAssistant } from '../sim/staff';
@@ -75,8 +76,8 @@ export function pairingCount(store: KeyValueStore = localStorageStore()): number
 }
 
 /** A fresh run at the fair with the chosen dish, paused until the player presses 1x. */
-export function startOpening(dish: string, seed: string, twist?: string, store: KeyValueStore = localStorageStore()): Start {
+export function startOpening(dish: string, seed: string, twist?: string, situation: SituationId = '2015', store: KeyValueStore = localStorageStore()): Start {
   deleteGame(store, SLOT);
-  const opened = dispatch(newModel(seed), { type: 'openRun', dish, ...(twist ? { twist } : {}) });
+  const opened = dispatch(newModel(seed, situation), { type: 'openRun', dish, ...(twist ? { twist } : {}) });
   return { model: { ...opened, speed: 'paused', lastRun: 1 }, resume: null };
 }

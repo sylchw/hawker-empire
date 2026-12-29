@@ -1,3 +1,4 @@
+import type { SituationId } from '../content/situations';
 import { useState } from 'preact/hooks';
 import { App } from './App';
 import { pairingCount, savedRun, skipsTitle, startGame, startOpening, type Start } from './persist';
@@ -11,7 +12,7 @@ export function Root() {
   const [start, setStart] = useState<Start | null>(() => (skipsTitle(window.location.search) ? startGame(window.location.search) : null));
   const [run, setRun] = useState(0);
   const [saved, setSaved] = useState(() => (start ? null : savedRun()));
-  const [confirm, setConfirm] = useState<{ dish: string; twist: string | undefined } | null>(null);
+  const [confirm, setConfirm] = useState<{ dish: string; twist: string | undefined; situation: SituationId } | null>(null);
   const [kept, setKept] = useState(0);
   const [daily, setDaily] = useState(() => new URLSearchParams(window.location.search).has('daily'));
   if (daily && !start) return <DailyRush onBack={() => setDaily(false)} />;
@@ -36,7 +37,7 @@ export function Root() {
         pairings={pairingCount()}
         onContinue={() => saved && setStart(saved)}
         onDaily={() => setDaily(true)}
-        onStart={(dish, twist) => (saved ? setConfirm({ dish, twist }) : setStart(startOpening(dish, newSeed(), twist)))}
+        onStart={(dish, twist, situation) => (saved ? setConfirm({ dish, twist, situation }) : setStart(startOpening(dish, newSeed(), twist, situation)))}
       />
       {confirm !== null && saved && (
         <ReplaceRun
@@ -47,7 +48,7 @@ export function Root() {
           }}
           onReplace={() => {
             setConfirm(null);
-            setStart(startOpening(confirm.dish, newSeed(), confirm.twist));
+            setStart(startOpening(confirm.dish, newSeed(), confirm.twist, confirm.situation));
           }}
         />
       )}

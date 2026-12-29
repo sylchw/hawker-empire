@@ -33,7 +33,7 @@ test('title to summary: first coin, first dish score, and a full 24-month run', 
   await page.clock.install();
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Hawker Empire', level: 1 })).toBeVisible();
-  await expect(page.getByRole('button', { name: /1997 The Bid/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /1997 The Bid/ })).toBeEnabled();
   await expect(page.getByRole('button', { name: /1965 Pushcart/ })).toBeDisabled();
   await page.getByRole('button', { name: /2015 Going Viral/ }).click();
   await page.getByRole('button', { name: /Chicken rice/ }).click();

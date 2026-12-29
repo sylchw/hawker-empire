@@ -1,3 +1,4 @@
+import type { SituationId } from '../src/content/situations';
 import { canSwap } from '../src/sim/tickets';
 import { DELIVERY } from '../src/content/delivery';
 import { deliveryPct } from '../src/sim/delivery';
@@ -241,8 +242,8 @@ export interface M1Outcome {
   readonly topStage: number;
 }
 
-export function playM1(bot: M1Bot, seed: string, months: number = OPENING.runMonths, watch?: (s: GameState) => void): M1Outcome {
-  let s = newGame('2015', seed);
+export function playM1(bot: M1Bot, seed: string, months: number = OPENING.runMonths, watch?: (s: GameState) => void, situation: SituationId = '2015'): M1Outcome {
+  let s = newGame(situation, seed);
   const rng = new Stream(seedStream(`${seed}/m1/${bot.name}`, 'events'));
   const rewards: { month: number; size: RewardMoment['size']; reason: string }[] = [];
   let stallMonth: number | null = null;

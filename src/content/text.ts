@@ -388,7 +388,7 @@ export const UI_TEXT = {
     choose: 'Choose where to start',
     situations: {
       s2015: { name: '2015 Going Viral', blurb: 'An office worker leaves a desk job with $10,000. Bids and costs are high, and fame moves fast.' },
-      s1997: { name: '1997 The Bid', blurb: 'A retrenched worker with savings bids for a stall.' },
+      s1997: { name: '1997 The Bid', blurb: 'A retrenched worker with $10,000 bids for a first stall. Crises come back to back, and the run is long.' },
       s1965: { name: '1965 Pushcart', blurb: 'A young street hawker with a family recipe and a cart.' },
     },
     coming: 'Coming soon',

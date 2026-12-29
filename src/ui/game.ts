@@ -1,3 +1,4 @@
+import type { SituationId } from '../content/situations';
 import { specialFor } from '../sim/lunchRush';
 import { applyAction, newGame, RULES_VERSION, type Action, type GameState, type RewardMoment, type Run, type RushTap } from '../sim';
 import { rushDecision, rushDecisionId } from './rushDecision';
@@ -25,8 +26,8 @@ export interface GameModel {
 
 export const START_SEED = 'hawker-1';
 
-export function newModel(seed = START_SEED): GameModel {
-  return fromRun(newGame('2015', seed), []);
+export function newModel(seed = START_SEED, situation: SituationId = '2015'): GameModel {
+  return fromRun(newGame(situation, seed), []);
 }
 
 export function fromRun(state: GameState, actions: readonly Action[], base?: GameState): GameModel {
