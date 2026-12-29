@@ -57,3 +57,24 @@ The 2015 run now goes to December 2026 and ends with a legacy score and a title.
 8. The title screen shows how full the scrapbook is and the looks it has unlocked.
 
 Dev links for a quick look: `?at=70` starts a stall in late 2020, `?at=26&branch` starts ready for a second stall, `?at=3&wave` starts with a regular waving.
+
+## What M3 added (Gate B)
+
+M3 grows the business from one stall to an empire. Gate B is about whether the late game is worth playing. To try it:
+
+1. **Stall tab, Your stalls:** with four sites open a **central kitchen** for $30,000. Choose how much it cooks for the other sites. The more it cooks, the cheaper and steadier they get, but a taste gap grows and customers notice.
+2. With the kitchen, two coffee shop or food court units and 55 reputation, open a **branded outlet** in a mall or at the airport, company-run or franchised for a 6% royalty.
+3. **Empire tab, Overseas:** with an outlet at home and 60 reputation, open in Johor Bahru, Kuala Lumpur, Perth, Melbourne or New York. Each city has its own tastes, prices, a currency that moves every year, and its own name for you that starts low.
+4. **Standing orders** on the Stall tab: six of them, from sending rushes to the staff to renewing supply deals. Each can be switched off on its own.
+5. **Tricks:** one more trick slot for each stage, up to seven, and four tricks that only show up for a bigger business.
+6. **Starting twists:** after choosing 2015, the dish screen lists eight twists. The scrapbook unlocks them. A twisted run is marked as not for leaderboards.
+7. **Daily Rush** on the title: the same rush for everyone today, counted once. Earlier days are practice. Copy the result to share it.
+
+Dev link for a quick look: `?at=90&branch&rich&famous` starts in mid-2022 with cash and a name ready to grow to an overseas site.
+
+### Gate B questions
+
+1. Did growing past two stalls feel like a new game, or more of the same?
+2. Were the kitchen, outlets and overseas choices clear enough to plan for?
+3. Did a large business still give you decisions you cared about, with the standing orders on?
+4. Would you come back for the Daily Rush?

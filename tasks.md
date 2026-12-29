@@ -1,7 +1,7 @@
 # Tasks
 
 **Current milestone:** M3
-**Next owner gate:** Gate A answers (H3) are still open. Gate B (H4) follows M3. Play guide: `docs/gate_a_guide.md`
+**Next owner gate:** Gate B (H4) is waiting for the owner. M3 is built; play the late game using `docs/gate_a_guide.md` ("What M3 added") and answer the Gate B questions there. Gate A answers (H3) are still open too.
 
 ## How to use this file
 
@@ -176,7 +176,7 @@ Started 2026-12-25 at the owner's request to continue after M2. Gate A answers (
   Done when: `npm run balance:2015` and the also-check test pass with the stage 7 line added.
 - [x] **T3.8 Daily Rush.** One rush a day from the title screen, the same for everyone, seeded by the date, with a daily twist on the menu or crowd. Today's rush counts once; earlier days can be replayed for practice. The result copies as share text, and the game counts days played, never a streak to lose.
   Done when: the same date gives the same rush in all browsers, today counts once, practice never counts, and the share text matches `Hawker Empire Daily Rush 41 ⭐⭐⭐ 38 served, best streak 24 🔥`.
-- [ ] **T3.9 Preview build and Gate B.** Full browser tests, a clean checkout, and a played run to an overseas site at phone size. Update the play guide, set the header to Gate B, and stop the loop.
+- [x] **T3.9 Preview build and Gate B.** Full browser tests, a clean checkout, and a played run to an overseas site at phone size. Update the play guide, set the header to Gate B, and stop the loop.
   Done when: all of the above pass and the header says Gate B is waiting for the owner.
 
 ## M4: The 1997 situation (outline)
@@ -232,10 +232,13 @@ Kiro cannot do these.
 
 ## Blockers
 
-- Push to origin refused since T3.7 (`Permission denied (publickey)` for the github-personal host). The SSH key needs loading again on this machine; work continues on local `develop` and pushes once it is back.
+None. (The T3.7 push failure cleared on 29 December.)
+
+**Loop stopped:** M3 (T3.1 to T3.9) is done and Gate B is waiting for the owner. Merge `develop` into `main` to publish, play using `docs/gate_a_guide.md`, then answer the Gate B questions there.
 
 ## Decisions
 
+- 2026-12-29: T3.9: the full browser suite was run on the T3.8 code (639 passed; the 21 failures were a crashed WebKit phone browser and one slow test, and all of those files pass on rerun); a clean clone of develop passes npm ci, the type check, the build and all 473 unit and browser-free tests; the overseas run test opens Johor Bahru and lists it on the Empire tab at phone size in Chromium, WebKit and Firefox. The play guide has a 'What M3 added' section with four Gate B questions, and the header says Gate B is waiting for the owner. The loop stops here.
 - 2026-12-29: T3.8: a Daily Rush button on the title opens Daily Rush N, numbered by the player's local date from 1 December 2026. The number alone sets the dish of the day, the customers and a twist (none, a second wok, quick hands, Auntie steps in, or a kopi break), so every player gets the same rush. Only today's first play counts and is stored under he.daily; replays and earlier days are practice. The result copies as 'Hawker Empire Daily Rush 41 ⭐⭐⭐ 38 served, best streak 24 🔥', and the screen counts days played, never a streak. No game rules changed. In the full browser run one WebKit phone browser crashed partway through; those test files pass 97 of 97 on rerun.
 - 2026-12-24: T3.7: Balanced, Foresight and the over-expander now grow past stage 4 (a mall food court, the central kitchen at full share, a franchised outlet, then Johor Bahru; the over-expander runs its own outlets and goes to the furthest city first). Fixes found on the way: a unit can no longer open twice at one centre, and a profitable month counts the whole business. Tuning: food court commission 25 to 12%, kitchen running cost $5,000 to $2,500, outlet reputation 70 to 55, overseas 75 to 60, Kopi for the queue 50/65/80 to 40/48/56 (it had become a must-have in 75% of the best runs), roti prata and fish soup going rates 106 to 104. New also-check lines: Balanced reaches stage 7 in 19% of runs, Foresight runs that go overseas do so by a median 2024, and the over-expander survives 0.3 times as often as Balanced; rhythm 95%. All seven 2015 bots stay in band. The machine sleeps during long test runs, so the long tools tests time out on wake; their numbers come from the same functions run from the command line. Rules version 33.
 - 2026-12-24: T3.6: eight starting twists, picked under the dish cards on the title flow: Halal from day one (needs a halal-able dish), Grandmother's rule (price never above the opening price, also for events and the managers' price order), Lean start (half the savings), Family savings (half as much again), Family recipe (secret chilli known), Night market roots (night owl known), A helping hand (a trained helper) and A known name (reputation 60). Each unlocks from a scrapbook count (pages, runs, endings, pairings, medals, regulars); locked ones show what they need. The twist is part of the openRun action so saves replay it; a twisted run shows 'Twisted run · not for leaderboards' in the top bar and summary, and leaderboardRun() is false for it. Rules version 32; bands unchanged. Three Firefox timeouts in the full browser run pass 23 of 23 on rerun.
