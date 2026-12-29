@@ -11,7 +11,8 @@ import './title.css';
 /** The Daily Rush: the same rush for everyone today, counted once; earlier days are practice. */
 export function DailyRush({ onBack, now = () => new Date() }: { readonly onBack: () => void; readonly now?: () => Date }) {
   const store = localStorageStore();
-  const today = dailyNumber(now());
+  const d = now();
+  const today = dailyNumber(d.getFullYear(), d.getMonth() + 1, d.getDate());
   const [n, setN] = useState(today);
   const [rec, setRec] = useState(() => loadDaily(store));
   const [playing, setPlaying] = useState(false);

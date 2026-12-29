@@ -5,16 +5,22 @@ import { seedStream } from './rng';
 import { newGame, type GameState } from './state';
 
 /** Daily Rush 1 is this day; one number a day after it, the same for everyone. */
-export const DAILY_EPOCH_UTC = Date.UTC(2026, 11, 1);
-const DAY_MS = 86_400_000;
+export const DAILY_EPOCH = { year: 2026, month: 12, day: 1 } as const;
 
 export type DailyTwist = 'none' | 'secondWok' | 'quickHands' | 'auntieStepsIn' | 'kopiBreak';
 export const DAILY_TWISTS: readonly DailyTwist[] = ['none', 'secondWok', 'quickHands', 'auntieStepsIn', 'kopiBreak'];
 
-/** The Daily Rush number for a calendar date, read in the player's own time zone. */
-export function dailyNumber(date: Date): number {
-  const local = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-  return Math.floor((local - DAILY_EPOCH_UTC) / DAY_MS) + 1;
+/** Days since 1 March 0000 in the proleptic Gregorian calendar; month is 1 to 12. */
+function dayCount(year: number, month: number, day: number): number {
+  const y = month <= 2 ? year - 1 : year;
+  const m = month <= 2 ? month + 9 : month - 3;
+  return 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) + Math.floor((153 * m + 2) / 5) + day - 1;
+}
+
+/** The Daily Rush number for a calendar date in the player's own time zone; month is 1 to 12. */
+export function dailyNumber(year: number, month: number, day: number): number {
+  const e = DAILY_EPOCH;
+  return dayCount(year, month, day) - dayCount(e.year, e.month, e.day) + 1;
 }
 
 export interface Daily {

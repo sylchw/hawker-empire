@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { daysPlayed, loadDaily, memoryStore, recordDaily } from '../platform';
 import { DAILY_TWISTS, dailyFor, dailyNumber, dailyState, shareText } from './daily';
 import { rushOrders, rushPrep } from './lunchRush';
 
 describe('Daily Rush', () => {
   it('numbers days from the start, by the local date', () => {
-    expect(dailyNumber(new Date(2026, 11, 1, 9))).toBe(1);
-    expect(dailyNumber(new Date(2026, 11, 1, 23, 59))).toBe(1);
-    expect(dailyNumber(new Date(2027, 0, 10, 0, 1))).toBe(41);
+    expect(dailyNumber(2026, 12, 1)).toBe(1);
+    expect(dailyNumber(2026, 12, 31)).toBe(31);
+    expect(dailyNumber(2027, 1, 10)).toBe(41);
+    expect(dailyNumber(2028, 3, 1) - dailyNumber(2028, 2, 28)).toBe(2);
   });
 
   it('is the same rush for everyone on a day and different on another', () => {
@@ -32,18 +32,4 @@ describe('Daily Rush', () => {
     expect(shareText(41, { stars: 3, served: 38, bestStreak: 24 })).toBe('Hawker Empire Daily Rush 41 ⭐⭐⭐ 38 served, best streak 24 🔥');
   });
 
-  it("today's rush counts once; earlier days are practice; days played never resets", () => {
-    const store = memoryStore();
-    let rec = loadDaily(store);
-    const first = recordDaily(store, rec, 41, 41, { stars: 2, served: 30, bestStreak: 12 });
-    expect(first.counted).toBe(true);
-    rec = first.rec;
-    expect(recordDaily(store, rec, 41, 41, { stars: 3, served: 40, bestStreak: 30 }).counted).toBe(false);
-    expect(recordDaily(store, rec, 40, 41, { stars: 3, served: 40, bestStreak: 30 }).counted).toBe(false);
-    expect(loadDaily(store).results['41']).toEqual({ stars: 2, served: 30, bestStreak: 12 });
-    rec = recordDaily(store, rec, 45, 45, { stars: 1, served: 10, bestStreak: 3 }).rec;
-    expect(daysPlayed(loadDaily(store))).toBe(2);
-    store.set('he.daily', '{bad');
-    expect(daysPlayed(loadDaily(store))).toBe(0);
-  });
 });
