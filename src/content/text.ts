@@ -14,6 +14,7 @@ export const UI_TEXT = {
   tabsLabel: 'Screens',
   statsLabel: 'Business summary',
   stats: {
+    era: 'Era',
     date: 'Date',
     cash: 'Cash',
     reputation: 'Reputation',

@@ -1,3 +1,4 @@
+import { yearOf } from '../sim/calendar';
 import type { GameState, MonthReport } from '../sim/state';
 import { hashString } from './look';
 import { maxQueue, tableCount } from './layout';
@@ -22,8 +23,12 @@ export interface SceneModel {
   readonly helper: boolean;
   /** Scrapbook looks in use, as colours: cosmetic, never part of the game state. */
   readonly look?: { readonly sign?: string; readonly apron?: string; readonly cat?: string };
+  /** Before 2015 the stall has a painted signboard, a counter radio and a cook in a singlet. Cosmetic only. */
+  readonly oldDays?: boolean;
 }
 
+/** The first year drawn in the modern look. */
+const OLD_DAYS_UNTIL = 2015;
 const QUIET_BELOW = 0.25;
 const COOKING_FROM = 0.35;
 const FAST_FROM = 0.8;
@@ -68,5 +73,6 @@ export function sceneModel(game: GameState, width: number): SceneModel {
     lookSeed: hashString(game.seed),
     dish: game.stall?.dish ?? 'chickenRice',
     helper: game.crew.assistant !== null,
+    ...(yearOf(game.month) < OLD_DAYS_UNTIL ? { oldDays: true } : {}),
   };
 }

@@ -78,3 +78,16 @@ it('carries the dish on sale and whether a helper is hired', async () => {
   expect(m.helper).toBe(true);
   expect(sceneModel(demoFromSearch('?scene=busy')!, 180).helper).toBe(false);
 });
+
+describe('the old-days look', () => {
+  it('shows before 2015 and not from 2015 on, from the date alone', async () => {
+    const { newGame } = await import('../sim/state');
+    const { monthIndex } = await import('../sim/calendar');
+    const g = newGame('1997', 'look');
+    expect(sceneModel({ ...g, month: monthIndex(2014, 12) }, 360).oldDays).toBe(true);
+    expect(sceneModel({ ...g, month: monthIndex(2015, 1) }, 360).oldDays).toBeUndefined();
+    const before = JSON.stringify(g);
+    sceneModel(g, 360);
+    expect(JSON.stringify(g)).toBe(before);
+  });
+});

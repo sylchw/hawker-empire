@@ -1,4 +1,7 @@
 import { COSTS } from '../content/costs';
+import { ERAS } from '../content/eras';
+import { text } from '../content/strings';
+import { yearOf } from '../sim/calendar';
 import { TWIST_TEXT } from '../content/twists';
 import { GAME_TITLE, UI_TEXT } from '../content/text';
 import type { GameState } from '../sim';
@@ -18,6 +21,8 @@ interface TopBarProps {
 }
 
 /** Month ends left before the business closes, counting the coming one. */
+const eraOf = (year: number) => ERAS.find((e) => year >= e.fromYear && year <= e.toYear) ?? ERAS[ERAS.length - 1]!;
+
 export const closesIn = (state: GameState): number => COSTS.cashWarningMonths + 1 - state.negativeMonths;
 
 export function TopBar({ state, speed, onSpeed, nudge = false }: TopBarProps) {
@@ -29,6 +34,10 @@ export function TopBar({ state, speed, onSpeed, nudge = false }: TopBarProps) {
         <div>
           <dt>{stats.date}</dt>
           <dd>{formatDate(state.month)}</dd>
+        </div>
+        <div class="topbar-era">
+          <dt>{stats.era}</dt>
+          <dd>{text(eraOf(yearOf(state.month)).name)}</dd>
         </div>
         <div class={state.cashCents < 0 ? 'cash-danger' : undefined}>
           <dt>{stats.cash}</dt>

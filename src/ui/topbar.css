@@ -24,8 +24,18 @@
 .topbar-stats {
   display: flex;
   flex: 1 0 100%;
+  flex-wrap: wrap;
   justify-content: space-between;
+  column-gap: 8px;
   margin: 0;
+}
+
+.topbar-stats .topbar-era {
+  order: 9;
+  flex: 1 0 100%;
+  flex-direction: row;
+  gap: 6px;
+  font-size: 0.75rem;
 }
 
 .clock {

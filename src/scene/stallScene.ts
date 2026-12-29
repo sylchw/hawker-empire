@@ -170,6 +170,13 @@ export function createStallScene(canvas: HTMLCanvasElement, reducedMotion: () =>
       const stall = stalls[model.dish] ?? stalls.chickenRice!;
       const dish = dishes[model.dish] ?? dishes.chickenRice!;
       spr(stall, STALL_X, STALL_Y);
+      if (model.oldDays) {
+        // A hand-painted wooden signboard above the stall.
+        ctx.fillStyle = '#7A4A2A';
+        ctx.fillRect(STALL_X + 6, STALL_Y - 5, 52, 6);
+        ctx.fillStyle = '#E8C77A';
+        for (let x = 10; x < 54; x += 6) ctx.fillRect(STALL_X + x, STALL_Y - 3, 4, 2);
+      }
       if (model.look?.sign) {
         ctx.fillStyle = model.look.sign;
         ctx.fillRect(STALL_X + 22, STALL_Y + 2, 20, 4);
@@ -184,12 +191,25 @@ export function createStallScene(canvas: HTMLCanvasElement, reducedMotion: () =>
       const beat = model.cook === 'cooking' ? Math.floor(tick / (3 - model.cookPace)) : Math.floor(tick / 3);
       const cook = cookFrames[beat % cookFrames.length];
       if (cook) spr(cook, STALL_X + 34, COUNTER_Y - 18, 18);
+      if (model.oldDays && !model.look?.apron) {
+        // The cook's white singlet.
+        ctx.fillStyle = '#F4F1E8';
+        ctx.fillRect(STALL_X + 40, COUNTER_Y - 9, 6, 5);
+      }
       if (model.look?.apron) {
         ctx.fillStyle = model.look.apron;
         ctx.fillRect(STALL_X + 40, COUNTER_Y - 7, 6, 7);
       }
       ctx.drawImage(sheet.canvas, stall.x, stall.y + 48, stall.w, 12, STALL_X, COUNTER_Y, stall.w, 12);
       spr(dish, STALL_X + 14, COUNTER_Y - 15);
+      if (model.oldDays) {
+        // A transistor radio on the counter.
+        ctx.fillStyle = '#3B3B44';
+        ctx.fillRect(STALL_X + 50, COUNTER_Y - 5, 8, 5);
+        ctx.fillStyle = '#C9B37E';
+        ctx.fillRect(STALL_X + 51, COUNTER_Y - 4, 3, 3);
+        ctx.fillRect(STALL_X + 56, COUNTER_Y - 8, 1, 3);
+      }
       if (model.look?.cat) {
         // The stall cat sits by the counter: body, head and two ears.
         ctx.fillStyle = model.look.cat;
