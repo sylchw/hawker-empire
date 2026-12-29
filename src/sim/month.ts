@@ -16,6 +16,7 @@ import { stallDemandPct } from './opening';
 import { totalAppeal } from './rivals';
 import { trickBonus, trickCapacityPct, trickDemandPct, trickQualityPct, trickQueueLimitPct } from './tricks';
 import type { Stream } from './rng';
+import { successionCapacityPct, successionDemandPct, successionQualityPct } from './succession';
 import { crewCapacityPct, crewDemandPct, crewQualityPct } from './staff';
 import type { GameState } from './state';
 
@@ -47,14 +48,14 @@ export function monthDemand(state: GameState, customers: Stream, eventDemandPct 
   return demand({
     footfall: centre.footfall,
     appetitePct: 100,
-    eventDemandPct: mulPct(mulPct(mulPct(mulPct(eventDemandPct, crewDemandPct(state.crew)), trickDemandPct(state, centre.crowd)), stallDemandPct(state)), mulPct(mulPct(openDaysPct(state.hygiene), supplyPct), mulPct(mulPct(fameDemandPct(state.fame, state.month), state.halal ? HALAL.demandPct : 100), regularsDemandPct(state)))),
-    qualityPct: mulPct(mulPct(mulPct(mulPct(ingredientQualityPct(centre.crowd, state.offer.quality), storageAppealPct(centre.crowd, state.offer.storage)), supplyQualityPct(state)), recipeQualityPct(state)), mulPct(mulPct(crewQualityPct(state.crew), trickQualityPct(state)), fameQualityPct(state.fame))),
+    eventDemandPct: mulPct(mulPct(mulPct(mulPct(mulPct(eventDemandPct, successionDemandPct(state)), crewDemandPct(state.crew)), trickDemandPct(state, centre.crowd)), stallDemandPct(state)), mulPct(mulPct(openDaysPct(state.hygiene), supplyPct), mulPct(mulPct(fameDemandPct(state.fame, state.month), state.halal ? HALAL.demandPct : 100), regularsDemandPct(state)))),
+    qualityPct: mulPct(successionQualityPct(state), mulPct(mulPct(mulPct(mulPct(ingredientQualityPct(centre.crowd, state.offer.quality), storageAppealPct(centre.crowd, state.offer.storage)), supplyQualityPct(state)), recipeQualityPct(state)), mulPct(mulPct(crewQualityPct(state.crew), trickQualityPct(state)), fameQualityPct(state.fame)))),
     reputationPct: reputationPctFor(state.reputation),
     valuePct: mulPct(tolerated(crowdValuePct(centre.crowd, state.priceCents, dishRateCents(state.month, state.stall.dish)), trickBonus(state, 'priceTolerancePct')), portionValuePct(centre.crowd, state.offer.portion)),
     hygienePct: hygieneAppealPct(state.hygiene, state.month),
     rivalAppeal: divRound(rivalAppeal * (100 - trickBonus(state, 'rivalPct')), 100),
     elsewhereAppeal: MARKET.elsewhereAppeal,
-    capacityPlates: divRound(divRound(capacityFor(state.stall.dish) * crewCapacityPct(state.crew), 100) * trickCapacityPct(state), 100),
+    capacityPlates: divRound(divRound(divRound(capacityFor(state.stall.dish) * crewCapacityPct(state.crew), 100) * trickCapacityPct(state), 100) * successionCapacityPct(state), 100),
     queueLimitPct: trickQueueLimitPct(state),
     noisePct: 100 + customers.between(-MARKET.customerNoisePct, MARKET.customerNoisePct),
   });

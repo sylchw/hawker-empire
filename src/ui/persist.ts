@@ -20,7 +20,8 @@ export function startGame(search: string, store: KeyValueStore = localStorageSto
   if (loaded?.ok && !loaded.state.finished) {
     return { model: fromRun(loaded.state, loaded.save.run.actions, loaded.save.run.base), resume: resumeLine({ state: loaded.state }) };
   }
-  const fresh = enqueue(newModel(), decisionsFromQuery(search));
+  // `?y1997` starts the test links in a 1997 run.
+  const fresh = enqueue(newModel(undefined, params.has('y1997') ? '1997' : '2015'), decisionsFromQuery(search));
   if (params.has('broke')) return { model: { ...fresh, state: { ...fresh.state, cashCents: -500_000 } }, resume: null };
   if (params.has('fairbid')) return { model: dispatch(dispatch(fresh, { type: 'openRun', dish: 'chickenRice' }), { type: 'openTender' }), resume: null };
   if (params.has('bid')) return { model: dispatch(fresh, { type: 'openTender' }), resume: null };

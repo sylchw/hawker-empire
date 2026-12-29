@@ -6,6 +6,7 @@ import { setupCostCents } from '../src/sim/bidding';
 import { cityOf, outletBlocker, overseasBlocker, secondStallBlocker, stageOf, unitBlocker } from '../src/sim/branches';
 import { KITCHEN, OUTLETS } from '../src/content/growth';
 import { kitchenBlocker } from '../src/sim/kitchen';
+import { prepareBlocker, prepareCostCents, successionOf, tiredPct } from '../src/sim/succession';
 import { startMonthOf } from '../src/sim/opening';
 import { CENTRES } from '../src/content/centres';
 import type { IngredientQuality, Portion } from '../src/content/offer';
@@ -182,13 +183,25 @@ export const M1_BOTS: readonly M1Bot[] = [
       const busy = r ? r.attracted > r.capacity : false;
       const quiet = r ? r.attracted * 100 < r.capacity * 80 : false;
       const pct = busy ? 108 : quiet ? 95 : 100;
-      return [...setOffer(s, pct, 'normal', 'standard'), ...recipe(s, 1), ...hireWhenBusy(s, false), ...keepClean(s), ...swapStale(s), ...grow(s)];
+      return [...setOffer(s, pct, 'normal', 'standard'), ...recipe(s, 1), ...hireWhenBusy(s, false), ...keepClean(s), ...swapStale(s), ...grow(s), ...succeed(s)];
     },
     choose: (_s, ids) => ids[0]!,
     playsRush: true,
     picksTricks: true,
   },
 ];
+
+/** Once the cook starts to tire, prepare an apprentice and hand over, keeping the two strongest tricks. */
+export function succeed(s: GameState): Action[] {
+  const p = successionOf(s).preparing;
+  if (p) {
+    if (s.month < p.readyMonth) return [];
+    const keep = [...s.tricks.owned].sort((a, b) => b.level - a.level).slice(0, 2).map((o) => o.id);
+    return [{ type: 'handOver', keep }];
+  }
+  if (tiredPct(s) === 0 || prepareBlocker(s) !== null || s.cashCents < prepareCostCents(s) + 1_000_000) return [];
+  return [{ type: 'prepareSuccessor', kind: 'apprentice' }];
+}
 
 /** Sensible growth after the first two years: train the assistant, open a second stall, then a coffee shop. */
 function grow(s: GameState): Action[] {

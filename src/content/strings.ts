@@ -198,6 +198,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'centre.newYorkSite': 'New York',
   'centre.suburbMall': 'A suburban mall outside Melbourne',
   'reward.overseas': 'Your name goes overseas',
+  'reward.handover': 'A new cook takes over the wok',
   'centre.heartlandMall': 'Heartland mall outlet',
   'centre.cityMall': 'City mall outlet',
   'centre.airportOutlet': 'Airport outlet',

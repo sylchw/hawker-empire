@@ -8,6 +8,7 @@ import { formatCash, formatDate } from '../format';
 import { regularById } from '../../sim/regulars';
 import type { PanelProps } from './types';
 import './people.css';
+import { Succession } from './Succession';
 
 const { people } = UI_TEXT;
 
@@ -70,7 +71,7 @@ function Candidate({ c, year, onHire }: { c: StaffCandidate; year: number; onHir
   );
 }
 
-export function PeoplePanel({ model, dispatch }: PanelProps) {
+export function PeoplePanel({ model, dispatch, enqueue }: PanelProps) {
   const { state } = model;
   const crew = state.crew;
   const year = yearOf(state.month);
@@ -142,6 +143,7 @@ export function PeoplePanel({ model, dispatch }: PanelProps) {
           </button>
         )}
       </section>
+      <Succession model={model} dispatch={dispatch} enqueue={enqueue} />
     </div>
   );
 }

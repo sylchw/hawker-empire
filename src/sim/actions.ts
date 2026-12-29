@@ -1,3 +1,4 @@
+import { applySuccession, type SuccessionAction } from './succession';
 import { COSTS } from '../content/costs';
 import { OFFER, PORTIONS, QUALITIES, STORAGES, type IngredientQuality, type Portion, type Storage } from '../content/offer';
 import { updateBests } from './bests';
@@ -62,7 +63,8 @@ export type Action =
   | PaymentAction
   | KitchenAction
   | OutletAction
-  | OverseasAction;
+  | OverseasAction
+  | SuccessionAction;
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState; readonly rewards: readonly RewardMoment[] }
@@ -94,6 +96,9 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case 'buyHygieneEquipment':
     case 'hygieneCourse':
       return applyHygiene(state, action);
+    case 'prepareSuccessor':
+    case 'handOver':
+      return applySuccession(state, action);
     case 'openOverseas':
       return openOverseas(state, action);
     case 'openOutlet':

@@ -1,3 +1,4 @@
+import type { SuccessionState } from './succession';
 import type { Branch, SiteLine, StandingOrders } from './branches';
 import type { KitchenState } from './kitchen';
 import { newRegulars, type RegularsState } from './regulars';
@@ -22,7 +23,7 @@ import { newCrew, type Crew } from './staff';
 import { EMPTY_TICKETS, initTickets, type TicketState } from './tickets';
 import { newTricks, type TricksState } from './tricks';
 
-export const RULES_VERSION = 36;
+export const RULES_VERSION = 37;
 
 export interface Stall {
   readonly centre: string;
@@ -119,6 +120,8 @@ export interface GameState {
   readonly halal: boolean;
   /** The starting twist, if any; a twisted run is not for leaderboards. */
   readonly twist?: string;
+  /** Who runs the home stall, and any successor being prepared; absent until the first change. */
+  readonly succession?: SuccessionState;
   /** Grandmother's rule: prices never rise above this. */
   readonly priceCapCents?: number;
   readonly regulars: RegularsState;
