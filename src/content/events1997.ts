@@ -61,8 +61,8 @@ export const EVENTS_1997: readonly EventDef[] = [
     { id: 'carryOn', effects: [fx('demandPct', -20, 2)] },
   ] }),
   scheduled({ id: 'crisis1997', ref: '20', date: [1997, 11], warningMonths: 3, status: 'check', choices: [
-    { id: 'holdPrice', effects: [fx('demandPct', 6, 12), fx('reputation', 1, 3)] },
-    { id: 'raise', priceDeltaCents: 20, effects: [fx('demandPct', -4, 6)] },
+    { id: 'holdPrice', effects: [fx('demandPct', -12, 18), fx('reputation', 1, 3)] },
+    { id: 'raise', priceDeltaCents: 20, effects: [fx('demandPct', -18, 18)] },
   ] }),
   scheduled({ id: 'grades1998', ref: '21', date: [1998, 4], warningMonths: 2, status: 'sourced', source: 'B', choices: [
     { id: 'deepClean', effects: [fx('cashCents', -20_000, 1), fx('reputation', 1, 6)] },
@@ -116,8 +116,8 @@ export const EVENTS_1997: readonly EventDef[] = [
     { id: 'raise', priceDeltaCents: 20, effects: [fx('ingredientCostPct', 30, 6), fx('demandPct', -5, 6)] },
   ] }),
   scheduled({ id: 'recession2008', ref: '32', date: [2008, 11], warningMonths: 2, status: 'sourced', source: 'O', choices: [
-    { id: 'holdPrice', effects: [fx('demandPct', -12, 9), fx('reputation', 1, 3)] },
-    { id: 'raise', priceDeltaCents: 20, effects: [fx('demandPct', -18, 9), fx('reputation', -1, 3)] },
+    { id: 'holdPrice', effects: [fx('demandPct', -15, 12), fx('reputation', 1, 3)] },
+    { id: 'raise', priceDeltaCents: 20, effects: [fx('demandPct', -20, 12), fx('reputation', -1, 3)] },
   ] }),
   scheduled({ id: 'poisoning2009', ref: '33', date: [2009, 4], warningMonths: 1, status: 'sourced', source: 'P', choices: [
     { id: 'strictChecks', effects: [fx('cashCents', -15_000, 1), fx('demandPct', -6, 3), fx('reputation', 1, 3)] },

@@ -9,6 +9,7 @@ import { setupCostCents } from './bidding';
 import { yearOf } from './calendar';
 import { computeLedger, rentFor } from './ledger';
 import { divRound, lookup } from './intmath';
+import { modifiersAt } from './events';
 import { monthDemand } from './month';
 import { brandReputation, kitchenIngredientPct, kitchenQualityLift } from './kitchen';
 import { seedStream, Stream } from './rng';
@@ -182,7 +183,8 @@ export function branchMonth(state: GameState, b: Branch): SiteLine {
     priceCents: b.city ? divRound(state.priceCents * cityOf(b.city).pricePct, 100) : state.priceCents,
   };
   const customers = new Stream(seedStream(`${state.seed}/branch/${b.centre}/${state.month}`, 'customers'));
-  const d = monthDemand(site, customers);
+  // Events that change demand, like a haze or a recession, reach every site.
+  const d = monthDemand(site, customers, modifiersAt(state.events, state.month).demandPct);
   const held = b.franchise ? OUTLETS.franchiseQualityPct : divRound(Math.min(100, awayQualityPct(b) + kitchenQualityLift(state) + trickBonus(state, 'branchQualityPct')) * overseasPct(state, b), 100);
   const plates = d ? divRound(d.sold * held, 100) : 0;
   const year = yearOf(state.month);

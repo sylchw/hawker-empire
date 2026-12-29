@@ -197,6 +197,7 @@ Started 2026-12-29 after the owner restarted the loop with M3 done. Gate B (H4) 
   Done when: a test prepares each kind of successor and hands over, keeping two tricks, and Balanced hands over once in most 1997 runs.
 - [ ] **T4.7 Bots and bands for 1997.** Run all seven bots over the full 1997 game and tune to the 1997 bands in section 18.
   Done when: a `balance:1997` runner and test pass with every bot in band, and the 2015 bands still pass.
+  Progress (branch feat/t4.7-balance-1997): `tools/balance1997.ts` runs all seven bots over the 1997 game. Fixed on the way: events that change demand now reach every site, not just the home stall (2015 stays in band), and QualityFirst's price rhythm no longer assumes a 2015 start. The 1997 crisis now cuts demand for 18 months. At 1,000 games five bots are in band; Balanced survives 90% (band 65–85) and the over-expander about 48% (10–30). Blocked on an owner decision, see Blockers.
 - [ ] **T4.8 1997 in the scrapbook and summary.** History pages and endings for the 1997 years, and the summary names the handover.
   Done when: a finished 1997 run adds its pages to the scrapbook in a test, and the summary shows the successor.
 - [ ] **T4.9 Preview build for M4.** Full browser tests, a clean checkout, and a 1997 run played to the first stall and the 2001 upgrading at phone size. Update the play guide and stop the loop.
@@ -247,7 +248,7 @@ Kiro cannot do these.
 
 ## Blockers
 
-None. (The T3.7 push failure cleared on 29 December.)
+- **T4.7 (1997 bands), needs an owner decision.** Over 30 years a strong business gets out of reach: by 2008 the median Balanced run holds about $440,000, and nothing later threatens it, so Balanced survives 90% and the over-expander about 48%, against bands of 65–85% and 10–30%. Tuning the early crises moved Random and QualityFirst into band but not these two. The fix is a design choice: (a) the family draws more as the business grows, (b) later crises hit bigger businesses harder, or (c) wider bands for 1997. T4.8 continues meanwhile.
 
 **Loop stopped:** M3 (T3.1 to T3.9) is done and Gate B is waiting for the owner. Merge `develop` into `main` to publish, play using `docs/gate_a_guide.md`, then answer the Gate B questions there.
 

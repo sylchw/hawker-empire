@@ -160,7 +160,7 @@ export const M1_BOTS: readonly M1Bot[] = [
     decide: (s, rng) => {
       const r = s.lastReport;
       const pct = Math.round((s.priceCents * 100) / dishRateCents(s.month, s.stall?.dish ?? 'chickenRice'));
-      const quarter = (s.month - 600) % 2 === 1 ? 5 : 0;
+      const quarter = s.month % 2 === 1 ? 5 : 0;
       const raise = r !== null && r.attracted > r.capacity && rng.chance(50) ? 5 : quarter;
       return [...setOffer(s, Math.min(140, Math.max(100, pct + raise)), 'large', 'premium'), ...recipe(s, 0), ...hireWhenBusy(s, false), ...keepClean(s, true)];
     },
